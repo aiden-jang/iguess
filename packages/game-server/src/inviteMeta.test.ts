@@ -6,6 +6,8 @@ const shell = `<html><head>
 <meta property="og:title" content="iguess" />
 <meta property="og:description" content="old" />
 <meta property="og:image" content="https://iguess.aidenjang.com/og.png" />
+<meta property="og:image:alt" content="A hand-drawn cat" />
+<meta name="twitter:image:alt" content="A hand-drawn cat" />
 <meta name="twitter:title" content="iguess" />
 <meta name="twitter:description" content="old" />
 <meta name="twitter:image" content="https://iguess.aidenjang.com/og.png" />
@@ -22,6 +24,13 @@ test("an invite gets its own title and card", () => {
     out,
     /og:title" content="join &quot;spicy-wombat-47&quot; on iguess"/,
   );
+  for (const key of ["og:image:alt", "twitter:image:alt"]) {
+    assert.ok(
+      out.includes(
+        `"${key}" content="join &quot;spicy-wombat-47&quot; on iguess"`,
+      ),
+    );
+  }
   // & is escaped to &amp; in the attribute, which is correct HTML: a scraper parses it back.
   assert.match(
     out,
@@ -36,6 +45,7 @@ test("without an ai-worker the static card still stands", () => {
     out,
     /og:image" content="https:\/\/iguess\.aidenjang\.com\/og\.png"/,
   );
+  assert.equal(out.match(/content="A hand-drawn cat"/g)?.length, 2);
   assert.match(out, /og:title" content="join &quot;room&quot; on iguess"/);
 });
 

@@ -1,26 +1,48 @@
-// Rasterize public/icon.svg into the PNG sizes iOS, Android, and PWA installs
-// expect. Output PNGs are committed; re-run with
-// `pnpm --filter @iguess/client gen:icons` after editing the SVG.
+// Run pnpm --filter @iguess/client gen:icons after editing public/icon.svg.
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 
 const pub = resolve(import.meta.dirname, "..", "public");
 const svg = readFileSync(resolve(pub, "icon.svg"), "utf8");
-// iOS (apple-touch-icon) and Android (maskable) apply their own rounded mask and turn any
-// transparency black, so those must be full-bleed opaque squares — drop the corner radius. The
-// browser icons keep the rounded look.
-const fullBleedSvg = svg.replace('rx="120"', 'rx="0"');
 
-const targets = [
-  ["favicon-32.png", 32, svg],
-  ["apple-touch-icon.png", 180, fullBleedSvg],
+// Tabs need heavier strokes and fewer details at 16 and 32 pixels.
+const favicon = svg.replace(
+  "</svg>",
+  `  <style>
+    #eye { stroke-width: 32 }
+    #question { stroke-width: 26 }
+    #dot { stroke-width: 29 }
+    #mouth { stroke-width: 24 }
+    #cheeks { display: none }
+  </style>
+</svg>`,
+);
+writeFileSync(resolve(pub, "favicon.svg"), favicon);
+
+// Platforms crop full-bleed icons. Keep both ears inside the circular safe area.
+const fullBleed = svg.replace(/ rx="[^"]+"/, "");
+const layer = '<g id="cat" transform="';
+const maskable = fullBleed.replace(
+  layer,
+  layer + "translate(256 256) scale(.87) translate(-256 -256) ",
+);
+if (fullBleed === svg || maskable === fullBleed)
+  throw new Error(
+    "Check the icon background and cat layer before generating icons",
+  );
+
+for (const [name, size, source] of [
+  ["favicon-32.png", 32, favicon],
+  ["apple-touch-icon.png", 180, fullBleed],
   ["icon-192.png", 192, svg],
-  ["icon-512.png", 512, fullBleedSvg],
-];
-
-for (const [name, size, source] of targets) {
-  const png = new Resvg(source, { fitTo: { mode: "width", value: size } })
+  ["icon-512.png", 512, svg],
+  ["icon-maskable-512.png", 512, maskable],
+]) {
+  const png = new Resvg(source, {
+    font: { loadSystemFonts: false },
+    fitTo: { mode: "width", value: size },
+  })
     .render()
     .asPng();
   writeFileSync(resolve(pub, name), png);

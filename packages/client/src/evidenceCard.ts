@@ -1,12 +1,18 @@
+import type { Award } from "@iguess/shared/awards";
 import { isAI } from "./roomView";
-// Render the first eight drawings directly from their thumbnails; no DOM screenshot dependency.
+import {
+  blue,
+  footer,
+  guessFace,
+  heading,
+  ink,
+  muted,
+  typeStyle,
+  fittedLabel,
+  wrapCaption,
+} from "./evidenceArtwork";
 
-const BG = "#f2f2e9";
-const PANEL = "#fcfcf4";
-const LINE = "#cdd2c5";
-const TEXT = "#202522";
-const MUTED = "#65705e";
-const GOOD = "#435c3a";
+export { wrapCaption };
 
 export interface EvidenceItem {
   word: string;
@@ -18,210 +24,158 @@ export interface EvidenceItem {
   drawerId?: string | null;
 }
 
-const PAD = 44;
-const CELL = 260;
-const GAP = 20;
-const CAPTION_H = 120;
-const PER_ROW = 4;
+const cell = 260;
+const columnStep = 280;
+const rowStep = 400;
+const correct = "#237453";
 
-export function wrapCaption(
-  ctx: Pick<CanvasRenderingContext2D, "measureText">,
-  text: string,
-  maxWidth: number,
-  maxLines: number,
-): string[] {
-  const parts = Array.from(
-    new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
-      text.trim(),
-    ),
-    ({ segment }) => segment,
-  );
-  const lines: string[] = [];
-  let start = 0;
-  while (start < parts.length && lines.length < maxLines) {
-    while (parts[start] === " ") start++;
-    let end = start;
-    const last = lines.length === maxLines - 1;
-    const suffix = (at: number) => (last && at < parts.length ? "…" : "");
-    while (
-      end < parts.length &&
-      ctx.measureText(parts.slice(start, end + 1).join("") + suffix(end + 1))
-        .width <= maxWidth
-    )
-      end++;
-    if (end === start) {
-      // A single grapheme can be wider than the cell. An ellipsis still stays inside it.
-      if (ctx.measureText("…").width <= maxWidth) lines.push("…");
-      break;
-    }
-    if (end < parts.length && !last) {
-      const space = parts.lastIndexOf(" ", end);
-      if (space > start) end = space;
-    }
-    lines.push(parts.slice(start, end).join("").trimEnd() + suffix(end));
-    start = end;
-    if (last) break;
+async function loadImage(src: string) {
+  if (!src) return null;
+  const image = new Image();
+  image.src = src;
+  try {
+    await image.decode();
+    return image.naturalWidth && image.naturalHeight ? image : null;
+  } catch {
+    return null;
   }
-  return lines;
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("thumbnail failed to load"));
-    img.src = src;
-  });
+export function describeEvidence(item: EvidenceItem) {
+  const machine = isAI(item.drawerId);
+  const credit = item.artist
+    ? "by " + item.artist
+    : machine
+      ? "by AI"
+      : "uncredited";
+  const guessing = !machine && item.aiParticipated !== false;
+  const right = guessing && item.right;
+  let caption = "AI had no guess.";
+  if (machine) caption = "Drawn by AI";
+  else if (!guessing) caption = "Human-made. Somehow.";
+  else if (right) caption = "AI got it";
+  else if (item.guess) caption = `“${item.guess}”`;
+  return { credit, guessing, right, caption };
 }
 
-// `subtitle` is passed in already built, so this file never has to know how scoring works.
+function paintPrint(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement | null,
+  index: number,
+) {
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 262, 252, 13);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  ctx.strokeStyle = "#d8e0ee";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  typeStyle(ctx, 20, 550, blue, "Fredoka", -0.005);
+  ctx.fillText(String(index + 1).padStart(2, "0"), 16, 32);
+
+  if (image) {
+    const scale = Math.min(258 / image.naturalWidth, 208 / image.naturalHeight);
+    const w = image.naturalWidth * scale;
+    const h = image.naturalHeight * scale;
+    ctx.drawImage(image, 131 - w / 2, Math.max(40, 134 - h / 2), w, h);
+  } else {
+    typeStyle(ctx, 18, 500, muted);
+    ctx.textAlign = "center";
+    ctx.fillText("Preview unavailable", 131, 134);
+    ctx.textAlign = "left";
+  }
+}
+
+function paintCaptions(ctx: CanvasRenderingContext2D, item: EvidenceItem) {
+  const { credit, guessing, right, caption } = describeEvidence(item);
+  typeStyle(ctx, 18, 500, muted, "Inter", -0.02);
+  const creditWidth = ctx.measureText(credit).width;
+  typeStyle(ctx, 32, 565, ink, "Fredoka", -0.013);
+  const stacked = ctx.measureText(item.word).width + creditWidth > cell - 16;
+  if (stacked) typeStyle(ctx, 26, 565, ink, "Fredoka", -0.013);
+  ctx.fillText(
+    fittedLabel(ctx, item.word, cell - 2),
+    2,
+    stacked ? 282 : 298,
+    cell - 2,
+  );
+  typeStyle(ctx, stacked ? 16 : 18, 500, muted, "Inter", -0.02);
+  ctx.textAlign = stacked ? "left" : "right";
+  ctx.fillText(
+    fittedLabel(ctx, credit, cell - 2),
+    stacked ? 2 : cell,
+    stacked ? 305 : 297,
+    cell - 2,
+  );
+  ctx.textAlign = "left";
+
+  const x = guessing ? 38 : 2;
+  if (guessing) guessFace(ctx, 1, 317, right);
+  typeStyle(ctx, 20, 500, right ? correct : muted, "Inter", -0.028);
+  wrapCaption(ctx, caption, cell - x, 2).forEach((line, i) =>
+    ctx.fillText(line, x, 339 + i * 23),
+  );
+  if (right) {
+    const checkX = x + ctx.measureText(caption).width + 16;
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = correct;
+    ctx.stroke(new Path2D(`M${checkX} 332l5 5 10-12`));
+  }
+}
+
 export async function renderEvidencePng(
   items: EvidenceItem[],
   subtitle: string,
-  awards: { title: string; who: string; detail: string }[] = [],
+  awards: Award[] = [],
 ): Promise<Blob> {
-  const shown = items.slice(0, 8); // two rows is plenty; more makes every drawing too small to read
-  const cols = Math.min(PER_ROW, Math.max(1, shown.length));
+  const shown = items.slice(0, 8);
+  const cols = Math.min(4, Math.max(1, shown.length));
   const rows = Math.ceil(shown.length / cols);
-
-  const gridWidth = cols * CELL + (cols - 1) * GAP;
-  const width = Math.max(640, PAD * 2 + gridWidth);
-  // Awards get their own band, not a squeeze into the subtitle.
-  const awardsH = awards.length ? 26 + awards.length * 60 : 0;
-  const headerH = 174 + awardsH;
-  const height = headerH + rows * (CELL + CAPTION_H) + (rows - 1) * GAP + PAD;
+  const width = Math.max(640, cols * columnStep + 68);
+  const height = 198 + rows * rowStep + awards.length * 86;
 
   const canvas = document.createElement("canvas");
-  const dpr = 2;
-  canvas.width = width * dpr;
-  canvas.height = height * dpr;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas unavailable");
-  ctx.scale(dpr, dpr);
 
-  ctx.fillStyle = BG;
+  const [icon, images] = await Promise.all([
+    loadImage("/icon.svg?v=3"),
+    Promise.all(shown.map((item) => loadImage(item.png))),
+    Promise.allSettled([
+      document.fonts.load('600 45px "Fredoka Variable"'),
+      document.fonts.load('620 22px "Inter Variable"'),
+    ]),
+  ]);
+  ctx.scale(2, 2);
+  ctx.fillStyle = "#f2f5fa";
   ctx.fillRect(0, 0, width, height);
-
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = TEXT;
-  ctx.font = "800 52px system-ui, -apple-system, sans-serif";
-  ctx.fillText("iguess", PAD, 78);
-
-  ctx.fillStyle = MUTED;
-  ctx.font = "500 26px system-ui, -apple-system, sans-serif";
-  wrapCaption(ctx, subtitle, width - PAD * 2, 2).forEach((line, index) =>
-    ctx.fillText(line, PAD, 116 + index * 28, width - PAD * 2),
-  );
-
-  ctx.fillStyle = MUTED;
-  ctx.font = "700 20px system-ui, -apple-system, sans-serif";
-  const label = "THE EVIDENCE";
-  ctx.fillText(label, width - PAD - ctx.measureText(label).width, 78);
-
-  awards.forEach((a, i) => {
-    const y = 190 + i * 60;
-    ctx.font = "700 22px system-ui, -apple-system, sans-serif";
-    ctx.fillStyle = TEXT;
-    ctx.fillText(
-      wrapCaption(ctx, `${a.title}  ${a.who}`, width - PAD * 2, 1)[0] ?? "",
-      PAD,
-      y,
-    );
-    ctx.font = "500 20px system-ui, -apple-system, sans-serif";
-    ctx.fillStyle = MUTED;
-    ctx.fillText(
-      wrapCaption(ctx, a.detail, width - PAD * 2, 1)[0] ?? "",
-      PAD,
-      y + 26,
-    );
-  });
-
-  const images = await Promise.all(
-    shown.map((i) => loadImage(i.png).catch(() => null)),
-  );
-
+  ctx.lineJoin = ctx.lineCap = "round";
+  heading(ctx, icon, subtitle, width);
   shown.forEach((item, i) => {
-    const col = i % cols;
     const row = Math.floor(i / cols);
-    const x = (width - gridWidth) / 2 + col * (CELL + GAP);
-    const y = headerH + row * (CELL + CAPTION_H + GAP);
-
-    // White behind it first: the board is see-through, and a transparent picture on a dark
-    // card just looks like a hole.
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(x, y, CELL, CELL);
-    const img = images[i];
-    if (img) {
-      const scale = Math.min(CELL / img.width, CELL / img.height);
-      const w = img.width * scale,
-        h = img.height * scale;
-      ctx.drawImage(img, x + (CELL - w) / 2, y + (CELL - h) / 2, w, h);
-    } else {
-      ctx.fillStyle = MUTED;
-      ctx.font = "500 18px system-ui, sans-serif";
-      ctx.fillText("Preview unavailable", x + 24, y + CELL / 2);
-    }
-    ctx.strokeStyle = LINE;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, CELL - 2, CELL - 2);
-
-    ctx.fillStyle = PANEL;
-    ctx.fillRect(x, y + CELL, CELL, CAPTION_H);
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = TEXT;
-    ctx.font = "700 26px system-ui, -apple-system, sans-serif";
-    ctx.fillText(item.word, x + CELL / 2, y + CELL + 36, CELL - 20);
-
-    ctx.fillStyle = MUTED;
-    ctx.font = "500 14px system-ui, -apple-system, sans-serif";
-    ctx.fillText(
-      item.artist
-        ? `By ${item.artist}`
-        : isAI(item.drawerId)
-          ? "Curated AI doodle"
-          : "Human-made",
-      x + CELL / 2,
-      y + CELL + 60,
-      CELL - 20,
-    );
-    ctx.font = "500 20px system-ui, -apple-system, sans-serif";
-    if (item.aiParticipated === false) {
-      ctx.fillStyle = MUTED;
-      ctx.fillText(
-        isAI(item.drawerId) ? "Drawn by AI" : "Human-made. Somehow.",
-        x + CELL / 2,
-        y + CELL + 92,
-      );
-    } else if (item.right) {
-      ctx.fillStyle = GOOD;
-      ctx.fillText("the AI got it", x + CELL / 2, y + CELL + 92);
-    } else if (item.guess) {
-      ctx.fillStyle = MUTED;
-      const lines = wrapCaption(ctx, `“${item.guess}”`, CELL - 24, 2);
-      lines.forEach((l, li) =>
-        ctx.fillText(l, x + CELL / 2, y + CELL + 88 + li * 24),
-      );
-    } else {
-      ctx.fillStyle = MUTED;
-      ctx.fillText("AI: no comment.", x + CELL / 2, y + CELL + 92);
-    }
-    ctx.textAlign = "left";
+    const count = Math.min(cols, shown.length - row * cols);
+    const start = (width - count * columnStep) / 2 + 9;
+    ctx.save();
+    ctx.translate(start + (i % cols) * columnStep, 189 + row * rowStep);
+    paintPrint(ctx, images[i], i);
+    paintCaptions(ctx, item);
+    ctx.restore();
   });
-
+  if (awards.length) footer(ctx, 165 + rows * rowStep, width, awards);
   if (items.length > shown.length) {
-    ctx.fillStyle = MUTED;
-    ctx.font = "500 14px system-ui, sans-serif";
+    typeStyle(ctx, 14, 500, muted);
     ctx.fillText(
       `${shown.length} of ${items.length} drawings · the complete exhibition stays in the room`,
-      PAD,
-      height - 16,
-      width - PAD * 2,
+      44,
+      height - 14,
+      width - 88,
     );
   }
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("encode failed"))),
+      (blob) => (blob ? resolve(blob) : reject(new Error("encode failed"))),
       "image/png",
     );
   });

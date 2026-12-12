@@ -15,13 +15,13 @@ export function JoinScreen(props: JoinProps) {
   }, [showRules]);
   return (
     <div className="join-page" data-invited={props.invited}>
-      <AppUpdate />
       <header className="join-header">
         <a href="/" className="wordmark" aria-label="iguess home">
           iguess
           <ClubFace />
         </a>
         <span className="join-header-note">A drawing game. Technically.</span>
+        <AppUpdate />
         <a
           className="join-jump"
           href="#rules"

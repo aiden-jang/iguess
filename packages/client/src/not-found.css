@@ -1,0 +1,232 @@
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/fredoka/wght.css";
+
+:root {
+  color-scheme: light dark;
+  --blue: light-dark(#465cda, #aebdff);
+  background: light-dark(#f2f5fa, #1a2231);
+  color: light-dark(#21324b, #e2e9f5);
+}
+
+body,
+header,
+main,
+a {
+  display: flex;
+  align-items: center;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  font:
+    450 1rem/1.4 "Inter Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+
+header {
+  gap: 10px;
+  width: min(1208px, 100% - 112px);
+  height: 96px;
+  flex-shrink: 0;
+  font:
+    600 36px/1 "Fredoka Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -1.8px;
+}
+header img {
+  transform: rotate(5deg);
+}
+main {
+  flex: 1;
+  box-sizing: border-box;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  width: 100%;
+  padding: 58px 16px 145px;
+}
+svg {
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art {
+  width: min(470px, 76vw);
+  position: relative;
+  margin-bottom: 67px;
+}
+.sheet {
+  position: relative;
+  aspect-ratio: 1.7;
+  background: white;
+  transform: rotate(-5deg);
+  border-radius: 6px;
+  box-shadow:
+    0 14px 40px #15203b14,
+    0 1px 2px #15203b12;
+}
+.art svg,
+.sheet::before {
+  position: absolute;
+}
+.sheet::before {
+  content: "";
+  width: 25%;
+  height: 11%;
+  top: -5%;
+  left: 37%;
+  transform: rotate(9deg);
+  background: #ffdb7ef0;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98% 18%,
+    100% 29%,
+    98% 39%,
+    100% 50%,
+    98% 64%,
+    100% 81%,
+    98% 94%,
+    100% 100%,
+    0 100%,
+    2% 83%,
+    0 71%,
+    2% 54%,
+    0 41%,
+    2% 22%
+  );
+}
+.numbers {
+  width: 94%;
+  left: 3%;
+  top: 12%;
+}
+.cat {
+  width: 49%;
+  top: 21%;
+  left: 25.5%;
+  transform: rotate(12deg);
+}
+.star {
+  color: var(--blue);
+  width: 10%;
+  top: 7%;
+  left: 105%;
+}
+.tiny {
+  width: 6%;
+  top: 27%;
+  left: 103%;
+  transform: rotate(-24deg);
+  color: #e8ab41;
+}
+h1 {
+  font-size: clamp(2.375rem, 5.3vw, 4.5rem);
+  font-weight: 640;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+p {
+  margin: 14px 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  color: light-dark(#556580, #b5c1d6);
+}
+a {
+  background: var(--blue);
+  color: light-dark(white, #1f2d48);
+  padding: 0 25px;
+  min-height: 54px;
+  font-weight: 590;
+  gap: 13px;
+  border-radius: 13px;
+  margin-top: 34px;
+  text-decoration: none;
+}
+a svg {
+  width: 22px;
+  flex: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+@media (max-width: 720px) {
+  header {
+    width: calc(100% - 40px);
+    height: 74px;
+    font-size: 32px;
+  }
+  header img {
+    width: 28px;
+    height: 28px;
+  }
+  main {
+    padding-bottom: 134px;
+  }
+  .art {
+    margin-bottom: 49px;
+  }
+  .star {
+    left: 99%;
+    top: -15%;
+  }
+  .tiny {
+    left: 106%;
+    top: 5%;
+  }
+  p {
+    font-size: 1rem;
+    margin-top: 12px;
+  }
+  a {
+    font-size: 0.9375rem;
+    min-height: 50px;
+    border-radius: 12px;
+    margin-top: 26px;
+  }
+}
+@media (max-height: 680px) {
+  main {
+    padding: 18px 16px 48px;
+  }
+  .art {
+    width: min(70vw, 44vh);
+    margin-bottom: 32px;
+  }
+}
+@media (max-height: 460px) {
+  header {
+    height: 48px;
+    font-size: 26px;
+  }
+  .art {
+    width: 32vh;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 2rem;
+  }
+  p {
+    margin-top: 6px;
+  }
+  main {
+    padding-bottom: 12px;
+  }
+  a {
+    margin-top: 12px;
+    min-height: 44px;
+  }
+}

@@ -3,6 +3,9 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: { input: ["index.html", "404.html"] },
+  },
   server: {
     port: 33100,
     // Explicit IPv4. Left to default, Vite binds ::1 only, so anything that resolves the dev

@@ -117,6 +117,13 @@ test("unknown pages return a 404 and crawler files serve their own content", asy
   await expect(
     page.getByRole("heading", { name: "Page not found." }),
   ).toBeVisible();
+  const home = page.getByRole("link", { name: "Back to iguess", exact: true });
+  await expect(home).toHaveAttribute("href", "/");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(home).toBeInViewport({ ratio: 1 });
+  await home.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("textbox", { name: "Your name" })).toBeVisible();
   const robots = await request.get("/robots.txt");
   expect(robots.ok()).toBe(true);
   expect(await robots.text()).toContain("Sitemap:");

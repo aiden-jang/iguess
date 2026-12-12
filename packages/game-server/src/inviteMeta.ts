@@ -61,6 +61,8 @@ export function rewriteInviteMeta(
   if (image) {
     out = setMeta(out, "og:image", image);
     out = setMeta(out, "twitter:image", image);
+    out = setMeta(out, "og:image:alt", title);
+    out = setMeta(out, "twitter:image:alt", title);
   }
   return out;
 }

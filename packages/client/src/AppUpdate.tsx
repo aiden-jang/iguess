@@ -1,4 +1,20 @@
 import { useEffect, useState } from "react";
+import "./app-update.css";
+
+function Sparkle() {
+  return (
+    <svg
+      viewBox="0 0 64 68"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="5"
+    >
+      <path d="M27 4Q31 30 59 32 34 39 33 63 27 38 4 37 28 30 27 4Z" />
+    </svg>
+  );
+}
 
 export function AppUpdate({ safe = true }: { safe?: boolean }) {
   const [available, setAvailable] = useState(false);
@@ -61,65 +77,21 @@ export function AppUpdate({ safe = true }: { safe?: boolean }) {
   }, []);
   if (!safe || !available || dismissed) return null;
   return (
-    <aside
-      aria-label="App update"
-      role="status"
-      style={{
-        position: "fixed",
-        bottom: "max(16px, env(safe-area-inset-bottom))",
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 1000,
-        boxSizing: "border-box",
-        width: "min(440px, calc(100% - 24px))",
-        padding: 16,
-        borderRadius: 16,
-        background: "#d8ed79",
-        color: "#202522",
-        boxShadow: "0 6px 32px #0004",
-        fontFamily: "inherit",
-        fontSize: 14,
-        overflowWrap: "anywhere",
-      }}
-    >
-      <p style={{ margin: 0, fontWeight: 600 }}>An update is ready.</p>
-      <p style={{ margin: "6px 0 10px" }}>
-        Save your changes before reloading. This page stays open until you
-        choose.
-      </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          style={{
-            minHeight: 44,
-            padding: "8px 16px",
-            borderRadius: 10,
-            border: "1px solid currentColor",
-            color: "inherit",
-            background: "transparent",
-            font: "inherit",
-            cursor: "pointer",
-          }}
-        >
-          Reload app
-        </button>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          style={{
-            minHeight: 44,
-            padding: "8px 16px",
-            border: 0,
-            color: "inherit",
-            background: "transparent",
-            font: "inherit",
-            cursor: "pointer",
-          }}
-        >
-          Later
-        </button>
+    <div className="app-update" aria-label="App update" role="status">
+      <span className="update-sparkles" aria-hidden="true">
+        <Sparkle />
+        <Sparkle />
+      </span>
+      <div className="update-message">
+        <strong>Update ready</strong>
+        Save changes first.
       </div>
-    </aside>
+      <button type="button" onClick={() => setDismissed(true)}>
+        Later
+      </button>
+      <button type="button" onClick={() => window.location.reload()}>
+        Reload
+      </button>
+    </div>
   );
 }
