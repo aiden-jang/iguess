@@ -1,0 +1,299 @@
+.relay-replay {
+  overflow-wrap: anywhere;
+}
+.relay-replay .return {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 24px;
+}
+.relay-replay .relay-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  color: var(--blue);
+  font-weight: 595;
+  min-height: 44px;
+}
+.relay-film {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 29%);
+  column-gap: 4%;
+  row-gap: 24px;
+  align-items: start;
+}
+.relay-artist {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  grid-column: 1/-1;
+}
+.relay-artist h1 {
+  font-size: 44px;
+  margin-top: 5px;
+}
+.relay-artist .avatar-portrait {
+  width: 68px;
+  height: 68px;
+}
+.relay-film .drawing-replay {
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow: var(--paper-shadow);
+}
+.relay-film .drawing-replay > canvas {
+  width: 100%;
+  background: white;
+  forced-color-adjust: none;
+  max-height: max(240px, calc(100dvh - 398px));
+  object-fit: contain;
+}
+.relay-film .replay-controls {
+  gap: 15px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+}
+.relay-film .replay-controls input[type="range"] {
+  width: 0;
+  flex: 1;
+  accent-color: var(--blue);
+  height: 44px;
+  cursor: pointer;
+}
+.relay-film .replay-controls button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  min-height: 46px;
+  width: 46px;
+  flex: none;
+}
+.relay-film .replay-controls button:first-child {
+  color: var(--on-blue);
+  background: var(--blue);
+  font-size: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.relay-film .replay-controls button:first-child .ui-icon {
+  fill: currentColor;
+}
+.relay-film .replay-controls button:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 18px var(--shadow-deep);
+}
+.relay-film .replay-controls select {
+  border: 1px solid var(--line);
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--panel);
+}
+.relay-film .replay-progress {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 38px;
+  text-align: center;
+}
+@media (forced-colors: none) {
+  .relay-film .replay-controls input[type="range"] {
+    appearance: none;
+    background: linear-gradient(
+        to right,
+        var(--blue) var(--position),
+        var(--line) var(--position)
+      )
+      center/100% 6px no-repeat;
+    border-radius: 9px;
+  }
+  .relay-film .replay-controls input::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px var(--shadow-deep);
+    background: var(--blue);
+    border: 2px solid var(--panel);
+  }
+  .relay-film .replay-controls input::-moz-range-thumb {
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid var(--panel);
+  }
+}
+.relay-context {
+  display: grid;
+  gap: 26px;
+  padding-top: 22px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.relay-context article {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 28px;
+}
+.relay-context article p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 545;
+  margin-bottom: 12px;
+}
+.relay-context article :is(strong, q) {
+  font: 530 35px/1.13 var(--display);
+  letter-spacing: -0.02em;
+}
+.relay-context article .avatar-portrait {
+  width: 28px;
+  height: 28px;
+}
+.relay-neighbor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+}
+.relay-neighbor button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  text-align: left;
+  font-weight: 635;
+}
+.relay-neighbor button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.relay-neighbor .relay-board {
+  width: 100px;
+  border-radius: 12px;
+  flex: none;
+}
+.relay-neighbor small {
+  display: block;
+  font-weight: 465;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.relay-neighbor .ui-icon {
+  margin-left: auto;
+  color: var(--blue);
+}
+.relay-neighbor:hover {
+  color: var(--blue);
+}
+@media (max-width: 1000px) {
+  .relay-neighbor .relay-board {
+    width: 68px;
+  }
+  .relay-film {
+    grid-template-columns: minmax(0, 1fr) 28%;
+  }
+  .relay-context article :is(strong, q) {
+    font-size: 30px;
+  }
+}
+@media (max-width: 840px) {
+  .relay-neighbor {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .relay-neighbor small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .relay-replay .return {
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .relay-replay .relay-back {
+    font-size: 14px;
+  }
+  .relay-film {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .relay-artist {
+    gap: 10px;
+  }
+  .relay-artist .avatar-portrait {
+    width: 50px;
+    height: 50px;
+  }
+  .relay-artist h1 {
+    font-size: 30px;
+    margin-top: 4px;
+  }
+  .relay-film .drawing-replay {
+    border-radius: 18px;
+  }
+  .relay-film .replay-controls {
+    gap: 9px;
+    padding: 9px 10px;
+  }
+  .relay-film .replay-controls button {
+    width: 44px;
+    min-height: 44px;
+  }
+  .relay-film .replay-controls select {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .relay-film .replay-progress {
+    font-size: 12px;
+    min-width: 32px;
+  }
+  .relay-context {
+    padding: 0;
+    grid-template-columns: 42% minmax(0, 1fr);
+    gap: 18px 12px;
+  }
+  .relay-context article {
+    padding: 0 0 20px;
+    min-width: 0;
+  }
+  .relay-context article:only-of-type {
+    grid-column: 1/-1;
+  }
+  .relay-context article p {
+    font-size: 13px;
+    gap: 5px;
+    min-height: 30px;
+    margin-bottom: 6px;
+  }
+  .relay-context article .avatar-portrait {
+    width: 25px;
+    height: 25px;
+  }
+  .relay-context article :is(strong, q) {
+    font-size: 22px;
+  }
+  .relay-neighbor {
+    grid-column: 1/-1;
+    gap: 12px;
+    font-size: 16px;
+  }
+  .relay-neighbor .relay-board {
+    width: 90px;
+  }
+}
+@media (max-width: 365px) {
+  .relay-artist h1 {
+    font-size: 26px;
+  }
+  .relay-film .replay-progress {
+    display: none;
+  }
+}

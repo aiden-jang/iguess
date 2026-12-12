@@ -7,7 +7,8 @@ dry commentary carry the humor.
 
 - Use pale blue-gray (#f2f5fa), navy (#21324b) and blue (#465cda) in light mode.
   Dark mode pairs slate (#1a2231) with light ink (#e2e9f5) and periwinkle (#aebdff).
-- Use Inter for headings, prompts and controls. Reserve Fredoka for the wordmark.
+- Use Inter for headings and controls. Use Fredoka for the wordmark and for
+  handoff words and guesses in Drawing Relay.
 - Separate the room header and conversation with fine rules. Group related controls
   on a shared surface. Give the primary action a solid blue fill.
 - Keep drawing paper white in both themes. Ink colors must look the same for every player.
@@ -45,8 +46,10 @@ sits beside the board on a wide screen and below it on a phone. Keep the guess f
 reachable when the keyboard opens.
 
 Drawing Relay keeps the prompt private. Show pass progress and the pass action
-below the tools, or alongside them on short landscape screens. Pair each drawing
-with the next guess at the reveal, including missed passes and replacement words.
+below the tools, or alongside them on short landscape screens. At the reveal, compare
+the starting word with the final guess or drawing. List each pass in order,
+including missed passes and replacement words. Keep the drawing’s prompt and
+the next guess visible during replay.
 
 ### Finish
 

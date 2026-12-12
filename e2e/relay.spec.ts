@@ -1,3 +1,4 @@
+import { checkRelayReveal } from "./relayReveal";
 import type { Page, WebSocketRoute } from "@playwright/test";
 import type { ServerMessage } from "../shared/events";
 import { test, expect } from "./fixtures";
@@ -49,6 +50,12 @@ test("Drawing Relay is selectable from the join screen", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Start relay", exact: true }),
+  ).toBeDisabled();
+  await expect(page.getByText("Invite 2 more players to start.")).toBeVisible();
+  await page.getByRole("button", { name: "I’m ready", exact: true }).click();
+  await expect(page.getByText("1 of 1 ready")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Start relay" }),
   ).toBeDisabled();
   await page.getByRole("button", { name: "← Leave", exact: true }).click();
   await page.getByRole("button", { name: "Leave room", exact: true }).click();
@@ -119,6 +126,8 @@ test("six friends pass private assignments and reveal all six chains", async ({
       extraHTTPHeaders: { "CF-Connecting-IP": "192.0.245.20" },
     });
     guests.push(late);
+    await expect(start).toBeEnabled();
+    await expect(page.getByText("0 of 6 ready")).toBeVisible();
     await capture(page, "relay-lobby");
     await start.click();
     const first = await wire.active(-1);
@@ -250,37 +259,7 @@ test("six friends pass private assignments and reveal all six chains", async ({
         }
       }
     }
-    await expect(
-      page.getByRole("heading", { name: "Here’s where it went." }),
-    ).toBeVisible();
-    await expect(
-      late.getByRole("heading", { name: "Here’s where it went." }),
-    ).toBeVisible();
-    await expect(
-      page.getByLabel("Chain", { exact: true }).locator("option"),
-    ).toHaveCount(6);
-    await expect(
-      page.getByText("Pass 6 from player 6", { exact: true }).last(),
-    ).toBeVisible();
-    await capture(page, "relay-reveal");
-    await page
-      .getByRole("button", { name: /^Replay drawing by / })
-      .first()
-      .click();
-    await expect(
-      page.getByRole("img", { name: "Animated replay of the drawing" }),
-    ).toBeVisible();
-    await page.getByLabel("Chain", { exact: true }).selectOption("1");
-    await expect(page.getByText(customWord, { exact: true })).toBeVisible();
-    await expect(
-      page.getByText("Pass 6 from player 1", { exact: true }).last(),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Play again", exact: true }).click();
-    await expect(
-      page.getByRole("heading", { name: "Pick your starting word." }),
-    ).toBeVisible();
-    await expect(page.getByLabel("Chain", { exact: true })).toHaveCount(0);
-    await capture(page, "relay-custom-word-desktop");
+    await checkRelayReveal(page, late, customWord);
   } finally {
     await Promise.all(guests.map((guest) => guest.close()));
   }

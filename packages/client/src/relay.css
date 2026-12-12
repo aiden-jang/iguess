@@ -7,12 +7,12 @@
 .relay-room .room-header {
   margin-bottom: 0;
 }
-.relay-main {
+.relay-main:where(:not(.relay-studio)) {
   width: min(100%, 1160px);
   margin-inline: auto;
   padding-block: 26px max(18px, env(safe-area-inset-bottom));
 }
-.relay-main h1 {
+.relay-main:where(:not(.relay-studio)) h1 {
   margin: 0;
   font-size: clamp(1.6rem, 3.8vw, 2.625rem);
   font-weight: 620;
@@ -48,16 +48,7 @@
   min-height: 44px;
   touch-action: manipulation;
 }
-.relay-main
-  :is(
-    .relay-choices,
-    .relay-lobby-actions,
-    .relay-board-actions,
-    .relay-compose,
-    .relay-reveal-actions
-  )
-  > button,
-.relay-select select {
+.relay-board-actions > button {
   padding: 8px 14px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -65,90 +56,15 @@
   color: var(--text);
 }
 .relay-main button.relay-primary,
-.relay-main button[aria-pressed="true"]:not(.tool-button):not(.ink-choice) {
+.relay-main:not(.relay-studio)
+  button[aria-pressed="true"]:not(.tool-button):not(.ink-choice) {
   background: var(--blue);
   color: var(--on-blue);
   border-color: var(--blue);
   font-weight: 600;
 }
-.relay-main button:not(:disabled):hover {
+.relay-main:not(.relay-studio) button:not(:disabled):hover {
   filter: brightness(0.94);
-}
-.relay-lobby {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: clamp(18px, 5vw, 52px);
-}
-.relay-lobby .relay-lead {
-  max-width: 48ch;
-}
-.relay-lobby .lobby-roster {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: none;
-  padding: 0 0 0 18px;
-  border: 0;
-  border-inline-start: 1px solid var(--line);
-}
-.relay-lobby .lobby-roster ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.relay-lobby .lobby-roster li {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-.relay-lobby .lobby-roster small {
-  margin-inline-start: 6px;
-  color: var(--muted);
-}
-.relay-lobby .lobby-roster strong {
-  font-size: 0.8125rem;
-  color: var(--accent-2);
-  font-weight: 600;
-}
-.relay-example {
-  margin-block: 22px 12px;
-  padding-block: 10px;
-  border-block: 1px solid var(--line);
-}
-.relay-example p,
-.relay-example span {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.relay-example p {
-  margin: 0 0 8px;
-}
-.relay-example ol {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: center;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.relay-example span {
-  display: block;
-}
-.relay-example .relay-board {
-  max-width: 160px;
-  aspect-ratio: 2 / 1;
-}
-.relay-lobby-actions,
-.relay-reveal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
-  margin-top: 12px;
 }
 .relay-turn {
   display: grid;
@@ -167,21 +83,11 @@
 .relay-turn .relay-lead {
   font-size: 12px;
 }
-.relay-choices {
+.relay-workspace:has(.relay-drawing-tools) {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding-block: 14px;
-}
-.relay-choices button {
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.relay-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 14px 18px;
+  gap: 16px;
   padding-top: 14px;
 }
 .relay-board {
@@ -197,10 +103,6 @@
 .relay-board:has(canvas:focus-visible) {
   outline: 3px solid var(--accent-2);
   outline-offset: 2px;
-}
-.relay-workspace:has(.relay-drawing-tools) {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
 }
 .relay-drawing-tools .relay-board {
   height: clamp(200px, calc(100dvh - 415px), 760px);
@@ -231,131 +133,6 @@
   margin: 16px 0 0;
   font-size: 12px;
 }
-.relay-compose {
-  display: grid;
-  padding-inline-start: 15px;
-  border-inline-start: 1px solid var(--line);
-  gap: 6px;
-}
-.relay-compose label {
-  font-weight: 630;
-}
-.relay-compose input {
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 10px;
-  color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  font-size: 16px;
-}
-.relay-compose input::placeholder {
-  color: var(--muted);
-}
-.relay-choices + .relay-compose {
-  grid-template-columns: minmax(0, 1fr) auto;
-  max-width: 34rem;
-  padding: 0;
-  border: 0;
-}
-.relay-choices + .relay-compose label {
-  grid-column: 1 / -1;
-}
-.relay-reveal-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 10px 18px;
-}
-.relay-select {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  max-width: 100%;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-.relay-select select {
-  width: 100%;
-  min-width: 7rem;
-  appearance: none;
-  padding-inline-end: 32px;
-  background:
-    linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 15px)
-      50% / 4px 4px no-repeat,
-    linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 11px)
-      50% / 4px 4px no-repeat,
-    var(--panel);
-}
-@media (forced-colors: active) {
-  .relay-select select {
-    appearance: auto;
-    background: Canvas;
-  }
-}
-.relay-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin: 16px 0 14px;
-  padding-block: 10px;
-  border-block: 1px solid var(--line);
-}
-.relay-summary span,
-.relay-credit {
-  display: block;
-  font-size: 0.75rem;
-}
-.relay-summary span {
-  color: var(--muted);
-}
-.relay-summary strong,
-.relay-gallery q {
-  overflow-wrap: anywhere;
-}
-.relay-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-  gap: 12px;
-}
-.relay-gallery ol {
-  margin: 0;
-  padding: 10px;
-  list-style: none;
-  background: var(--panel);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-.relay-credit {
-  color: var(--muted);
-  margin: 0 0 7px;
-}
-.relay-caption {
-  padding-top: 7px;
-  border-top: 1px solid var(--line);
-}
-.relay-caption:first-child {
-  border-top: 0;
-}
-.relay-main button.relay-replay {
-  margin-block: 6px;
-  padding: 0;
-  color: var(--muted);
-  border: 0;
-  background: transparent;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.relay-gallery .replay-controls button {
-  min-height: 44px;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  background: transparent;
-}
 @media (max-width: 880px) {
   .relay-room {
     padding: 0;
@@ -363,7 +140,7 @@
   .relay-room .room-header {
     margin: 0;
   }
-  .relay-main {
+  .relay-main:where(:not(.relay-studio)) {
     padding: 18px 16px max(12px, env(safe-area-inset-bottom));
   }
   .relay-drawing-tools .relay-board {
@@ -385,68 +162,8 @@
     margin-top: 12px;
   }
 }
-@media (max-width: 620px) {
-  .relay-lobby,
-  .relay-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .relay-lobby .lobby-roster {
-    padding: 10px 0 0;
-    border-inline-start: 0;
-    border-top: 1px solid var(--line);
-  }
-  .relay-lobby .lobby-roster ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 12px;
-  }
-  .relay-compose {
-    padding: 0;
-    border: 0;
-  }
-  .relay-compose {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .relay-compose label {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 880px) {
-  html[data-keyboard="true"] .relay-workspace:has(> .relay-compose) {
-    grid-template-columns:
-      min(27%, clamp(72px, calc(var(--room-height) * 0.42), 140px))
-      minmax(0, 1fr);
-    align-items: center;
-  }
-  html[data-keyboard="true"] .relay-workspace .relay-compose {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 0;
-    border: 0;
-  }
-  html[data-keyboard="true"] .relay-room .relay-main {
-    padding-top: 6px;
-  }
-  html[data-keyboard="true"] .relay-room .relay-turn h1 {
-    font-size: 1.25rem;
-  }
-  html[data-keyboard="true"] .relay-room .relay-turn .relay-lead {
-    display: none;
-  }
-  html[data-keyboard="true"] .relay-turn,
-  html[data-keyboard="true"] .relay-workspace {
-    gap: 5px;
-    padding-block: 5px;
-  }
-  html[data-keyboard="true"] .relay-workspace .relay-compose label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
 @media (max-width: 620px) and (max-height: 650px) {
-  .relay-main {
+  .relay-main:where(:not(.relay-studio)) {
     padding-top: 12px;
   }
   .relay-drawing-tools .relay-board {
@@ -460,15 +177,6 @@
     gap: 8px;
   }
 }
-@media (max-width: 410px) {
-  html:not([data-keyboard="true"]) .relay-choices {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  html[data-keyboard="true"] .relay-choices button {
-    padding-inline: 6px;
-  }
-}
-
 .relay-entry-error {
   grid-column: 1 / -1;
   margin: 0;
@@ -476,25 +184,11 @@
   font-size: 0.875rem;
 }
 
-.relay-chain-controls {
-  display: flex;
-  gap: 4px;
-}
-.relay-chain-controls button {
-  min-width: 44px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--text);
-}
-.relay-chain-count {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
 @media (max-height: 540px) and (orientation: landscape) {
   .relay-foot {
     display: none;
   }
-  .relay-main {
+  .relay-main:where(:not(.relay-studio)) {
     padding-block: 8px;
   }
   .relay-workspace:has(.relay-drawing-tools) {

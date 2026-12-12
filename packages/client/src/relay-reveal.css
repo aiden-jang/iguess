@@ -1,0 +1,523 @@
+.relay-reveal {
+  overflow-wrap: anywhere;
+}
+.relay-reveal-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.relay-reveal-head h1 {
+  font-size: 42px;
+  margin-top: 6px;
+}
+.relay-rematch {
+  justify-self: end;
+}
+.relay-browse,
+.relay-authors,
+.relay-authors button,
+.relay-who {
+  display: flex;
+  align-items: center;
+}
+.relay-browse {
+  gap: 12px;
+  max-width: min(48vw, 525px);
+  min-width: 0;
+}
+.relay-browse .btn {
+  padding: 0;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: transparent;
+}
+.relay-authors {
+  gap: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.relay-authors button {
+  gap: 6px;
+  padding: 5px 14px 5px 9px;
+  font-size: 14px;
+  font-weight: 565;
+  flex: none;
+  border-radius: 30px;
+  white-space: nowrap;
+}
+.relay-authors bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 8em;
+}
+.relay-authors button[aria-pressed="true"],
+.relay-authors button:hover {
+  background: var(--lavender);
+  color: var(--blue);
+}
+.relay-authors .avatar-portrait {
+  width: 30px;
+  height: 30px;
+}
+.relay-endpoints {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18% minmax(0, 1fr);
+  align-items: center;
+  border-radius: 27px;
+  margin-top: 26px;
+  min-height: 347px;
+  padding: 20px 8% 25px;
+  background-color: #e3e9ff;
+  background-image: radial-gradient(#becbf1 1px, transparent 1.1px);
+  background-position: 8px 8px;
+  background-size: 18px 18px;
+  text-align: center;
+}
+.relay-endpoints .swoop {
+  width: 95%;
+  margin: 25px auto 0;
+  transform: rotate(-6deg);
+}
+@media (prefers-color-scheme: dark) {
+  .relay-endpoints {
+    background-color: #293754;
+    background-image: radial-gradient(#3f5073 1px, transparent 1.1px);
+  }
+}
+.relay-start,
+.relay-end {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.relay-start > span,
+.relay-end > span {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  font-weight: 585;
+}
+.relay-end > span small {
+  font-size: inherit;
+  font-weight: 460;
+  color: var(--muted);
+}
+.relay-start h2 {
+  font: 555 96px/0.99 var(--display);
+  letter-spacing: -0.04em;
+  padding-bottom: 22px;
+  color: var(--blue);
+  max-width: 100%;
+}
+.relay-start h2[data-length="long"] {
+  font-size: 56px;
+}
+.relay-start h2[data-length="phrase"],
+.relay-end q {
+  font: 530 40px/1.13 var(--display);
+  letter-spacing: -0.02em;
+}
+.relay-end {
+  position: relative;
+}
+.relay-end .rays {
+  width: 15%;
+  position: absolute;
+  right: -8%;
+  top: 4%;
+  z-index: 1;
+}
+.relay-print,
+.relay-mini {
+  position: relative;
+  background: #fff;
+}
+.relay-print {
+  width: min(94%, 355px);
+  transform: rotate(3deg);
+  margin-top: 9px;
+  border-radius: 18px;
+  box-shadow:
+    0 4px 2px #18296406,
+    0 13px 25px -6px #1b327f29;
+  transition: transform 0.18s;
+}
+.relay-print .relay-board,
+.relay-mini .relay-board {
+  border: 0;
+  border-radius: inherit;
+}
+.relay-print:hover {
+  transform: rotate(0) scale(1.02);
+}
+.relay-print button,
+.relay-mini button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.relay-reveal .path-label {
+  margin: 29px 0 16px;
+}
+.relay-reveal .path-label > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.relay-path {
+  padding: 0;
+  display: grid;
+  list-style: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.relay-path li {
+  min-width: 0;
+  position: relative;
+}
+.relay-path li:not(:nth-child(3n + 1)):before {
+  content: "";
+  position: absolute;
+  height: 2px;
+  width: 24px;
+  left: -24px;
+  top: 55%;
+  background: var(--line);
+}
+.relay-who {
+  gap: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+.relay-who b {
+  color: var(--ink);
+  font-weight: 635;
+}
+.relay-who small {
+  margin-left: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.relay-who .avatar-portrait {
+  height: 33px;
+  width: 33px;
+}
+.relay-mini,
+.relay-quote {
+  min-height: 198px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+}
+.relay-mini .relay-board {
+  height: 191px;
+  aspect-ratio: auto;
+}
+.relay-mini:hover {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.relay-mini button span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 8px 11px;
+  border-radius: 16px;
+  color: #243350;
+  font-size: 12px;
+  font-weight: 590;
+  background: #f1f4fbf5;
+}
+.relay-mini .ui-icon {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.relay-quote {
+  background: var(--tint-warm);
+  color: var(--on-warm);
+  font: 520 31px/1.1 var(--display);
+  letter-spacing: -0.025em;
+  padding: 15px;
+  text-align: center;
+}
+.relay-quote span {
+  color: var(--muted);
+  font: inherit;
+  font-size: 20px;
+}
+.relay-reveal .relay-restarted {
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+@media (min-width: 1001px) {
+  .relay-path:is([data-count="4"], [data-count="7"], [data-count="8"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .relay-path:not([data-count="3"]) li:before {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .relay-reveal-head {
+    gap: 12px;
+  }
+  .relay-reveal-head h1 {
+    font-size: 32px;
+  }
+  .relay-authors button {
+    gap: 2px;
+    padding: 6px;
+  }
+  .relay-endpoints {
+    padding-inline: 6%;
+    min-height: 300px;
+  }
+  .relay-start h2 {
+    font-size: 70px;
+  }
+  .relay-start h2[data-length="long"] {
+    font-size: 45px;
+  }
+  .relay-start h2[data-length="phrase"],
+  .relay-end q {
+    font-size: 29px;
+  }
+  .relay-mini,
+  .relay-quote {
+    min-height: 167px;
+  }
+  .relay-mini .relay-board {
+    height: 150px;
+  }
+  .relay-quote {
+    font-size: 26px;
+  }
+}
+@media (max-width: 840px) {
+  .relay-reveal-head {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+  }
+  .relay-browse {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: center;
+    max-width: 100%;
+  }
+  .relay-authors button {
+    gap: 6px;
+    padding: 5px 12px 5px 9px;
+  }
+  .relay-mini,
+  .relay-quote {
+    min-height: 145px;
+  }
+  .relay-mini .relay-board {
+    height: 140px;
+  }
+  .relay-quote {
+    font-size: 22px;
+  }
+  .relay-path {
+    gap: 14px;
+  }
+  .relay-path li:not(:nth-child(3n + 1)):before {
+    width: 14px;
+    left: -14px;
+  }
+}
+@media (max-width: 720px) {
+  .relay-main:has(.relay-reveal) {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .relay-reveal-head {
+    gap: 15px;
+  }
+  .relay-reveal-head h1 {
+    font-size: 31px;
+    line-height: 1.1;
+    margin-top: 4px;
+  }
+  .relay-browse {
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .relay-main .relay-browse .btn {
+    padding: 0;
+    min-height: 44px;
+  }
+  .relay-authors {
+    flex: 1;
+    justify-content: space-between;
+    padding: 3px;
+  }
+  .relay-authors button {
+    font-size: 13px;
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 5px;
+    gap: 3px;
+  }
+  .relay-authors .avatar-portrait {
+    width: 26px;
+    height: 26px;
+  }
+  .relay-endpoints {
+    margin-top: 16px;
+    grid-template-columns: 38% 17% 45%;
+    border-radius: 18px;
+    min-height: 0;
+    padding: 19px 12px 21px 7px;
+    background-size: 14px 14px;
+  }
+  .relay-endpoints .swoop {
+    margin: 17px auto 0;
+  }
+  .relay-start h2 {
+    font-size: clamp(33px, 10.4vw, 50px);
+    padding-bottom: 10px;
+  }
+  .relay-start h2[data-length="long"] {
+    font-size: clamp(21px, 6.7vw, 35px);
+  }
+  .relay-start h2[data-length="phrase"],
+  .relay-end q {
+    font-size: 21px;
+  }
+  .relay-start,
+  .relay-end {
+    gap: 10px;
+  }
+  .relay-start > span,
+  .relay-end > span {
+    font-size: 12px;
+  }
+  .relay-end > span small {
+    display: none;
+  }
+  .relay-print {
+    width: 92%;
+    max-width: 210px;
+    margin: 0;
+    border-radius: 10px;
+  }
+  .relay-end .rays {
+    top: 14%;
+    right: -3%;
+    width: 14%;
+  }
+  .relay-reveal .path-label {
+    margin: 19px 0 11px;
+  }
+  .relay-reveal .path-label span {
+    font-size: 13px;
+  }
+  .relay-path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .relay-path li {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 42% minmax(0, 1fr);
+    gap: 4px;
+    padding: 6px 0;
+  }
+  .relay-path li:before {
+    display: none;
+  }
+  .relay-path li:not(:last-child):after {
+    content: "";
+    height: 100%;
+    border-left: 2px solid var(--line);
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    z-index: 0;
+  }
+  .relay-who {
+    margin: 0;
+    position: relative;
+    gap: 10px;
+    z-index: 1;
+  }
+  .relay-who .avatar-portrait {
+    width: 34px;
+    height: 34px;
+    box-shadow: 0 0 0 5px var(--bg);
+    background: var(--bg);
+  }
+  .relay-who > span:nth-child(2) {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .relay-who b {
+    display: block;
+    font-size: 15px;
+  }
+  .relay-who small {
+    display: none;
+  }
+  .relay-mini {
+    min-height: 0;
+    aspect-ratio: 1.66;
+    border-radius: 14px;
+  }
+  .relay-mini .relay-board {
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  .relay-mini button span {
+    font-size: 0;
+    padding: 7px;
+    gap: 0;
+    bottom: 5px;
+    right: 5px;
+  }
+  .relay-quote {
+    border-radius: 14px;
+    min-height: 67px;
+    font-size: 21px;
+    padding: 10px 4px;
+  }
+}
+@media (max-width: 365px) {
+  .relay-authors button {
+    font-size: 12px;
+  }
+  .relay-authors .avatar-portrait {
+    width: 21px;
+    height: 22px;
+  }
+  .relay-browse {
+    gap: 4px;
+  }
+  .relay-authors {
+    gap: 0;
+  }
+  .relay-reveal-head h1 {
+    font-size: 28px;
+  }
+  .relay-quote {
+    font-size: 18px;
+  }
+}

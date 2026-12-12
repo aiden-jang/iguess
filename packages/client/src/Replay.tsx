@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { DrawOp } from "@iguess/shared";
 import { BOARD_WIDTH, BOARD_HEIGHT } from "@iguess/shared/strokePath";
 import { paintOp, newStrokeStates } from "./paint";
@@ -7,10 +7,12 @@ import { MOTION_KEY, usePreference } from "./usePreference";
 
 export function Replay({
   ops,
+  showProgress = false,
   aspectRatio = BOARD_WIDTH / BOARD_HEIGHT,
 }: {
   ops: DrawOp[];
   size?: number;
+  showProgress?: boolean;
   aspectRatio?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -21,6 +23,7 @@ export function Replay({
   const [progress, setProgress] = useState(0);
   const [speed, setSpeed] = useState(ops.length > 1000 ? 4 : 1);
   const [error, setError] = useState(false);
+  const percent = Math.round((progress / Math.max(1, ops.length)) * 100);
   const width = Math.round(BOARD_HEIGHT * aspectRatio);
 
   function seek(index: number) {
@@ -113,12 +116,22 @@ export function Replay({
               max={Math.max(1, ops.length)}
               value={progress}
               aria-label="Replay position"
-              aria-valuetext={`${Math.round((progress / Math.max(1, ops.length)) * 100)}% complete`}
+              aria-valuetext={percent + "% complete"}
+              style={
+                showProgress
+                  ? ({ "--position": percent + "%" } as CSSProperties)
+                  : undefined
+              }
               onChange={(event) => {
                 setPlaying(false);
                 seek(Number(event.target.value));
               }}
             />
+            {showProgress && (
+              <span className="replay-progress" aria-hidden="true">
+                {percent}%
+              </span>
+            )}
             <label>
               <span className="sr-only">Replay speed</span>
               <select
