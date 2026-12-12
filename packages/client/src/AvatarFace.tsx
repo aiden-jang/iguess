@@ -17,7 +17,7 @@ const names = [
   "Sudden thought",
   "Seen enough",
 ];
-const inks = ["#d8ed79", "#e6ad96", "#c3d6c6", "#d8cfe2", "#e8d6a7"];
+const inks = ["#c2d3ff", "#ffbd9e", "#85d2b4", "#bcc9ff", "#f3ca66"];
 export const avatarName = (value: string) =>
   names[Math.max(0, (AVATARS as readonly string[]).indexOf(value))]!;
 export function AvatarFace({ value }: { value: string }) {
@@ -32,9 +32,9 @@ export function AvatarFace({ value }: { value: string }) {
               ? "M12 12Q32 2 51 14l3 35Q31 62 9 48Z"
               : "M9 18Q15 6 34 8q23 0 23 24 0 24-25 24Q7 57 9 18Z"
           }
-          fill={inks[index % inks.length]}
+          fill={value === "👽" ? "#f3ca66" : inks[index % inks.length]}
         />
-        <g stroke="#202522" strokeLinecap="round" strokeWidth="2.5">
+        <g stroke="#21324b" strokeLinecap="round" strokeWidth="2.5">
           <path
             className="avatar-eyes"
             d={

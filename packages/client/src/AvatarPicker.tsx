@@ -9,11 +9,7 @@ export function AvatarPicker({
 }) {
   return (
     <details className="avatar-options">
-      <summary>
-        <AvatarFace value={value} />
-        <span>Change face</span>
-        <span aria-hidden>+</span>
-      </summary>
+      <summary title={avatarName(value)}>Change face</summary>
       <div className="avatar-grid">
         {AVATARS.map((avatar) => (
           <button

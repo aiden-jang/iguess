@@ -10,12 +10,13 @@ import { useAppBadge } from "./useAppBadge";
 import { awardsFor } from "@iguess/shared/awards";
 import { RoomHeader } from "./RoomHeader";
 import { Scoreboard } from "./Scoreboard";
+import { LobbyReady } from "./LobbyControls";
 import { LobbyRoster } from "./LobbyRoster";
 import { ChatPanel } from "./ChatPanel";
 import { useToast } from "./useToast";
 import { useMuted } from "./useMuted";
 import { saveCanvasPng } from "./canvasExport";
-import { COLORS } from "./brushStyle";
+import { DEFAULT_INK } from "./brushStyle";
 import { useBrush } from "./useBrush";
 import { DrawToolbar } from "./DrawToolbar";
 import { EndScreen } from "./EndScreen";
@@ -39,7 +40,6 @@ export function ClassicRoom({
     myWord,
     sendChat,
     sendDraw,
-    subscribeDraw,
     clearBoard,
     startGame,
     wordChoices,
@@ -48,11 +48,7 @@ export function ClassicRoom({
     updateSettings,
     kick,
     setReady,
-    peerCursor,
-    sendCursor,
-    reactions,
     react,
-    socketBacklog,
     turnEnd,
     chooseWord,
   } = socket;
@@ -62,7 +58,7 @@ export function ClassicRoom({
   useEffect(() => {
     if (connected) setEverConnected(true);
   }, [connected]);
-  const brush = useBrush(COLORS[0]!);
+  const brush = useBrush(DEFAULT_INK);
   const { toast, showToast, hideToast } = useToast();
   const { muted, toggleMuted } = useMuted();
   const canvasElRef = useRef<HTMLCanvasElement | null>(null);
@@ -80,6 +76,7 @@ export function ClassicRoom({
     drawingNow,
     inGame,
     ranked,
+    resultRanked,
     hasAI,
     aiGuessedRight,
     soloWaiting,
@@ -100,16 +97,8 @@ export function ClassicRoom({
     ready: galleryReady,
   } = useRoundGallery(socket);
   const resultPlayers = game?.resultPlayers ?? players;
-  const resultRanked = game?.resultPlayers
-    ? resultPlayers
-        .map((player) => ({
-          ...player,
-          connected: players.some(
-            (live) => live.id === player.id && live.connected !== false,
-          ),
-        }))
-        .sort((a, b) => (game.scores[b.id] ?? 0) - (game.scores[a.id] ?? 0))
-    : ranked;
+  const canGuess = phase === "playing" && !youAreWatching && !isDrawer;
+  const guessed = !!you && !!game?.guessedIds.includes(you.id);
   const { burstKey, winConfetti } = useGameFeedback({
     canDraw: canUseCanvas,
     game,
@@ -168,6 +157,7 @@ export function ClassicRoom({
       {burstKey > 0 && <Confetti key={burstKey} go count={10} />}
       <RoomHeader
         room={room}
+        players={players}
         points={game ? (game.scores[you?.id ?? ""] ?? 0) : undefined}
         modeLabel={modeMeta?.label ?? effectiveMode}
         connected={connected}
@@ -210,8 +200,6 @@ export function ClassicRoom({
             settings,
             youAreHost,
             updateSettings,
-            youAreReady,
-            setReady,
             startGame,
             copyResults: sharing.copyResults,
             resultsCopied: sharing.resultsCopied,
@@ -224,10 +212,12 @@ export function ClassicRoom({
             skipWord,
             players,
             wordLetters,
+            resultRanked,
           }}
         />
 
         <DrawToolbar
+          guessing={connected && canGuess && !guessed}
           brush={brush}
           canDraw={canUseCanvas}
           onUndo={() => sendDraw({ kind: "undo" })}
@@ -238,14 +228,8 @@ export function ClassicRoom({
         />
 
         <GameBoard
-          socket={{
-            sendDraw,
-            subscribeDraw,
-            socketBacklog,
-            sendCursor,
-            peerCursor,
-            reactions,
-          }}
+          socket={socket}
+          choosing={phase === "choosing" && isDrawer}
           brush={brush}
           canDraw={canUseCanvas}
           onCanvas={(el) => (canvasElRef.current = el)}
@@ -255,6 +239,11 @@ export function ClassicRoom({
           phase={phase}
         />
 
+        {phase === "lobby" && !youAreWatching && (
+          <LobbyReady
+            {...{ connected, youAreReady, setReady, youAreHost, isAIMode }}
+          />
+        )}
         {phase === "ended" && (
           <EndScreen
             gallery={gallery}
@@ -272,17 +261,19 @@ export function ClassicRoom({
 
       <ChatPanel
         ended={phase === "ended"}
-        guessed={!!you && !!game?.guessedIds.includes(you.id)}
+        guessed={guessed}
         notice={toast}
         onDismissNotice={hideToast}
         reconnecting={everConnected && !connected}
         room={room}
-        lobbyRoster={phase === "lobby" && <LobbyRoster players={players} />}
+        lobbyRoster={
+          phase === "lobby" && <LobbyRoster players={players} youId={you?.id} />
+        }
         connected={connected}
         log={log}
         drawingNow={drawingNow}
         inGame={phase === "playing"}
-        canGuess={phase === "playing" && !youAreWatching && !isDrawer}
+        canGuess={canGuess}
         guessTurn={game?.turnId ?? String(game?.turnEndsAt ?? "")}
         onReact={react}
         onSend={sendChat}

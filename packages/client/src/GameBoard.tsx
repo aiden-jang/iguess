@@ -5,7 +5,8 @@ import { ClubFace } from "./ClubFace";
 import { DrawingCanvas } from "./DrawingCanvas";
 import { Dots } from "./Dots";
 import type { Brush } from "./useBrush";
-import { styles } from "./styles";
+import { AvatarFace } from "./AvatarFace";
+import "./drawing-board.css";
 
 /** The live drawing surface of the socket, which is all the board needs from it. */
 interface BoardSocket {
@@ -34,6 +35,7 @@ interface GameBoardProps {
   waiting: boolean;
   aiTake: AiTake | null;
   phase: string;
+  choosing: boolean;
 }
 
 export function GameBoard({
@@ -45,6 +47,7 @@ export function GameBoard({
   waiting,
   aiTake,
   phase,
+  choosing,
 }: GameBoardProps) {
   const [scribbled, setScribbled] = useState(false);
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -53,7 +56,7 @@ export function GameBoard({
       canvas.current?.focus({ preventScroll: true });
   }, [canDraw, phase]);
   return (
-    <div className="canvas-wrap" style={styles.canvasWrap}>
+    <div className="canvas-wrap" data-editable={canDraw}>
       <DrawingCanvas
         sendDraw={socket.sendDraw}
         subscribeDraw={socket.subscribeDraw}
@@ -72,6 +75,21 @@ export function GameBoard({
           onCanvas(element);
         }}
       />
+      {choosing && !hint && (
+        <div className="choice-placeholder">
+          <ClubFace />
+          <span>Your canvas is warming up.</span>
+        </div>
+      )}
+      {!hint && (phase === "lobby" || phase === "playing") && (
+        <span className="board-label" aria-hidden>
+          {phase === "lobby"
+            ? "Your warm-up canvas"
+            : canDraw
+              ? "Your canvas"
+              : "Live drawing"}
+        </span>
+      )}
       {socket.reactions.map((r) => (
         <span
           key={r.id}
@@ -82,39 +100,38 @@ export function GameBoard({
           <ReactionSticker emoji={r.emoji} />
         </span>
       ))}
-      {phase === "lobby" && !scribbled && (
+      {phase === "lobby" && canDraw && !scribbled && (
         <div className="board-watermark">
           <ClubFace />
-          <span>A blank canvas. Very on brand.</span>
-          <small>Draw here. We’ll call it a warm-up.</small>
+          <span>
+            A blank canvas.
+            <br />
+            Very on brand.
+          </span>
+          <small>Draw here while the room gets ready.</small>
         </div>
       )}
       {hint && (
-        <div
-          className="canvas-hint"
-          role="status"
-          style={styles.canvasHintBadge}
-        >
+        <div className="canvas-hint" role="status">
           {hint}
           {waiting && <Dots />}
         </div>
       )}
       {aiTake && (
-        <div
-          key={aiTake.won ? "win" : (aiTake.guess ?? "thinking")}
-          className="pop-in"
-          style={styles.hotTake}
-        >
-          {aiTake.won ? (
-            "AI: got it. Naturally."
-          ) : aiTake.guess ? (
-            <>🤖 "{aiTake.guess}"</>
-          ) : (
-            <>
-              AI is thinking
-              <Dots />
-            </>
-          )}
+        <div className="canvas-comment">
+          <AvatarFace value="👽" />
+          <span>
+            {aiTake.won ? (
+              "The AI got it. Naturally."
+            ) : aiTake.guess ? (
+              <>The AI thinks it’s {aiTake.guess.replace(/[.?!]+$/, "")}.</>
+            ) : (
+              <>
+                The AI is thinking
+                <Dots />
+              </>
+            )}
+          </span>
         </div>
       )}
     </div>

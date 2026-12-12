@@ -85,6 +85,7 @@ export function RelayRoom({ room, socket, onLeave }: RoomScreenProps) {
   return (
     <div className="relay-room" data-phase={relay?.phase}>
       <RoomHeader
+        players={players}
         room={room}
         modeLabel="Drawing Relay"
         showScores={false}
@@ -178,7 +179,7 @@ export function RelayRoom({ room, socket, onLeave }: RoomScreenProps) {
                 </ol>
               </div>
             </section>
-            <LobbyRoster players={players} />
+            <LobbyRoster players={players} youId={you?.id} />
           </div>
         )}
         {relay?.phase === "active" && (

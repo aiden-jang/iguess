@@ -20,7 +20,7 @@ export function Confetti({ go, count = 14 }: { go: boolean; count?: number }) {
       setPieces([]);
       return;
     }
-    const colors = ["#d8ed79", "#e6ad96", "#92a484", "#e8ebdf"];
+    const colors = ["#788cff", "#ffbd9e", "#85d2b4", "#f3ca66"];
     setPieces(
       Array.from({ length: count }, (_, id) => ({
         id,

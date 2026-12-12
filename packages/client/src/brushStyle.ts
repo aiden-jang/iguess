@@ -2,6 +2,16 @@ import type { CSSProperties } from "react";
 
 // Real hex codes, not theme variables. A drawing must look the same to everyone, whichever
 // theme each person happens to be using.
+export const DEFAULT_INK = "#21324b";
+export const QUICK_INKS = [
+  DEFAULT_INK,
+  "#5464df",
+  "#ec8c8f",
+  "#f1bd68",
+  "#73aa97",
+  "#ffffff",
+] as const;
+
 export const COLORS = [
   "#111111",
   "#6b7280",
@@ -17,7 +27,13 @@ export const COLORS = [
   "#92400e",
 ] as const;
 
-export const COLOR_NAMES: Record<(typeof COLORS)[number], string> = {
+type Ink = (typeof QUICK_INKS)[number] | (typeof COLORS)[number];
+export const COLOR_NAMES: Record<Ink, string> = {
+  [DEFAULT_INK]: "Navy",
+  "#5464df": "Indigo",
+  "#ec8c8f": "Coral",
+  "#f1bd68": "Amber",
+  "#73aa97": "Sage",
   "#111111": "Black",
   "#6b7280": "Gray",
   "#ffffff": "White",

@@ -1,0 +1,245 @@
+.chat-content {
+  container: conversation / size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 18px;
+}
+
+.chat-heading {
+  flex: none;
+}
+.chat-heading h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.chat-heading p {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.chat-compose {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 1px 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.chat-compose input {
+  flex: 1;
+  min-height: 44px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+.chat-compose input::placeholder {
+  opacity: 1;
+  color: var(--muted);
+}
+.chat-compose:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.chat-compose:has(input:focus-visible) input {
+  outline: none;
+}
+.chat-compose button {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+}
+.chat-compose button span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--blue);
+  color: var(--on-blue);
+}
+.chat-compose button:disabled {
+  opacity: 1;
+}
+.chat-compose button:disabled span {
+  background: var(--lavender);
+  color: var(--blue);
+}
+.chat-compose .ui-icon {
+  transform: rotate(45deg);
+}
+.chat-panel[data-drawing="true"] .chat-compose {
+  order: 1;
+}
+.chat-compose input:disabled {
+  opacity: 1;
+  font-size: 11px;
+}
+.chat-compose input:disabled + button {
+  opacity: 0.4;
+}
+
+.chat-panel [role="log"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+.chat-panel .system-line {
+  flex: none;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.chat-line {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.chat-line[data-ai="true"] {
+  background: var(--panel-2);
+  border-radius: 12px;
+  padding: 12px 10px;
+}
+.chat-line .avatar-portrait {
+  width: 29px;
+  height: 29px;
+  margin-top: -3px;
+}
+.chat-body {
+  min-width: 0;
+}
+.chat-author {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chat-panel .guess-complete {
+  border-radius: 12px;
+}
+.chat-panel .guess-complete .club-face {
+  color: var(--blue);
+}
+
+.reaction-bar {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.chat-panel .reaction-bar button {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  border: 0;
+  padding: 0;
+  border-radius: 9px;
+  background: var(--panel-2);
+  font-size: 17px;
+}
+.reaction-bar button:enabled:hover {
+  background: var(--lavender);
+}
+.reaction-bar .reaction-sticker {
+  max-width: 100%;
+}
+
+@media (max-width: 880px), (max-height: 600px) {
+  .chat-content {
+    gap: 7px;
+  }
+  .chat-heading p {
+    display: none;
+  }
+  .chat-compose {
+    min-height: 46px;
+  }
+  .chat-compose input {
+    font-size: 16px;
+  }
+  .chat-compose input::placeholder {
+    font-size: 14px;
+  }
+  .chat-compose input:disabled::placeholder {
+    font-size: 11px;
+  }
+}
+
+@container conversation (max-height: 370px) {
+  .chat-heading p {
+    display: none;
+  }
+  .chat-panel [role="log"] {
+    gap: 4px;
+  }
+  .chat-line {
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .chat-line[data-ai="true"] {
+    padding: 2px 6px;
+    border-radius: 8px;
+  }
+  .chat-line .avatar-portrait {
+    width: 23px;
+    height: 23px;
+    margin-top: 0;
+  }
+  .chat-author {
+    display: inline;
+    margin-right: 8px;
+    font-size: 11px;
+  }
+}
+
+@container conversation (max-height: 160px) {
+  .chat-heading,
+  .chat-panel[data-notice="true"] .reaction-bar {
+    display: none;
+  }
+  .chat-panel .reaction-bar {
+    gap: 2px;
+  }
+  .chat-panel .reaction-bar button {
+    min-height: 32px;
+  }
+  .chat-panel .guess-complete p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@container conversation (max-height: 110px) {
+  .chat-panel[data-drawing="true"] .chat-compose {
+    display: none;
+  }
+}

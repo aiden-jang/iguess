@@ -7,7 +7,7 @@ const ROOT = new URL("..", import.meta.url).pathname;
 
 const FLOORS = {
   "@iguess/ai-worker": 40,
-  "@iguess/client": 76,
+  "@iguess/client": 77,
   "@iguess/game-server": 210,
 };
 

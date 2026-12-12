@@ -61,9 +61,9 @@ test("rejoining a finished Classic game preserves the results for everyone", asy
     await join(guest, room, "Guest", "classic");
     await page.getByText("Game settings", { exact: true }).click();
     await page
-      .locator("select")
-      .filter({ hasText: "first to" })
+      .getByRole("combobox", { name: "Game length" })
       .selectOption("r1");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.getByRole("button", { name: /Start game/ }).click();
     const word = await drawAndGuess(page, guest);
     await drawAndGuess(guest, page);
@@ -124,7 +124,7 @@ test("rejoining a finished Classic game preserves the results for everyone", asy
     expect((await download).suggestedFilename()).toMatch(/\.png$/);
     await page.getByRole("button", { name: "Play again" }).click();
     await expect(
-      page.getByRole("heading", { name: "Pick a word." }),
+      page.getByRole("heading", { name: "Pick your next masterpiece." }),
     ).toBeVisible();
     await expect(guest.locator(".gallery-strip figure")).toHaveCount(0);
   } finally {
@@ -146,10 +146,11 @@ test("Team Battle shows the shared score and declares the winning side", async (
     await join(page, room, "Host", "team-battle");
     await join(guest, room, "Guest", "team-battle");
     await page.getByText("Game settings", { exact: true }).click();
-    await page.locator("select").filter({ hasText: "30s" }).selectOption("30");
+    await page.getByRole("combobox", { name: "Turn time" }).selectOption("30");
     await page
       .getByRole("combobox", { name: "Game length" })
       .selectOption("r1");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.getByRole("button", { name: /Start game/ }).click();
     const teamScore = page.getByRole("status", { name: "Team score" });
     await expect(teamScore).toContainText("Humans 0");
@@ -204,6 +205,7 @@ test("AI Drawer shows its own settings and starts without live vision", async ({
   await expect(page.getByRole("group", { name: "Word packs" })).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Turn time" })).toBeVisible();
   await capture(page, "ai-drawer-lobby-phone");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: /Start game/ }).click();
   await expect(
     page.getByRole("heading", { name: "The AI is drawing" }),

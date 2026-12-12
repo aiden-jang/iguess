@@ -144,12 +144,7 @@ export function RelayTurn({
     socket.send({ type: "relay", id, leg, action: "ink", op });
   const heading = {
     choose: "Pick your starting word.",
-    draw:
-      assignment.kind === "draw" ? (
-        <>
-          Draw <strong>“{assignment.prompt}”</strong>
-        </>
-      ) : null,
+    draw: assignment.kind === "draw" ? assignment.prompt : null,
     guess: "What did they draw?",
     passed:
       leg < 0
@@ -165,9 +160,7 @@ export function RelayTurn({
     draw:
       assignment.kind === "draw" && assignment.restart
         ? "The previous guess was missed. The relay continues with a fresh word."
-        : leg === 0
-          ? "This is the first drawing in your chain."
-          : "This is the guess you received from the previous pass.",
+        : "Draw this prompt. Then pass it on.",
     guess: "Your guess becomes the next player’s drawing prompt.",
     passed: "The next leg starts when everyone passes or time runs out.",
     missed: "The relay will continue on the next pass.",
@@ -175,21 +168,37 @@ export function RelayTurn({
   }[kind];
   const duration =
     leg < 0 ? RELAY_PICK_MS : leg % 2 === 0 ? RELAY_DRAW_MS : RELAY_GUESS_MS;
+  const progress = (
+    <p className="relay-progress" role="status">
+      {passed} of {total} players {leg < 0 ? "picked a word" : "have passed"}
+    </p>
+  );
   return (
     <>
       <div className="relay-turn">
         <div>
-          <h1 ref={title} tabIndex={-1}>
+          {leg >= 0 && (
+            <p className="turn-meta">
+              Drawing Relay /{" "}
+              <span>
+                Leg {leg + 1} of {total}
+              </span>
+            </p>
+          )}
+          <h1
+            ref={title}
+            tabIndex={-1}
+            aria-label={
+              assignment.kind === "draw"
+                ? `Draw “${assignment.prompt}”`
+                : undefined
+            }
+          >
             {heading}
           </h1>
           <p className="relay-lead">{detail}</p>
         </div>
         <div className="relay-step">
-          {leg >= 0 && (
-            <strong>
-              Leg {leg + 1} of {total}
-            </strong>
-          )}
           <Countdown
             endsAt={endsAt}
             serverNow={state.serverNow}
@@ -238,6 +247,7 @@ export function RelayTurn({
             pending,
             send: sendInk,
             pass: () => pass(),
+            progress,
             backlog: socket.socketBacklog,
           }}
         />
@@ -258,9 +268,13 @@ export function RelayTurn({
           />
         </div>
       )}
-      <p className="relay-progress" role="status">
-        {passed} of {total} players {leg < 0 ? "picked a word" : "have passed"}
-      </p>
+      {kind === "draw" ? (
+        <p className="relay-foot">
+          Everyone plays at once. Keep your prompt to yourself.
+        </p>
+      ) : (
+        progress
+      )}
     </>
   );
 }

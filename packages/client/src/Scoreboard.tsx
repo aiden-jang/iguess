@@ -63,11 +63,9 @@ export function Scoreboard({
               data-avatar={player.avatar}
               aria-hidden
             >
-              {isAI(player.id) ? (
-                "✳"
-              ) : (
-                <AvatarFace value={player.avatar ?? "🐶"} />
-              )}
+              <AvatarFace
+                value={isAI(player.id) ? "👽" : (player.avatar ?? "🐶")}
+              />
             </span>
             <div className="player-identity">
               <span title={player.name} className="player-name">

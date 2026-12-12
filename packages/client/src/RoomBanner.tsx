@@ -1,11 +1,14 @@
 import type { RoomBannerProps } from "./roomBanner.types";
 import { LobbyControls } from "./LobbyControls";
-import { styles } from "./styles";
 import { Countdown } from "./Countdown";
 import { TIER_LABEL } from "./gameModes";
 import { StudioSketch } from "./StudioSketch";
 import { isAI } from "./roomView";
-import { teamOutcome, teamScoreLine } from "./teamBattle";
+import { teamScoreLine } from "./teamBattle";
+import { ResultsTitle } from "./ResultsTitle";
+import { Icon } from "./Icon";
+import { ChoiceArt } from "./ChoiceArt";
+import "./lobby-studio.css";
 
 export function RoomBanner(props: RoomBannerProps) {
   const {
@@ -13,12 +16,6 @@ export function RoomBanner(props: RoomBannerProps) {
     turnEnd,
     connected,
     settings,
-    youAreHost,
-    startGame,
-    copyResults,
-    resultsCopied,
-    resultsFallback,
-    resultSummary,
     game,
     isDrawer,
     wordChoices,
@@ -35,15 +32,7 @@ export function RoomBanner(props: RoomBannerProps) {
     (game?.totalRounds ?? 1) > 1
       ? `Round ${game?.round ?? 1} of ${game?.totalRounds}`
       : null;
-  const highScore = Math.max(0, ...Object.values(game?.scores ?? {}));
   const teamScore = game?.teamScore;
-  const leaders = (game?.resultPlayers ?? players).filter(
-    (player) => !player.spectator && game?.scores[player.id] === highScore,
-  );
-  const minHumans = effectiveMode === "classic" ? 2 : 1;
-  const canRematch =
-    players.filter((player) => !isAI(player.id) && player.connected !== false)
-      .length >= minHumans;
   const letterCount = wordLetters.filter((letter) => letter !== " ").length;
   const choosingTimer = (
     <Countdown
@@ -55,111 +44,60 @@ export function RoomBanner(props: RoomBannerProps) {
   return (
     <div key={phase} className="play-banner" data-phase={phase}>
       {phase === "lobby" && <LobbyControls {...props} />}
-      {phase === "ended" && (
-        <>
-          <div className="results-title">
-            <h1 tabIndex={-1}>
-              {teamScore
-                ? teamOutcome(teamScore)
-                : highScore === 0
-                  ? "No points. Incredible commitment."
-                  : leaders.length > 1
-                    ? "Joint custody of first place."
-                    : `${leaders[0]?.name ?? "Someone"} takes it.`}
-            </h1>
-            {teamScore ? (
-              <p className="team-score" role="status" aria-label="Team score">
-                {teamScoreLine(teamScore)}
-              </p>
-            ) : (
-              <p>
-                {highScore > 0
-                  ? `${highScore} ${highScore === 1 ? "point" : "points"} at the top.`
-                  : "Let’s call that experimental."}
-              </p>
-            )}
-          </div>
-          <div className="result-actions">
-            <button
-              className="lift pulse-cta"
-              style={styles.button}
-              onClick={startGame}
-              disabled={!youAreHost || !connected || !canRematch}
-            >
-              {youAreHost ? "Play again" : "Waiting for the host"}
-            </button>
-            {youAreHost && !canRematch && (
-              <small>Invite another player to play again.</small>
-            )}
-            {resultsFallback && (
-              <label className="results-fallback">
-                Copy the result summary
-                <textarea
-                  readOnly
-                  value={resultsFallback}
-                  onFocus={(event) => event.target.select()}
-                />
-              </label>
-            )}
-            <button className="result-text-action" onClick={copyResults}>
-              {resultsCopied ? "Copied ✓" : "Copy results"}
-            </button>
-            <a
-              className="result-text-action"
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(resultSummary())}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-describedby="external-link-hint"
-            >
-              Post to X ↗
-            </a>
-          </div>
-        </>
-      )}
+      {phase === "ended" && <ResultsTitle {...props} />}
       {phase === "choosing" && (
         <>
           {isDrawer && wordChoices ? (
             <div className="word-zone">
               <div className="choice-heading">
-                <h1 tabIndex={-1}>Pick a word.</h1>
-                {round && <span className="turn-meta">{round}</span>}
+                <div>
+                  {round && <p className="turn-meta">{round}</p>}
+                  <h1 tabIndex={-1}>Pick your next masterpiece.</h1>
+                </div>
                 {choosingTimer}
               </div>
-              <span className="word-tiles">
+              <div className="word-tiles">
                 {wordChoices.options.map((c) => (
                   <button
                     key={c.word}
-                    className="lift word-choice"
-                    style={styles.button}
+                    type="button"
+                    className="word-choice"
+                    data-tier={c.tier}
+                    data-long={c.word.length > 15 || undefined}
                     disabled={!connected}
                     onClick={() => chooseWord(c.word)}
                     title={`${c.tier} difficulty`}
                   >
                     <small className="word-difficulty">{c.tier}</small>
+                    <ChoiceArt word={c.word} tier={c.tier} />
                     <strong>{c.word}</strong>
-                    {effectiveMode !== "team-battle" && (
-                      <span style={styles.tierBadge}>
-                        {TIER_LABEL[c.tier]} points
-                      </span>
-                    )}
+                    <span className="choice-value">
+                      {effectiveMode !== "team-battle" &&
+                        `${TIER_LABEL[c.tier]} points`}
+                      <Icon name="arrow" />
+                    </span>
                   </button>
                 ))}
+              </div>
+              <div className="choice-bottom">
+                <p>Pick one. You have 15 seconds.</p>
                 {wordChoices.canSkip && (
                   <button
-                    className="lift"
-                    style={styles.skipButton}
+                    type="button"
                     disabled={!connected}
                     onClick={skipWord}
-                    title="swap all three for new ones (once per game)"
+                    title="Skip these words for three new ones (once per game)"
                   >
-                    ↻ skip
+                    <Icon name="restart" /> Swap words
+                    <span className="sr-only"> (skip this set)</span>
+                    <small>Once per game</small>
                   </button>
                 )}
-              </span>
+              </div>
             </div>
           ) : (
             <div className="word-zone">
-              <StudioSketch kind="waiting" />
+              <StudioSketch />
               <div>
                 <h1 tabIndex={-1}>
                   {isDrawer
@@ -226,7 +164,6 @@ export function RoomBanner(props: RoomBannerProps) {
                 <span
                   key={index}
                   className={letter === " " ? "word-gap" : undefined}
-                  style={letter === " " ? undefined : styles.tile}
                 >
                   {letter}
                 </span>

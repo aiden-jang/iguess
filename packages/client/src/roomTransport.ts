@@ -21,7 +21,7 @@ interface TransportOptions {
   message: (message: ServerMessage) => void;
 }
 const FINAL_CLOSES: Record<number, string> = {
-  4009: "This room is full. Try another room name.",
+  4009: "This room is full. Ask the host to make room, or start one of your own.",
   4010: "The host removed you from this room.",
   4012: "This room expired after a day without activity.",
   4013: "That code already belongs to another room. Go back and generate a new code.",

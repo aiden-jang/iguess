@@ -102,3 +102,18 @@ test("only the server's ai- prefix marks a bot", () => {
   assert.ok(!isAI(null));
   assert.ok(!isAI(undefined));
 });
+
+test("the podium keeps finishers and their order when the room changes", () => {
+  const final = state({
+    phase: "ended",
+    scores: { alex: 10, bo: 30 },
+    resultPlayers: [player("alex"), player("bo", { avatar: "🦊" })],
+  });
+  const live = [player("alex", { avatar: "🐸" }), player("cam")];
+  const { resultRanked } = roomView(final, live, live[0]!);
+  assert.deepEqual(resultRanked, [
+    player("bo", { avatar: "🦊", connected: false }),
+    player("alex", { avatar: "🐸", connected: true }),
+  ]);
+  assert.equal(final.resultPlayers?.[0]?.id, "alex");
+});

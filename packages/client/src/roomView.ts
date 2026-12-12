@@ -17,6 +17,7 @@ export interface RoomView {
   drawingNow: boolean;
   inGame: boolean;
   ranked: PlayerInfo[];
+  resultRanked: PlayerInfo[];
   hasAI: boolean;
   aiGuessedRight: boolean;
   soloWaiting: boolean;
@@ -35,6 +36,21 @@ export function roomView(
   const watching = players.filter((p) => p.spectator);
   const youAreWatching = watching.some((p) => p.id === you?.id);
   const hasAI = players.some((p) => isAI(p.id));
+  const byScore = (a: PlayerInfo, b: PlayerInfo) =>
+    (game?.scores[b.id] ?? 0) - (game?.scores[a.id] ?? 0);
+  const ranked = [...players].sort(byScore);
+  // Results use the final roster, even after someone leaves or a spectator joins.
+  const resultRanked =
+    game?.resultPlayers
+      ?.map((player) => {
+        const live = players.find((p) => p.id === player.id);
+        return {
+          ...player,
+          avatar: player.avatar ?? live?.avatar,
+          connected: !!live && live.connected !== false,
+        };
+      })
+      .sort(byScore) ?? ranked;
   return {
     phase,
     isDrawer,
@@ -50,9 +66,8 @@ export function roomView(
     // Lobby scribbling does not suppress chat; only the active drawer must stay silent.
     drawingNow: phase === "playing" && isDrawer,
     inGame: phase === "playing" || phase === "intermission",
-    ranked: [...players].sort(
-      (a, b) => (game?.scores[b.id] ?? 0) - (game?.scores[a.id] ?? 0),
-    ),
+    ranked,
+    resultRanked,
     hasAI,
     aiGuessedRight: hasAI && (game?.guessedIds ?? []).some((id) => isAI(id)),
     soloWaiting: !hasAI && humans.length <= 1,

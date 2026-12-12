@@ -4,7 +4,8 @@ import type { DrawOp, PlayerInfo } from "@iguess/shared";
 import type { EvidenceItem } from "./evidenceCard";
 import { DrawingThumbnail } from "./DrawingThumbnail";
 import { Replay } from "./Replay";
-import { styles } from "./styles";
+import { Icon } from "./Icon";
+import "./exhibition.css";
 
 /** A finished turn: the still for sharing, plus the strokes so it can be replayed. */
 export interface GalleryShot extends EvidenceItem {
@@ -72,14 +73,13 @@ export function EndScreen({
         <div>
           <h2>The exhibition.</h2>
           <p>
-            {gallery.length} {gallery.length === 1 ? "drawing" : "drawings"}{" "}
-            from this game
+            {gallery.length} {gallery.length === 1 ? "drawing" : "drawings"}. A
+            generous use of the word.
           </p>
         </div>
         <div className="gallery-actions">
           <button
             className="lift"
-            style={styles.ghostButton}
             disabled={saving || status === "loading"}
             onClick={async () => {
               setShareMessage("");
@@ -102,7 +102,6 @@ export function EndScreen({
           {canShare && (
             <button
               className="lift"
-              style={styles.ghostButton}
               disabled={saving}
               onClick={async () => setShareMessage((await onShare()) || "")}
             >
@@ -137,62 +136,53 @@ export function EndScreen({
         </p>
       )}
       <div className="gallery-strip" data-count={gallery.length}>
-        {awards.length > 0 && (
-          <ul className="gallery-awards" aria-label="Game awards">
-            {awards.map((a) => (
-              <li key={a.title}>
-                <span>{a.title}</span>
-                <strong>{a.who}</strong>
-                <span>{a.detail}</span>
-              </li>
-            ))}
-          </ul>
-        )}
         {gallery.map((g, i) => (
           <figure key={g.index} className="drawing-card">
-            <div className="exhibit-label">
-              <span>EXHIBIT {String(i + 1).padStart(2, "0")}</span>
-              <span>
-                {g.aiParticipated === false
-                  ? isAI(g.drawerId)
-                    ? "MACHINE-MADE"
-                    : "HUMAN-MADE"
-                  : g.right
-                    ? "AI GOT IT"
-                    : g.guess
-                      ? "OPEN TO INTERPRETATION"
-                      : "NO AI VERDICT"}
+            <div className="exhibit-art">
+              <span className="exhibit-number">
+                <span className="sr-only">Exhibit </span>
+                {String(i + 1).padStart(2, "0")}
               </span>
+              {replay === g ? (
+                <Replay ops={g.ops} size={200} aspectRatio={g.aspectRatio} />
+              ) : (
+                <DrawingThumbnail src={g.png} word={g.word} />
+              )}
+              <button
+                className="exhibit-replay"
+                aria-pressed={replay === g}
+                aria-label={`${replay === g ? "Show still" : "Replay"}: ${g.word}`}
+                onClick={() => setReplay(replay === g ? null : g)}
+                title={
+                  replay === g
+                    ? "show the finished drawing"
+                    : "watch it being drawn"
+                }
+              >
+                {replay === g ? (
+                  "Show still"
+                ) : (
+                  <>
+                    <Icon name="play" />
+                    Replay
+                  </>
+                )}
+              </button>
             </div>
-            {replay === g ? (
-              <Replay ops={g.ops} size={200} aspectRatio={g.aspectRatio} />
-            ) : (
-              <DrawingThumbnail src={g.png} word={g.word} />
-            )}
-            <button
-              aria-pressed={replay === g}
-              aria-label={`${replay === g ? "Show still" : "Replay"}: ${g.word}`}
-              onClick={() => setReplay(replay === g ? null : g)}
-              title={
-                replay === g
-                  ? "show the finished drawing"
-                  : "watch it being drawn"
-              }
-            >
-              {replay === g ? "◼ still" : "▶ replay"}
-            </button>
             <figcaption>
               <strong className="exhibit-word">{g.word}</strong>
               <span className="exhibit-artist">
                 {isAI(g.drawerId)
                   ? "A curated doodle from the machine"
-                  : `By ${g.artist ?? players.find((player) => player.id === g.drawerId)?.name ?? "an uncredited artist"}`}
+                  : `by ${g.artist ?? players.find((player) => player.id === g.drawerId)?.name ?? "an uncredited artist"}`}
               </span>
             </figcaption>
             {g.aiParticipated === false ? (
               <p>{isAI(g.drawerId) ? "Drawn by AI" : "Human-made. Somehow."}</p>
             ) : g.right ? (
-              <p>AI got it. Credit where due.</p>
+              <p className="exhibit-right">
+                <Icon name="check" /> The AI got it. Credit where due.
+              </p>
             ) : g.guess ? (
               <p>The machine: &ldquo;{g.guess}&rdquo;</p>
             ) : (
@@ -201,6 +191,17 @@ export function EndScreen({
           </figure>
         ))}
       </div>
+      {awards.length > 0 && (
+        <ul className="gallery-awards" aria-label="Game awards">
+          {awards.map((a) => (
+            <li key={a.title}>
+              <span>{a.title}</span>
+              <strong>{a.who}</strong>
+              <span>{a.detail}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

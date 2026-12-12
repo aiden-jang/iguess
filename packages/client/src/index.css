@@ -1,66 +1,64 @@
 :root {
   color-scheme: light;
-  --paper: #fcfcf4;
-  --ink: #202522;
-  --sticker: #d8ed79;
-  --bg: #f2f2e9;
-  --panel: #fbfbf5;
-  --panel-2: #e5e8dd;
-  --line: #cdd2c5;
-  --text: #202522;
-  --muted: #65705e;
-  --accent: #202522;
-  --accent-2: #435c3a;
-  --teal: #435c3a;
-  --on-accent: #f2f2e9;
-  --grad: #202522;
-  --good: #435c3a;
+  --bg: #f2f5fa;
+  --ink: #21324b;
+  --text: var(--ink);
+  --panel: #fff;
+  --panel-2: #e8edf6;
+  --line: #dbe1ec;
+  --muted: #556580;
+  --blue: #465cda;
+  --on-blue: #fff;
+  --lavender: #e9edff;
+  --sticker: #dce2ff;
+  --accent: var(--blue);
+  --accent-2: var(--blue);
+  --teal: var(--good);
+  --on-accent: var(--on-blue);
+  --grad: var(--blue);
+  --good: #247459;
   --bad: #a23939;
-  --raise: #20252204;
-  --raise-line: #20252212;
-  --hair: #20252230;
-  --shadow: #2025220a;
-  --shadow-deep: #20252218;
-  --glow: transparent;
+  --raise: #21324b04;
+  --raise-line: #21324b12;
+  --hair: #21324b30;
+  --shadow: #21324b0a;
+  --shadow-deep: #21324b18;
   --glass: var(--panel);
-  --tint-accent: #d8ed7933;
-  --tint-accent-soft: #d8ed7922;
-  --tint-good: #d8ed7955;
-  --on-good: #435c3a;
-  --tint-warm: #e6ad9622;
-  --warm-line: #d6a493;
+  --tint-accent: var(--lavender);
+  --tint-accent-soft: #465cda12;
+  --tint-good: #d9f4e9;
+  --on-good: var(--good);
+  --tint-warm: #fff1df;
+  --warm-line: #e0b487;
   --on-warm: #864432;
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bounce: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: var(--ease-spring);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #191d1b;
-    --panel: #222724;
-    --panel-2: #30382d;
-    --line: #3e483b;
-    --text: #f2f2e9;
-    --muted: #b3bda9;
-    --accent: #d8ed79;
-    --accent-2: #d8ed79;
-    --teal: #d8ed79;
-    --on-accent: #202522;
-    --grad: #d8ed79;
-    --good: #c1d88d;
-    --bad: #f0a28c;
+    --bg: #1a2231;
+    --ink: #e2e9f5;
+    --panel: #242f41;
+    --panel-2: #2c384e;
+    --line: #344055;
+    --muted: #99a8bf;
+    --blue: #aebdff;
+    --on-blue: #1f2d48;
+    --lavender: #354466;
+    --sticker: var(--lavender);
+    --good: #85d2b4;
+    --bad: #ffa5a6;
     --raise: #ffffff05;
     --raise-line: #ffffff12;
     --hair: #ffffff30;
     --shadow: #0002;
     --shadow-deep: #0004;
-    --tint-accent: #d8ed7919;
-    --tint-accent-soft: #d8ed7910;
-    --tint-good: #d8ed7919;
-    --on-good: #c1d88d;
+    --tint-accent-soft: #aebdff12;
+    --tint-good: #85d2b419;
     --tint-warm: #e6ad9619;
     --warm-line: #986d5b;
-    --on-warm: #e6ad96;
+    --on-warm: #ffbd9e;
   }
 }
 
@@ -86,14 +84,14 @@ html {
 body {
   margin: 0;
   font-family: "Inter Variable", "Inter", system-ui, sans-serif;
-  background:
-    radial-gradient(1100px 560px at 82% -12%, var(--glow) 0%, transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  font-weight: 440;
+  letter-spacing: -0.015em;
+  background: var(--bg);
   color: var(--text);
 }
 input,
 button,
+textarea,
 select {
   font-family: inherit;
 }
@@ -160,9 +158,6 @@ input:focus-visible {
 }
 .lift:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
-}
-.pulse-cta {
-  animation: none;
 }
 .pop-in {
   animation: pop 0.42s var(--ease-bounce) both;
@@ -317,55 +312,21 @@ button:not(:disabled):active {
 :focus-visible {
   outline-width: 3px;
 }
-.room-error {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-}
-.room-error section {
-  width: min(100%, 480px);
-  padding: clamp(20px, 5vw, 32px);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-}
-.room-error .club-face {
-  width: 70px;
-  color: var(--sticker);
-}
-.room-error h1 {
-  font-size: clamp(28px, 5vw, 40px);
-  letter-spacing: -0.035em;
-  font-weight: 540;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-.room-error p {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-.room-error button {
-  min-height: 48px;
-  width: 100%;
-  padding: 12px 16px;
-  border: 0;
-  background: var(--sticker);
-  color: var(--ink);
-  border-radius: 4px;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 28px;
-}
-.room-error a {
+.room-brand {
   display: inline-flex;
-  min-height: 44px;
   align-items: center;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 13px;
+  gap: 6px;
+  font:
+    630 31px/1 "Fredoka Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: var(--text);
+}
+.room-brand .club-face {
+  --ink: var(--on-blue);
+  width: 0.92em;
+  color: var(--blue);
+  transform: rotate(8deg);
 }
 @media (forced-colors: active) {
   button[aria-pressed="true"] {

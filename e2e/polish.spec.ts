@@ -280,20 +280,20 @@ test("settings keep room changes when dismissed and return focus on Escape", asy
 }) => {
   await enter(page);
   const settings = page.locator(".host-settings");
+  const words = page.getByLabel("Custom words", { exact: true });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
     await settings.locator("summary").click();
     await page.getByRole("combobox", { name: /Turn time/ }).selectOption("30");
-    await page.getByLabel("Custom words", { exact: true }).fill("moon, teapot");
+    await words.fill("moon, teapot");
     await capture(page, `settings-${width === 1440 ? "desktop" : "mobile"}`);
-    await page.locator(".room-wordmark").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.mouse.click(5, 5);
     await expect(settings).not.toHaveAttribute("open", "");
     await expect(settings.locator("summary")).toContainText("30s");
     await settings.locator("summary").click();
-    await expect(page.getByLabel("Custom words", { exact: true })).toHaveValue(
-      "moon, teapot",
-    );
-    await page.getByLabel("Custom words", { exact: true }).press("Escape");
+    await expect(words).toHaveValue("moon, teapot");
+    await words.press("Escape");
     await expect(settings).not.toHaveAttribute("open", "");
     await expect(settings.locator("summary")).toBeFocused();
   }

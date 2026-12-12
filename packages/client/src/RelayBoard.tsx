@@ -1,11 +1,13 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import type { DrawOp } from "@iguess/shared";
 import { RELAY_BOARD_WIDTH } from "@iguess/shared/strokePath";
+import { Icon } from "./Icon";
 import { DrawingCanvas } from "./DrawingCanvas";
 import { DrawToolbar } from "./DrawToolbar";
 import { useBrush } from "./useBrush";
-import { COLORS } from "./brushStyle";
+import { DEFAULT_INK } from "./brushStyle";
 import { saveCanvasPng } from "./canvasExport";
+import "./drawing-board.css";
 
 const noop = () => {};
 export function RelayBoard({
@@ -19,12 +21,13 @@ export function RelayBoard({
     room: string;
     connected: boolean;
     pending: boolean;
+    progress: ReactNode;
     send: (op: DrawOp) => void;
     pass: () => void;
     backlog: () => number;
   };
 }) {
-  const brush = useBrush(COLORS[0]!);
+  const brush = useBrush(DEFAULT_INK);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [ink, setInk] = useState(false);
   const subscribe = useCallback(
@@ -39,7 +42,7 @@ export function RelayBoard({
   const save = () =>
     canvas.current && saveCanvasPng(canvas.current, editing!.room);
   const board = (
-    <div className="relay-board">
+    <div className="relay-board" data-editable={canDraw}>
       <DrawingCanvas
         label={label}
         sendDraw={editing?.send ?? noop}
@@ -54,6 +57,11 @@ export function RelayBoard({
         onCanvas={(element) => (canvas.current = element)}
         socketBacklog={editing?.backlog}
       />
+      {editing && (
+        <span className="board-label" aria-hidden>
+          Draw the prompt
+        </span>
+      )}
     </div>
   );
   if (!editing) return board;
@@ -72,10 +80,7 @@ export function RelayBoard({
         )}
       </div>
       <aside className="relay-board-actions">
-        <div>
-          <h2>Pass your drawing</h2>
-          <p>The next player gets your drawing as their clue.</p>
-        </div>
+        {editing.progress}
         <button
           type="button"
           className="relay-primary"
@@ -83,6 +88,7 @@ export function RelayBoard({
           onClick={editing.pass}
         >
           {editing.pending ? "Passing…" : "Pass drawing"}
+          <Icon name="arrow" />
         </button>
       </aside>
     </div>

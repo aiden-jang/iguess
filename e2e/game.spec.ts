@@ -78,6 +78,7 @@ test("picking a word starts the clock and shows the drawer their word", async ({
   await choice.click();
 
   await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.locator(".timer-value")).toHaveText(/^\d+:[0-5]\d$/);
   await expect(
     page.getByRole("heading", { name: `Your word is ${word}`, exact: true }),
   ).toBeVisible();
@@ -121,13 +122,10 @@ test("a finished game shows the gallery, a replay and the shareable card", async
   await join(page, roomFor("finish"), "Host");
 
   // Shortest possible game: one round on the shortest clock.
-  // Both labels contain "round", so match on the option values instead of the label text.
   await page.getByText("Game settings", { exact: true }).click();
-  await page.locator("select").filter({ hasText: "30s" }).selectOption("30");
-  await page
-    .locator("select")
-    .filter({ hasText: "first to" })
-    .selectOption("r1");
+  await page.getByRole("combobox", { name: "Turn time" }).selectOption("30");
+  await page.getByRole("combobox", { name: "Game length" }).selectOption("r1");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: /Start game/i }).click();
 
   const tiles = page

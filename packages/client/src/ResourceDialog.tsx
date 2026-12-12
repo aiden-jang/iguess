@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { ClubFace } from "./ClubFace";
 import { Icon } from "./Icon";
-import { modifierKey } from "./keyboardLabel";
+import { HelpGuide } from "./HelpGuide";
 import "./resources.css";
 
-type Resource = "help" | "privacy" | "terms";
+const resources = [
+  ["help", "How to play"],
+  ["privacy", "Privacy"],
+  ["terms", "Terms"],
+] as const;
+type Resource = (typeof resources)[number][0];
 const TITLES: Record<Resource, string> = {
   help: "A brief artistic education.",
   privacy: "Your drawing. Your business.",
@@ -41,16 +46,10 @@ export function ResourceLinks() {
   return (
     <>
       <nav className="resource-links" aria-label="Help and information">
-        {(["help", "privacy", "terms"] as const).map((item) => (
+        {resources.map(([item, label]) => (
           <a
             key={item}
-            aria-label={
-              item === "help"
-                ? "How to play"
-                : item === "privacy"
-                  ? "Privacy"
-                  : "Terms"
-            }
+            aria-label={label}
             href={resourceUrl(item)}
             onClick={(event) => {
               if (
@@ -66,11 +65,7 @@ export function ResourceLinks() {
               open(item);
             }}
           >
-            {item === "help"
-              ? "How to play"
-              : item === "privacy"
-                ? "Privacy"
-                : "Terms"}
+            {label}
           </a>
         ))}
       </nav>
@@ -99,27 +94,25 @@ export function ResourceLinks() {
             <h2 id="resource-title" ref={heading} tabIndex={-1}>
               {TITLES[active]}
             </h2>
-            <ResourceContent resource={active} />
-            <p className="resource-contact">
-              Questions? <a href="mailto:me@aidenjang.com">me@aidenjang.com</a>
-            </p>
+            {active === "help" ? (
+              <HelpGuide onClose={() => dialog.current?.close()} />
+            ) : (
+              <>
+                <ResourceContent resource={active} />
+                <p className="resource-contact">
+                  Questions?{" "}
+                  <a href="mailto:me@aidenjang.com">me@aidenjang.com</a>
+                </p>
+              </>
+            )}
             <nav className="resource-navigation" aria-label="Information pages">
-              {(["help", "privacy", "terms"] as const).map((item) => (
-                <button
-                  type="button"
-                  key={item}
-                  aria-pressed={active === item}
-                  onClick={() => {
-                    open(item);
-                  }}
-                >
-                  {item === "help"
-                    ? "How to play"
-                    : item === "privacy"
-                      ? "Privacy"
-                      : "Terms"}
-                </button>
-              ))}
+              {resources
+                .filter(([item]) => item !== active)
+                .map(([item, label]) => (
+                  <button type="button" key={item} onClick={() => open(item)}>
+                    {label}
+                  </button>
+                ))}
             </nav>
           </>
         )}
@@ -128,7 +121,7 @@ export function ResourceLinks() {
   );
 }
 
-function ResourceContent({ resource }: { resource: Resource }) {
+function ResourceContent({ resource }: { resource: "privacy" | "terms" }) {
   if (resource === "privacy")
     return (
       <div className="resource-copy">
@@ -175,96 +168,34 @@ function ResourceContent({ resource }: { resource: Resource }) {
         </p>
       </div>
     );
-  if (resource === "terms")
-    return (
-      <div className="resource-copy">
-        <p>
-          iguess is a casual drawing game provided by Aiden Jang. By playing,
-          you agree to these rules.
-        </p>
-        <h3>Be decent company</h3>
-        <p>
-          Share only content you have permission to use. Don’t harass people,
-          share someone else’s private information, post illegal content, or
-          disrupt the service. Hosts can remove players from their rooms.
-        </p>
-        <h3>Your work stays yours</h3>
-        <p>
-          You keep ownership of what you draw. You allow the service to transmit
-          and display it to your room, and process it through the configured AI
-          provider when playing an AI guessing mode.
-        </p>
-        <h3>It’s a game, with limits</h3>
-        <p>
-          The service is provided as available, without a guarantee of
-          uninterrupted play, saved rooms, or accurate AI guesses. Rooms can end
-          after a disconnect or restart. Features may change. Nothing here
-          limits rights that applicable law gives you.
-        </p>
-        <p>
-          If you disagree with these rules, stop using the service. Contact us
-          about abuse or other concerns.
-        </p>
-      </div>
-    );
   return (
     <div className="resource-copy">
-      <ol className="help-steps">
-        <li>
-          <strong>Pick something drawable.</strong>
-          <span>
-            When it’s your turn, choose a word. Harder words multiply the
-            points. Artistic ambition is optional.
-          </span>
-        </li>
-        <li>
-          <strong>Draw. No spelling it out.</strong>
-          <span>
-            Use the pen, eraser, or fill tool. Undo removes your last stroke.
-            With the canvas focused, B selects the pen, E the eraser, F the fill
-            tool, and {modifierKey()} Z undoes. Clear removes the drawing after
-            confirmation.
-          </span>
-        </li>
-        <li>
-          <strong>Guess in the chat box.</strong>
-          <span>
-            Correct guesses score points; faster guesses earn more. The drawer
-            can’t send hints in chat. Subtle, we know.
-          </span>
-        </li>
-        <li>
-          <strong>Keep the evidence.</strong>
-          <span>
-            At the end, replay drawings or share the gallery. Your reputation is
-            a separate matter.
-          </span>
-        </li>
-      </ol>
-      <h3>Playing with the machine</h3>
       <p>
-        AI Guesser watches your drawing. AI Drawer reveals a curated doodle.
-        Team Battle and You vs AI alternate drawing roles. In Team Battle, the
-        first correct guess wins the turn for that side. Classic needs at least
-        two humans. AI modes support solo play.
+        iguess is a casual drawing game provided by Aiden Jang. By playing, you
+        agree to these rules.
+      </p>
+      <h3>Be decent company</h3>
+      <p>
+        Share only content you have permission to use. Don’t harass people,
+        share someone else’s private information, post illegal content, or
+        disrupt the service. Hosts can remove players from their rooms.
+      </p>
+      <h3>Your work stays yours</h3>
+      <p>
+        You keep ownership of what you draw. You allow the service to transmit
+        and display it to your room, and process it through the configured AI
+        provider when playing an AI guessing mode.
+      </p>
+      <h3>It’s a game, with limits</h3>
+      <p>
+        The service is provided as available, without a guarantee of
+        uninterrupted play, saved rooms, or accurate AI guesses. Rooms can end
+        after a disconnect or restart. Features may change. Nothing here limits
+        rights that applicable law gives you.
       </p>
       <p>
-        During a live AI guessing round, type <kbd>?word</kbd> to bet on what
-        the AI will guess. The room reports if vision is unavailable or using
-        mock guesses.
-      </p>
-      <h3>Drawing Relay</h3>
-      <p>
-        In a room of 3–8 friends, pick one of three suggested words or write
-        your own short phrase, then draw it. Pass drawings and guesses around
-        the room until each chain comes back. The reveal shows every step and
-        lets you replay the drawings.
-      </p>
-      <h3>Room etiquette</h3>
-      <p>
-        The host sets the rules and starts the game. Ready is a signal, not a
-        start requirement. Refresh and rejoin to recover a dropped connection;
-        rooms are temporary, so save drawings you want to keep.
+        If you disagree with these rules, stop using the service. Contact us
+        about abuse or other concerns.
       </p>
     </div>
   );

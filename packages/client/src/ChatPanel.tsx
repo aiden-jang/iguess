@@ -1,8 +1,9 @@
 import { ReactionSticker } from "./ReactionSticker";
+import { AvatarFace } from "./AvatarFace";
 import { useOnline } from "./useOnline";
 import { useRoomViewport } from "./useRoomViewport";
 import { ClubFace } from "./ClubFace";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { RoomNotice } from "./RoomNotice";
 import { useAcknowledgedDraft } from "./useAcknowledgedDraft";
@@ -12,6 +13,7 @@ import { isAI } from "./roomView";
 import { useChatScroll } from "./useChatScroll";
 import { chatPlaceholder } from "./labels";
 import { styles } from "./styles";
+import "./chat.css";
 
 interface ChatPanelProps {
   ended?: boolean;
@@ -33,6 +35,25 @@ interface ChatPanelProps {
   chatAck?: string;
   onSendFailed: () => void;
 }
+
+const Message = memo(function Message({ line }: { line: ChatLine }) {
+  if (line.kind === "system")
+    return <div className="system-line">{line.text}</div>;
+
+  const ai = isAI(line.from?.id);
+  return (
+    <div className="chat-line" data-ai={ai}>
+      <AvatarFace value={ai ? "👽" : (line.from?.avatar ?? "🐶")} />
+      <div className="chat-body">
+        <strong className="chat-author">
+          {ai && <span className="sr-only">AI player </span>}
+          {line.from?.name}
+        </strong>
+        <span>{line.text}</span>
+      </div>
+    </div>
+  );
+});
 
 export function ChatPanel({
   ended = false,
@@ -80,7 +101,7 @@ export function ChatPanel({
       />
       {lobbyRoster}
       <div className="chat-heading">
-        <h2>{inGame ? "Chat & guesses" : "Room chat"}</h2>
+        <h2>{canGuess ? "Chat & guesses" : "Room chat"}</h2>
         <p>
           {drawingNow
             ? "Your pen has the floor."
@@ -124,7 +145,6 @@ export function ChatPanel({
           }}
         >
           <input
-            style={{ ...styles.input, flex: 1, margin: 0 }}
             aria-describedby="chat-instruction"
             aria-label={canGuess ? "Your guess" : "Chat message"}
             name={canGuess ? "guess" : "message"}
@@ -142,7 +162,7 @@ export function ChatPanel({
                   : chatPlaceholder(drawingNow, canGuess)
             }
             disabled={drawingNow}
-            value={text}
+            value={drawingNow ? "" : text}
             onChange={(e) => setText(e.target.value)}
             onCompositionStart={() => (composing.current = true)}
             onCompositionEnd={() => (composing.current = false)}
@@ -158,12 +178,14 @@ export function ChatPanel({
             }}
           />
           <button
-            className="lift"
-            style={styles.button}
             type="submit"
+            aria-label="Send"
+            title="Send"
             disabled={drawingNow || !connected || !online || !text.trim()}
           >
-            Send
+            <span>
+              <Icon name="arrow" />
+            </span>
           </button>
         </form>
       )}
@@ -171,43 +193,18 @@ export function ChatPanel({
         <div
           ref={chatLogRef}
           onScroll={onChatScroll}
-          style={styles.chatLog}
           role="log"
           tabIndex={0}
           aria-live="polite"
           aria-label="game chat and guesses"
         >
-          {log.map((line, i) =>
-            line.kind === "system" ? (
-              <div
-                key={line.sequence ?? i}
-                className="system-line"
-                style={styles.system}
-              >
-                {line.text}
-              </div>
-            ) : (
-              <div
-                key={line.sequence ?? i}
-                className="chat-line"
-                style={styles.chatLine}
-              >
-                <span
-                  className="chat-author"
-                  style={{
-                    ...styles.chatFrom,
-                    ...(isAI(line.from?.id) ? styles.chatFromAI : null),
-                  }}
-                >
-                  {isAI(line.from?.id) ? "🤖 " : ""}
-                  {line.from?.name}
-                </span>
-                <span style={styles.chatText}>{line.text}</span>
-              </div>
-            ),
-          )}
+          {log.map((line, i) => (
+            <Message key={line.sequence ?? i} line={line} />
+          ))}
           {log.length === 0 && (
-            <div style={styles.system}>Quiet room. Suspiciously civilized.</div>
+            <div className="system-line">
+              Quiet room. Suspiciously civilized.
+            </div>
           )}
         </div>
         {hasNewChat && (
@@ -232,7 +229,6 @@ export function ChatPanel({
             key={emoji}
             type="button"
             className="lift"
-            style={styles.reactBtn}
             onClick={() => onReact(emoji)}
             disabled={drawingNow || !connected || !online}
             aria-label={`React with ${name}`}

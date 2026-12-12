@@ -19,7 +19,20 @@ test("every ink color is reachable on a narrow phone and clear requires confirma
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await enter(page, code());
-  await page.getByLabel("Ink color: Black", { exact: true }).click();
+  const palette = page.locator(".ink-control summary");
+  await expect(palette).toHaveAccessibleName("Ink color: Navy");
+  for (const ink of ["Indigo", "Coral", "Amber", "Sage", "White", "Navy"]) {
+    const swatch = page.getByRole("button", {
+      name: `Use ${ink} ink`,
+      exact: true,
+    });
+    await expect(swatch).toBeInViewport();
+    await swatch.click();
+    await expect(swatch).toHaveAttribute("aria-pressed", "true");
+    await expect(palette).toHaveAccessibleName(`Ink color: ${ink}`);
+  }
+  await palette.click();
+  await expect(page.locator(".ink-choice")).toHaveCount(12);
   for (const button of await page.locator(".ink-choice").all())
     await expect(button).toBeInViewport();
   await capture(page, "palette-tiny");

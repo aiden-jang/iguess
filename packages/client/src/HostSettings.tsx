@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { teamWinTarget, type RoomSettings } from "@iguess/shared";
+import {
+  SETTINGS_LIMITS,
+  teamWinTarget,
+  type RoomSettings,
+} from "@iguess/shared";
 import { PACK_NAMES } from "@iguess/shared/words";
 import { customWordDraft } from "./customWords";
-import { styles } from "./styles";
-import { useDismissibleDetails } from "./useDismissibleDetails";
+import { Icon } from "./Icon";
 import { gameLengthLabel } from "./labels";
 import { usesVision } from "./gameModes";
 
@@ -24,7 +27,10 @@ export function HostSettings({
   onChange,
 }: HostSettingsProps) {
   const teamBattle = mode === "team-battle";
-  const disclosure = useDismissibleDetails();
+  const details = useRef<HTMLDetailsElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const readOnly = !youAreHost || !connected;
   const wordsHint = useId();
   const customWords = settings.customWords.join(", ");
   const [draftWords, setDraftWords] = useState(customWords);
@@ -32,7 +38,7 @@ export function HostSettings({
   const dirty = useRef(false);
   const preview = customWordDraft(draftWords);
   const saveWords = () => {
-    if (preview.error || !youAreHost || !connected) return;
+    if (!dirty.current || preview.error || readOnly) return;
     if (preview.words.join(", ") === customWords) {
       dirty.current = false;
       currentDraft.current = customWords;
@@ -51,171 +57,210 @@ export function HostSettings({
     setDraftWords(customWords);
   }, [customWords, youAreHost]);
   return (
-    <details className="host-settings" {...disclosure}>
-      <summary>
+    <details
+      className="host-settings"
+      ref={details}
+      onToggle={(event) => {
+        if (event.currentTarget.open) dialog.current?.showModal();
+        else dialog.current?.close();
+      }}
+    >
+      <summary aria-haspopup="dialog">
         <span>Game settings</span>
         <small className="settings-compact">
-          {settings.turnSeconds}s · {gameLengthLabel(settings, teamBattle)}
+          {settings.turnSeconds}s / {gameLengthLabel(settings, teamBattle)}
         </small>
-        <span aria-hidden>⌄</span>
       </summary>
-      <p className="settings-summary">
-        {settings.turnSeconds}s turns · {gameLengthLabel(settings, teamBattle)}{" "}
-        · {youAreHost ? "You’re hosting" : "Host chooses the rules"}
-      </p>
-      <div className="settings-fields">
-        <p className="settings-guidance">
-          {youAreHost
-            ? "You’re hosting. These rules apply to everyone in the room."
-            : "The host chooses these rules. You can review them here."}
-        </p>
-        {mode !== "ai-drawer" && (
-          <>
-            <div
-              className="word-packs"
-              role="group"
-              aria-label="Word packs"
-              style={styles.packRow}
+      <dialog
+        className="settings-dialog"
+        ref={dialog}
+        aria-labelledby={title}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        onClose={() => {
+          if (!details.current) return;
+          details.current.open = false;
+          details.current
+            .querySelector("summary")
+            ?.focus({ preventScroll: true });
+        }}
+      >
+        <div className="settings-fields">
+          <div className="settings-title">
+            <h2 id={title}>The house rules.</h2>
+            <button
+              type="button"
+              aria-label="Close settings"
+              onClick={() => dialog.current?.close()}
             >
-              <span className="pack-heading">
-                Word packs ·{" "}
-                {settings.packs.length
-                  ? `${settings.packs.length} selected`
-                  : "all words"}
-              </span>
-              <button
-                type="button"
-                style={styles.packChip}
-                className="all-words"
-                aria-pressed={settings.packs.length === 0}
-                disabled={!youAreHost || !connected}
-                onClick={() => onChange({ packs: [] })}
+              <Icon name="close" />
+            </button>
+          </div>
+          <p className="settings-guidance">
+            {youAreHost
+              ? "You’re the host. Set the room’s rules."
+              : "The host chooses these rules. You can review them here."}
+          </p>
+          <p className="settings-summary sr-only">
+            {settings.turnSeconds}s turns ·{" "}
+            {gameLengthLabel(settings, teamBattle)}
+          </p>
+          <div className="settings-grid">
+            <label>
+              Turn time
+              <select
+                disabled={readOnly}
+                value={settings.turnSeconds}
+                onChange={(e) =>
+                  onChange({ turnSeconds: Number(e.target.value) })
+                }
               >
-                All words
-              </button>
-              {PACK_NAMES.map((p) => {
-                const on = settings.packs.includes(p);
-                return (
-                  <button
-                    key={p}
-                    className="lift"
-                    style={{
-                      ...styles.packChip,
-                      ...(on ? styles.packChipOn : null),
-                    }}
-                    aria-pressed={on}
-                    disabled={!youAreHost || !connected}
-                    onClick={() => onChange({ togglePack: p })}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
-            <label style={styles.settingLabel}>
-              Custom words
-              <input
-                style={{ ...styles.settingSelect, width: 150 }}
-                disabled={!youAreHost || !connected}
-                placeholder="your own words, comma separated"
-                value={draftWords}
-                onChange={(event) => {
-                  dirty.current = true;
-                  currentDraft.current = event.target.value;
-                  setDraftWords(event.target.value);
-                }}
-                aria-describedby={wordsHint}
-                aria-invalid={!!preview.error}
-                onBlur={saveWords}
-                onKeyDown={(event) => {
-                  if (
-                    event.key !== "Enter" ||
-                    event.nativeEvent.isComposing ||
-                    event.keyCode === 229
-                  )
-                    return;
-                  event.preventDefault();
-                  saveWords();
-                }}
-              />
+                {[30, 45, 60, 90, 120].map((n) => (
+                  <option key={n} value={n}>
+                    {n}s
+                  </option>
+                ))}
+              </select>
             </label>
-            <p
-              className="custom-word-feedback"
-              id={wordsHint}
-              role={preview.error ? "alert" : undefined}
-            >
-              {preview.error
-                ? `Not applied. ${preview.error} The room still uses its saved words.`
-                : youAreHost
-                  ? `${preview.words.length} custom words. Up to 40 unique words; save with Enter or leave the field.`
-                  : `${preview.words.length} custom words. The host chooses these words.`}
-            </p>
-          </>
-        )}
-        <label style={styles.settingLabel}>
-          Turn time
-          <select
-            style={styles.settingSelect}
-            disabled={!youAreHost || !connected}
-            value={settings.turnSeconds}
-            onChange={(e) => onChange({ turnSeconds: Number(e.target.value) })}
+            <label>
+              Game length
+              <select
+                disabled={readOnly || settings.scoreTarget > 0}
+                value={settings.scoreTarget > 0 ? "" : `r${settings.rounds}`}
+                onChange={(e) =>
+                  onChange({ rounds: Number(e.target.value.slice(1)) })
+                }
+              >
+                {settings.scoreTarget > 0 && (
+                  <option value="">
+                    Up to {SETTINGS_LIMITS.rounds.max} rounds
+                  </option>
+                )}
+                {[1, 2, 3, 4, 5, 6, 8].map((n) => (
+                  <option key={n} value={`r${n}`}>
+                    {n} {n === 1 ? "round" : "rounds"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {usesVision(mode) && (
+              <label>
+                AI skill
+                <select
+                  disabled={readOnly}
+                  value={settings.aiSkill}
+                  onChange={(e) =>
+                    onChange({
+                      aiSkill: e.target.value as typeof settings.aiSkill,
+                    })
+                  }
+                >
+                  <option value="easy">Blindfolded</option>
+                  <option value="normal">Normal</option>
+                  <option value="brutal">Scary good</option>
+                </select>
+              </label>
+            )}
+            <label>
+              Play until
+              <select
+                disabled={readOnly}
+                value={settings.scoreTarget}
+                onChange={(e) =>
+                  onChange({ scoreTarget: Number(e.target.value) })
+                }
+              >
+                <option value="0">All rounds played</option>
+                {(teamBattle ? [300, 500, 800] : [300, 500, 1000]).map((n) => (
+                  <option key={n} value={n}>
+                    {teamBattle
+                      ? `${teamWinTarget(n)} team wins`
+                      : `${n} points`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {mode !== "ai-drawer" && (
+            <>
+              <div className="word-packs" role="group" aria-label="Word packs">
+                <h3 className="pack-heading">Word packs</h3>
+                <button
+                  type="button"
+                  className="all-words"
+                  aria-pressed={settings.packs.length === 0}
+                  disabled={readOnly}
+                  onClick={() => onChange({ packs: [] })}
+                >
+                  {settings.packs.length === 0 && <Icon name="check" />}
+                  All words
+                </button>
+                {PACK_NAMES.map((pack) => {
+                  const selected = settings.packs.includes(pack);
+                  return (
+                    <button
+                      type="button"
+                      key={pack}
+                      aria-pressed={selected}
+                      disabled={readOnly}
+                      onClick={() => onChange({ togglePack: pack })}
+                    >
+                      {selected && <Icon name="check" />}
+                      {pack[0]!.toUpperCase() + pack.slice(1)}
+                    </button>
+                  );
+                })}
+              </div>
+              <label>
+                Custom words
+                <textarea
+                  rows={2}
+                  disabled={readOnly}
+                  placeholder="Add your own, separated by commas."
+                  value={draftWords}
+                  onChange={(event) => {
+                    dirty.current = true;
+                    currentDraft.current = event.target.value;
+                    setDraftWords(event.target.value);
+                  }}
+                  aria-describedby={wordsHint}
+                  aria-invalid={!!preview.error}
+                  onBlur={saveWords}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key !== "Enter" ||
+                      event.nativeEvent.isComposing ||
+                      event.keyCode === 229
+                    )
+                      return;
+                    event.preventDefault();
+                    saveWords();
+                  }}
+                />
+              </label>
+              <p
+                className="custom-word-feedback"
+                id={wordsHint}
+                role={preview.error ? "alert" : undefined}
+              >
+                {preview.error
+                  ? `Not applied. ${preview.error} The room still uses its saved words.`
+                  : youAreHost
+                    ? `${preview.words.length} of ${SETTINGS_LIMITS.customWords.maxCount} custom words. Your changes apply to the next game.`
+                    : `${preview.words.length} custom words. The host chooses these words.`}
+              </p>
+            </>
+          )}
+          <button
+            type="button"
+            className="settings-done"
+            onClick={() => dialog.current?.close()}
           >
-            {[30, 45, 60, 90, 120].map((n) => (
-              <option key={n} value={n}>
-                {n}s
-              </option>
-            ))}
-          </select>
-        </label>
-        {usesVision(mode) && (
-          <label style={styles.settingLabel}>
-            AI skill
-            <select
-              style={styles.settingSelect}
-              disabled={!youAreHost || !connected}
-              value={settings.aiSkill}
-              onChange={(e) =>
-                onChange({ aiSkill: e.target.value as typeof settings.aiSkill })
-              }
-            >
-              <option value="easy">blindfolded</option>
-              <option value="normal">normal</option>
-              <option value="brutal">scary good</option>
-            </select>
-          </label>
-        )}
-        <label style={styles.settingLabel}>
-          Game length
-          <select
-            style={styles.settingSelect}
-            disabled={!youAreHost || !connected}
-            value={
-              settings.scoreTarget > 0
-                ? `t${settings.scoreTarget}`
-                : `r${settings.rounds}`
-            }
-            onChange={(e) => {
-              const v = e.target.value;
-              onChange(
-                v.startsWith("t")
-                  ? { scoreTarget: Number(v.slice(1)) }
-                  : { scoreTarget: 0, rounds: Number(v.slice(1)) },
-              );
-            }}
-          >
-            {[1, 2, 3, 4, 5, 6, 8].map((n) => (
-              <option key={`r${n}`} value={`r${n}`}>
-                {n} {n === 1 ? "round" : "rounds"}
-              </option>
-            ))}
-            {(teamBattle ? [300, 500, 800] : [300, 500, 1000]).map((n) => (
-              <option key={`t${n}`} value={`t${n}`}>
-                first to {teamBattle ? `${teamWinTarget(n)} team wins` : n}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+            Done
+          </button>
+        </div>
+      </dialog>
     </details>
   );
 }

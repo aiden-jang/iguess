@@ -1,3 +1,5 @@
+import { AvatarFace } from "./AvatarFace";
+import { Icon } from "./Icon";
 import { AvatarPicker } from "./AvatarPicker";
 import { useEffect, useState } from "react";
 import { VisionNotice } from "./VisionNotice";
@@ -12,9 +14,8 @@ export function JoinForm(p: JoinProps) {
   const preload = () => {
     if (online) preloadRoom(p.draftMode);
   };
-  const extraMode = !MODES.slice(0, 4).some(
-    (mode) => mode.value === p.draftMode,
-  );
+  const extraMode =
+    !p.invited && !MODES.slice(0, 4).some((mode) => mode.value === p.draftMode);
   const [optionsOpen, setOptionsOpen] = useState(extraMode);
   useEffect(() => {
     if (p.roomError) {
@@ -38,15 +39,14 @@ export function JoinForm(p: JoinProps) {
     >
       <div className="join-card-heading">
         <h2 id="join-form-title">
-          {p.invited ? "You’re on the list." : "Get a room."}
+          {p.invited ? "Your people are in here." : "Get a room."}
         </h2>
         <ClubFace />
       </div>
       <p className="join-form-aside">
         {p.invited ? (
           <>
-            Room <strong translate="no">{p.draftRoom}</strong>. Your people are
-            in there.
+            You’re joining <strong translate="no">{p.draftRoom}</strong>.
           </>
         ) : (
           "A name. That’s the paperwork."
@@ -63,16 +63,20 @@ export function JoinForm(p: JoinProps) {
         </div>
       )}
       {p.invited && (
-        <button
-          className="start-fresh"
-          type="button"
-          onClick={() => p.selectRoom()}
-        >
-          Start a new room instead ↗
-        </button>
+        <div className="join-invitation">
+          <div aria-hidden="true">
+            <AvatarFace value="🐸" />
+            <AvatarFace value="🐱" />
+            <AvatarFace value="🦊" />
+          </div>
+          <span>
+            Join the room.<small>The host sets the mode.</small>
+          </span>
+        </div>
       )}
       <label htmlFor="player-name">Your name</label>
       <div className="join-input-row">
+        <AvatarFace value={p.avatar} />
         <input
           id="player-name"
           name="name"
@@ -100,6 +104,7 @@ export function JoinForm(p: JoinProps) {
       <p
         id="entry-feedback"
         className="entry-feedback"
+        hidden={!p.entryError}
         role={p.entryError ? "alert" : undefined}
       >
         {p.entryError ||
@@ -118,15 +123,10 @@ export function JoinForm(p: JoinProps) {
                 aria-pressed={mode.value === p.draftMode}
                 onClick={() => p.setDraftMode(mode.value)}
               >
-                <span className="mode-name">
-                  <strong>{mode.label}</strong>
-                  <span aria-hidden>
-                    {mode.value === p.draftMode ? "↗" : "+"}
-                  </span>
-                </span>
+                <strong>{mode.label}</strong>
                 <small>
                   {mode.value === "classic"
-                    ? "Your friends. Their opinions."
+                    ? "Friends draw. Everyone guesses."
                     : mode.value === "ai"
                       ? "You draw. It overthinks."
                       : mode.value === "ai-drawer"
@@ -152,7 +152,7 @@ export function JoinForm(p: JoinProps) {
         onPointerEnter={preload}
       >
         {p.invited ? "Join the room" : "Enter room"}
-        <span aria-hidden>↗</span>
+        <Icon name="arrow" />
       </button>
       {!online && (
         <p className="join-mode-note" id="join-offline" role="status">
@@ -161,28 +161,19 @@ export function JoinForm(p: JoinProps) {
       )}
       <p className="join-mode-note">
         {p.invited
-          ? "The host sets the mode. You bring the opinions."
+          ? "No account. Just your name."
           : p.draftMode === "classic"
-            ? "Needs two humans. Invite a friend once you’re in."
+            ? "Bring at least one friend."
             : p.draftMode === "relay"
               ? "For 3–8 friends. Everyone plays at once."
-              : "Solo is fine. Friends are also tolerated."}
+              : p.draftMode === "team-battle"
+                ? "Your group faces the AI. The first correct guess wins the turn for its team."
+                : p.draftMode === "duel"
+                  ? "Take turns drawing with the AI. The highest score wins."
+                  : p.draftMode === "ai-drawer"
+                    ? "Curated doodles, drawn stroke by stroke. You guess."
+                    : "Play solo, or invite your friends."}
       </p>
-      {!p.invited && (
-        <p className="mode-explanation">
-          {p.draftMode === "ai-drawer"
-            ? "Curated doodles, drawn stroke by stroke. You guess."
-            : p.draftMode === "classic"
-              ? "Humans draw and guess. Bring at least one friend."
-              : p.draftMode === "relay"
-                ? "Draw, guess, and reveal how each word changed."
-                : p.draftMode === "team-battle"
-                  ? "Your group faces the AI. The first correct guess wins the turn for its team."
-                  : p.draftMode === "duel"
-                    ? "Take turns drawing with the AI. The highest score wins."
-                    : "The AI guesses from your drawing. Confidence varies."}
-        </p>
-      )}
       {online && !p.invited && p.draftMode !== "relay" && (
         <VisionNotice mode={p.draftMode} onMode={p.setDraftMode} />
       )}
@@ -253,6 +244,15 @@ export function JoinForm(p: JoinProps) {
         </div>
       </details>
       <AvatarPicker value={p.avatar} onChange={p.setAvatar} />
+      {p.invited && (
+        <button
+          className="start-fresh"
+          type="button"
+          onClick={() => p.selectRoom()}
+        >
+          Start a new room instead ↗
+        </button>
+      )}
       {p.stats.games > 0 && (
         <p className="join-stats">
           {p.stats.games} scored games · {p.stats.wins} wins · best streak{" "}
@@ -260,9 +260,9 @@ export function JoinForm(p: JoinProps) {
         </p>
       )}
       <p className="join-small-print">
-        No account needed. Your name and drawings are shared with the room. AI
-        guessing may send drawings to a vision provider. By playing, you agree
-        to the Terms below.
+        {!p.invited && "No account needed. "}Your name and drawings are shared
+        with the room. AI guessing may send drawings to a vision provider. By
+        playing, you agree to the Terms below.
       </p>
     </form>
   );

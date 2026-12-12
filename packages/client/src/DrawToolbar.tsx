@@ -6,9 +6,12 @@ import { PalettePicker } from "./PalettePicker";
 import { ConfirmButton } from "./ConfirmButton";
 import { Icon } from "./Icon";
 import { modifierKey } from "./keyboardLabel";
+import "./draw-toolbar.css";
+
 interface Props {
   brush: Brush;
   canDraw: boolean;
+  guessing?: boolean;
   onUndo: () => void;
   onSave: () => unknown;
   onClear: () => void;
@@ -16,6 +19,7 @@ interface Props {
 export function DrawToolbar({
   brush,
   canDraw,
+  guessing,
   onUndo,
   onSave,
   onClear,
@@ -43,12 +47,11 @@ export function DrawToolbar({
     <div
       role="group"
       aria-label="Drawing tools"
-      className="glass draw-toolbar"
+      className="draw-toolbar"
       data-editable={canDraw}
     >
-      {canDraw ? (
-        <>
-          <PalettePicker color={brush.color} onChange={brush.pickColor} />
+      {canDraw && (
+        <div className="tool-tray">
           <div className="pen-controls">
             <button
               className="tool-button"
@@ -58,7 +61,7 @@ export function DrawToolbar({
               title="Pen (B)"
             >
               <Icon name="pen" />
-              <span>Pen</span>
+              <span className="sr-only">Pen</span>
             </button>
             <button
               className="tool-button"
@@ -68,7 +71,7 @@ export function DrawToolbar({
               title="eraser"
             >
               <Icon name="erase" />
-              <span>Erase</span>
+              <span className="sr-only">Erase</span>
             </button>
             <button
               className="tool-button"
@@ -78,47 +81,50 @@ export function DrawToolbar({
               title="fill an area with the current colour"
             >
               <Icon name="fill" />
-              <span>Fill</span>
+              <span className="sr-only">Fill</span>
             </button>
-            <label className="brush-size" title="Brush size">
-              <span className="sr-only">Brush size</span>
-              <input
-                type="range"
-                min={1}
-                max={32}
-                value={brush.width}
-                onChange={(event) => brush.setWidth(Number(event.target.value))}
-              />
-              <span
-                aria-hidden
-                style={widthDot(brush.width, brush.color, canDraw)}
-              />
-              <output>{brush.width}</output>
-            </label>
           </div>
-          <div className="canvas-actions">
-            <button
-              className="tool-button"
-              onClick={onUndo}
-              title="undo the last stroke"
-              aria-keyshortcuts="Control+Z Meta+Z"
-            >
-              <Icon name="undo" />
-              <span>Undo</span>
-            </button>
-            <ConfirmButton
-              className="tool-button"
-              title="Clear this drawing?"
-              description="This removes every stroke from the current board. It cannot be undone."
-              confirmLabel="Clear drawing"
-              onConfirm={onClear}
-            >
-              Clear
-            </ConfirmButton>
-          </div>
-        </>
-      ) : (
-        <span className="viewer-note">Live canvas. Save a copy anytime.</span>
+          <PalettePicker color={brush.color} onChange={brush.pickColor} />
+          <label className="brush-size" title={`Brush size: ${brush.width}`}>
+            <span className="sr-only">Brush size</span>
+            <span className="brush-preview" aria-hidden>
+              <span style={widthDot(brush.width, brush.color, canDraw)} />
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={32}
+              value={brush.width}
+              onChange={(event) => brush.setWidth(Number(event.target.value))}
+            />
+          </label>
+          <button
+            className="tool-button tool-undo"
+            onClick={onUndo}
+            title="undo the last stroke"
+            aria-keyshortcuts="Control+Z Meta+Z"
+          >
+            <Icon name="undo" />
+            <span className="sr-only">Undo</span>
+          </button>
+          <ConfirmButton
+            className="tool-button tool-clear"
+            title="Clear this drawing?"
+            description="This removes every stroke from the current board. It cannot be undone."
+            confirmLabel="Clear drawing"
+            onConfirm={onClear}
+          >
+            Clear
+          </ConfirmButton>
+          <span className="tool-shortcuts">
+            B Pen · E Erase · F Fill · {modifierKey()} Z Undo
+          </span>
+        </div>
+      )}
+      {guessing && (
+        <div className="viewer-note">
+          Type your guess before the clock runs out.
+        </div>
       )}
       <button
         className="tool-button save-drawing"
@@ -126,16 +132,11 @@ export function DrawToolbar({
         title="save the masterpiece"
       >
         <Icon name="save" />
-        <span>Save</span>
+        <span className="sr-only">Save</span>
       </button>
       {saveFeedback && (
         <span className="tool-feedback" role="status">
           {saveFeedback}
-        </span>
-      )}
-      {canDraw && (
-        <span className="tool-shortcuts">
-          B Pen · E Erase · F Fill · {modifierKey()} Z Undo
         </span>
       )}
     </div>

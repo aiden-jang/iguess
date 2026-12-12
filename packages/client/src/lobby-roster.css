@@ -1,0 +1,45 @@
+.lobby-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lobby-count h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 590;
+  color: var(--ink);
+}
+.lobby-roster li {
+  display: flex;
+  gap: 11px;
+  padding-block: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.lobby-roster .lobby-player {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.lobby-player strong {
+  font-size: 12px;
+  font-weight: 550;
+}
+.lobby-player small,
+.lobby-roster li > .ui-icon {
+  color: var(--muted);
+  font-size: 12px;
+}
+.lobby-roster [data-ready="true"] > .ui-icon {
+  color: var(--good);
+}
+.lobby-roster .lobby-ai {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--panel-2);
+  padding: 4px 6px;
+  border-radius: 5px;
+}

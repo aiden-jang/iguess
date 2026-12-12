@@ -1,0 +1,90 @@
+.room-error {
+  min-height: 100dvh;
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+}
+.room-error > .room-brand {
+  align-self: flex-start;
+  font-size: 36px;
+}
+.room-error > .room-brand .club-face {
+  width: 32px;
+}
+.room-error section {
+  width: min(100%, 400px);
+  text-align: center;
+  margin: auto;
+}
+.room-error section > .club-face {
+  width: 100px;
+  color: var(--sticker);
+  transform: rotate(-8deg);
+  margin-bottom: 30px;
+}
+.room-error h1 {
+  font-size: clamp(37px, 11vw, 48px);
+  letter-spacing: -0.055em;
+  font-weight: 540;
+  line-height: 1.08;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.room-error p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 18px auto 28px;
+}
+.room-error button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+.room-error button .ui-icon {
+  transform: rotate(45deg);
+}
+.room-error section a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin: 10px auto 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-underline-offset: 4px;
+}
+.room-error > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .room-error {
+    padding: 24px;
+  }
+  .room-error > .room-brand {
+    font-size: 31px;
+  }
+  .room-error > .room-brand .club-face {
+    width: 28px;
+  }
+  .room-error section > .club-face {
+    width: 85px;
+  }
+  .room-error p {
+    font-size: 13px;
+    max-width: 280px;
+  }
+}

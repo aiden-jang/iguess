@@ -9,10 +9,10 @@ export type RoomBannerProps = Pick<
   | "youAreWatching"
   | "soloWaiting"
   | "readyCount"
+  | "resultRanked"
   | "humans"
   | "watching"
   | "youAreHost"
-  | "youAreReady"
   | "isDrawer"
 > &
   Pick<
@@ -21,7 +21,6 @@ export type RoomBannerProps = Pick<
     | "connected"
     | "settings"
     | "updateSettings"
-    | "setReady"
     | "startGame"
     | "game"
     | "wordChoices"
@@ -37,3 +36,6 @@ export type RoomBannerProps = Pick<
     resultSummary: () => string;
     wordLetters: string[];
   };
+
+export type LobbyReadyProps = Pick<View, "youAreReady" | "youAreHost"> &
+  Pick<Socket, "connected" | "setReady"> & { isAIMode: boolean };

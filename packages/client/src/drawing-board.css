@@ -1,0 +1,154 @@
+/* Keep the paper white across themes. Only the centered drawing surface accepts ink. */
+:is(.canvas-wrap, .relay-board)[data-editable] {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+}
+:is(.canvas-wrap, .relay-board)[data-editable="true"] {
+  background: #f8faff;
+}
+.canvas-wrap canvas {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.canvas-wrap:has(canvas:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+.board-label,
+.board-watermark,
+.canvas-comment,
+.canvas-hint {
+  position: absolute;
+  pointer-events: none;
+}
+:is(.canvas-wrap, .relay-board):has(canvas:active)
+  :is(.board-label, .canvas-comment) {
+  visibility: hidden;
+}
+.board-label {
+  top: 20px;
+  left: 22px;
+  color: #586c88;
+  font-size: 11px;
+}
+.board-watermark {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: #657592;
+}
+.board-watermark .club-face {
+  width: 72px;
+  color: #e4e9ff;
+  --ink: #233450;
+  transform: rotate(-8deg);
+}
+.board-watermark > span {
+  font-size: 25px;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 450;
+}
+.board-watermark small {
+  font-size: 12px;
+  color: #5b6980;
+}
+.canvas-hint,
+.canvas-comment {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e8ecf3;
+  border-radius: 12px;
+  background: #f1f3f9;
+  color: #53637e;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 7px 12px;
+}
+.canvas-hint {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+.canvas-comment {
+  bottom: 20px;
+  left: 22px;
+  max-width: calc(100% - 88px);
+  gap: 9px;
+  padding-left: 8px;
+  overflow-wrap: anywhere;
+}
+.canvas-comment .avatar-portrait {
+  width: 24px;
+  height: 24px;
+  background: #ffebc7;
+  border-radius: 7px;
+}
+@media (max-width: 880px) {
+  :is(.canvas-wrap, .relay-board)[data-editable] {
+    border-radius: 14px;
+  }
+}
+@container (max-width: 550px) or (max-height: 300px) {
+  .board-label {
+    top: 13px;
+    left: 16px;
+  }
+  .board-watermark {
+    gap: 8px;
+  }
+  .board-watermark .club-face {
+    width: 47px;
+  }
+  .board-watermark > span {
+    font-size: 21px;
+  }
+  .board-watermark small {
+    max-width: 150px;
+  }
+  .canvas-comment {
+    left: 12px;
+    bottom: 12px;
+    gap: 6px;
+    padding: 5px 8px 5px 5px;
+    font-size: 11px;
+    border-radius: 9px;
+  }
+  .canvas-comment .avatar-portrait {
+    width: 20px;
+    height: 20px;
+  }
+}
+@container (max-height: 195px) {
+  .board-label,
+  .board-watermark small {
+    display: none;
+  }
+  .board-watermark > span {
+    font-size: 17px;
+  }
+  .board-watermark .club-face {
+    width: 35px;
+  }
+  .canvas-comment {
+    bottom: 5px;
+    left: 5px;
+    padding-block: 2px;
+    max-width: calc(100% - 64px);
+  }
+}
+@container (max-height: 105px) {
+  .board-watermark .club-face {
+    display: none;
+  }
+}

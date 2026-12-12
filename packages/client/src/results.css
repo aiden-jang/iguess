@@ -1,0 +1,183 @@
+.play-banner[data-phase="ended"] {
+  display: block;
+  padding: 14px 0 16px;
+  text-align: center;
+  border: 0;
+}
+.results-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.results-title h1 {
+  font-size: clamp(44px, 6vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  font-weight: 550;
+  margin: 0;
+}
+.results-title > p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 13px 0 22px;
+}
+.winner-sticker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  color: var(--blue);
+}
+.winner-sticker > :is(.avatar-portrait, .club-face) {
+  height: 42px;
+  width: 42px;
+  color: var(--lavender);
+  transform: rotate(-6deg);
+}
+.winner-sticker > span:last-child {
+  font:
+    450 21px "Fredoka Variable",
+    sans-serif;
+  transform: rotate(8deg);
+}
+.result-podium {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 500px;
+  list-style: none;
+  margin: 0 auto 23px;
+  padding: 0;
+}
+.result-podium li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(135px, 30%);
+  padding: 15px 10px 13px;
+  background: var(--panel-2);
+  border-radius: 13px;
+}
+.result-podium li[data-winner="true"] {
+  padding-top: 22px;
+  background: var(--lavender);
+}
+.result-podium:has(> :last-child:nth-child(3))
+  > :nth-child(2)[data-winner="false"] {
+  order: -1;
+}
+.result-podium .avatar-portrait {
+  width: 34px;
+  height: 34px;
+}
+.result-podium [data-winner="true"] .avatar-portrait {
+  background: #cbd5ff;
+  border-radius: 10px;
+}
+.result-podium [data-winner="true"] .podium-name {
+  color: var(--ink);
+}
+.podium-name {
+  color: var(--muted);
+  font-size: 12px;
+}
+.result-podium strong {
+  font-size: 25px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.result-actions button,
+.gallery-actions button {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 44px;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--panel);
+  color: var(--ink);
+}
+.result-actions .result-rematch {
+  background: var(--blue);
+  border-color: transparent;
+  color: var(--on-blue);
+}
+.result-rematch .ui-icon {
+  transform: rotate(45deg);
+}
+.result-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  text-underline-offset: 4px;
+}
+.results-title small,
+.results-title .results-fallback {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 12px auto 0;
+  max-width: 480px;
+}
+.results-title .results-fallback textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 6px;
+}
+@media (max-width: 600px) {
+  .winner-sticker > :is(.avatar-portrait, .club-face) {
+    width: 35px;
+    height: 35px;
+  }
+  .winner-sticker > span:last-child {
+    font-size: 18px;
+  }
+  .result-podium {
+    gap: 7px;
+  }
+  .result-podium li {
+    padding: 14px 8px 12px;
+    gap: 7px;
+  }
+  .result-podium .avatar-portrait {
+    width: 29px;
+    height: 29px;
+  }
+  .result-podium strong {
+    font-size: 23px;
+  }
+  .result-actions {
+    gap: 0 8px;
+  }
+  .result-actions button {
+    font-size: 12px;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .result-actions .ui-icon {
+    width: 15px;
+    height: 15px;
+  }
+}

@@ -1,3 +1,7 @@
+import "./room-header.css";
+import type { PlayerInfo } from "@iguess/shared";
+import { AvatarFace } from "./AvatarFace";
+import { isAI } from "./roomView";
 import type { ReactNode } from "react";
 import { useDismissibleDetails } from "./useDismissibleDetails";
 import { connectionLabel, inviteLabel, type InviteResult } from "./labels";
@@ -10,6 +14,7 @@ import { ConfirmButton } from "./ConfirmButton";
 
 interface Props {
   room: string;
+  players: PlayerInfo[];
   points?: number;
   showScores?: boolean;
   modeLabel: string;
@@ -26,6 +31,9 @@ interface Props {
 
 export function RoomHeader(p: Props) {
   const roster = useDismissibleDetails();
+  const active = p.players.filter(
+    (player) => !player.spectator && player.connected !== false,
+  );
   const scores = p.showScores !== false;
   const rosterLabel = scores ? "Players & scores" : "Players";
   return (
@@ -34,7 +42,7 @@ export function RoomHeader(p: Props) {
         Skip to the game
       </a>
       <div className="room-identity">
-        <span className="room-wordmark">
+        <span className="room-wordmark room-brand">
           iguess
           <ClubFace />
         </span>
@@ -52,9 +60,21 @@ export function RoomHeader(p: Props) {
       <div className="room-actions">
         <details {...roster} className="room-roster">
           <summary>
-            <span className="roster-long">{rosterLabel}</span>
-            <span className="roster-short">Players</span>
-            {scores && <ScoreReadout points={p.points} />}
+            <span className="avatar-stack" aria-hidden="true">
+              {active.slice(0, 3).map((player) => (
+                <AvatarFace
+                  key={player.id}
+                  value={isAI(player.id) ? "👽" : (player.avatar ?? "🐶")}
+                />
+              ))}
+            </span>
+            <span>
+              {active.length} {active.length === 1 ? "player" : "players"}
+            </span>
+            {scores && <span className="sr-only">and scores</span>}
+            {scores && p.points !== undefined && (
+              <ScoreReadout points={p.points} />
+            )}
             <Icon name="chevron" />
           </summary>
           <div className="roster-popover">
@@ -86,7 +106,7 @@ export function RoomHeader(p: Props) {
                     ? "Shared ✓"
                     : "Invite"}
           </span>
-          {!p.inviteResult && <Icon name="arrow" />}
+          {!p.inviteResult && <Icon name="copy" />}
         </button>
         <button
           type="button"
@@ -94,7 +114,8 @@ export function RoomHeader(p: Props) {
           aria-pressed={!p.muted}
           onClick={p.onToggleMute}
         >
-          {p.muted ? "Sound off" : "Sound on"}
+          <Icon name={p.muted ? "muted" : "sound"} />
+          <span className="sr-only">{p.muted ? "Sound off" : "Sound on"}</span>
         </button>
         <ConfirmButton
           className="room-leave"
@@ -103,7 +124,7 @@ export function RoomHeader(p: Props) {
           confirmLabel="Leave room"
           onConfirm={p.onLeave}
         >
-          ← Leave
+          <span className="sr-only">← </span>Leave
         </ConfirmButton>
         <ResourceLinks />
       </div>

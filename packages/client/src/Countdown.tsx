@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buzz } from "./feedback";
-import { styles } from "./styles";
 import { Icon } from "./Icon";
 
 export function Countdown({
@@ -44,25 +43,14 @@ export function Countdown({
       role="timer"
       aria-label={`${secs} seconds remaining`}
       data-urgent={low}
-      style={styles.timerWrap}
     >
       <span className="sr-only" role="status">
         {low ? "Ten seconds or less remaining." : ""}
       </span>
-      <span className="timer-track" style={styles.timerBarTrack}>
-        <span
-          style={{
-            ...styles.timerBarFill,
-            width: `${frac * 100}%`,
-            background: low ? "var(--bad)" : "var(--grad)",
-          }}
-        />
-      </span>
-      <span
-        className="timer-value"
-        style={{ ...styles.timer, ...(low ? styles.timerLow : null) }}
-      >
-        <Icon name="timer" /> {secs}s
+      <span className="timer-track" style={{ width: `${frac * 100}%` }} />
+      <span className="timer-value">
+        <Icon name="timer" />
+        {`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`}
       </span>
     </span>
   );

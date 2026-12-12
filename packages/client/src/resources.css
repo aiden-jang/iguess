@@ -5,36 +5,47 @@
 }
 .resource-links a {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   text-underline-offset: 4px;
 }
+
 .resource-dialog {
-  width: min(38rem, calc(100% - 32px));
-  max-height: calc(100dvh - 48px);
-  padding: clamp(18px, 4vw, 32px);
+  width: min(540px, calc(100% - 24px));
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 35px;
   background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
   overscroll-behavior: contain;
   overflow-y: auto;
 }
 .resource-dialog::backdrop {
-  background: #1119;
+  background: #1b2d4c44;
+  backdrop-filter: blur(4px);
 }
 .resource-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
 }
 .resource-heading .club-face {
-  width: 52px;
+  width: 50px;
   color: var(--sticker);
 }
 .resource-heading button {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   border: 1px solid var(--line);
@@ -44,20 +55,18 @@
 }
 .resource-heading button .ui-icon {
   width: 18px;
-  vertical-align: middle;
 }
 .resource-dialog h2 {
-  font-family: "Inter Variable", sans-serif;
-  font-size: clamp(1.5rem, 5vw, 2.25rem);
-  font-weight: 500;
+  font-size: 35px;
+  font-weight: 540;
   line-height: 1.1;
-  margin: 12px 0 24px;
-  letter-spacing: -0.035em;
+  margin: 20px 0 15px;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .resource-copy {
   font-size: 0.9375rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--muted);
 }
 .resource-copy h3 {
@@ -71,8 +80,47 @@
   font-size: 12px;
   color: var(--muted);
 }
-.resource-contact a {
+.resource-dialog a {
   color: var(--text);
+}
+.help-intro {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.7;
+}
+.help-heading {
+  font-size: 14px;
+  margin: 28px 0 0;
+}
+.help-modes {
+  margin: 0;
+}
+.help-modes div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.help-modes dt {
+  font-weight: 550;
+}
+.help-modes dd {
+  color: var(--muted);
+  margin: 0;
+}
+.help-guide {
+  margin-top: 15px;
+  font-size: 14px;
+}
+.help-guide summary {
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 580;
 }
 .help-steps {
   list-style: decimal-leading-zero;
@@ -83,7 +131,7 @@
   margin-bottom: 18px;
 }
 .help-steps li::marker {
-  color: var(--accent);
+  color: var(--blue);
   font-weight: 600;
 }
 .help-steps strong,
@@ -100,31 +148,51 @@ kbd {
   font: inherit;
   background: var(--panel-2);
 }
+.help-done {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 26px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue);
+  color: var(--on-blue);
+}
 .resource-navigation {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
+  margin-top: 9px;
   gap: 0 20px;
-  border-top: 1px solid var(--line);
 }
 .resource-navigation button {
   padding: 8px 0;
   min-height: 44px;
   border: 0;
-  border-radius: 0;
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--muted);
   background: transparent;
-  text-decoration: underline;
   text-underline-offset: 4px;
 }
-.resource-navigation button[aria-pressed="true"] {
-  color: var(--text);
-  text-decoration-thickness: 2px;
+.resource-navigation button:hover {
+  text-decoration: underline;
 }
-
-.resource-heading {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--panel);
+@media (max-width: 560px) {
+  .resource-dialog {
+    padding: 25px 22px;
+    border-radius: 20px;
+  }
+  .resource-dialog h2 {
+    font-size: 29px;
+  }
+  .help-heading {
+    font-size: 13px;
+    margin-top: 25px;
+  }
+  .help-modes div {
+    grid-template-columns: 90px 1fr;
+    font-size: 11px;
+    padding: 12px 0;
+  }
 }
