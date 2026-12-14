@@ -149,19 +149,30 @@ test("a stale Relay invite still receives the existing Classic board", async ({
   const code = `mode-fallback-${Date.now().toString(36)}`;
   try {
     await enter(page, code, "classic", "Artist");
-    const centerAlpha = (player: Page) =>
+    // A fractional CSS center can land a few canvas pixels off after pointer rounding.
+    const centerInk = (player: Page) =>
       player
         .locator(".canvas-wrap canvas")
         .evaluate((canvas: HTMLCanvasElement) => {
           const ctx = canvas.getContext("2d")!;
-          return ctx.getImageData(canvas.width / 2, canvas.height / 2, 1, 1)
-            .data[3];
+          const x = canvas.width / 2;
+          const y = canvas.height / 2;
+          return Array.from(ctx.getImageData(x - 4, y - 4, 9, 9).data);
         });
-    await page.locator('.canvas-wrap[data-editable="true"] canvas').click();
-    await expect.poll(() => centerAlpha(page)).toBeGreaterThan(0);
+    const board = page.locator('.canvas-wrap[data-editable="true"] canvas');
+    await expect(board).toBeVisible();
+    expect((await centerInk(page)).every((value) => value === 0)).toBe(true);
+    await board.click();
+    let drawing: number[] = [];
+    await expect
+      .poll(async () => {
+        drawing = await centerInk(page);
+        return drawing.some((value, index) => index % 4 === 3 && value > 0);
+      })
+      .toBe(true);
     await enter(guest, code, "relay", "Friend");
     await expect(guest.locator(".room-mode")).toHaveText("Classic");
-    await expect.poll(() => centerAlpha(guest)).toBeGreaterThan(0);
+    await expect.poll(() => centerInk(guest)).toEqual(drawing);
   } finally {
     await guest.close();
   }

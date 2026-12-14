@@ -275,12 +275,11 @@ test("a chat draft survives refresh and rejoining the same room", async ({
   );
 });
 
-test("settings keep room changes when dismissed and return focus on Escape", async ({
-  page,
-}) => {
+test("settings persist and Escape restores focus", async ({ page }) => {
   await enter(page);
   const settings = page.locator(".host-settings");
-  const words = page.getByLabel("Custom words", { exact: true });
+  const modal = settings.locator("dialog:modal");
+  const words = modal.getByLabel("Custom words", { exact: true });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
     await settings.locator("summary").click();
@@ -292,6 +291,7 @@ test("settings keep room changes when dismissed and return focus on Escape", asy
     await expect(settings).not.toHaveAttribute("open", "");
     await expect(settings.locator("summary")).toContainText("30s");
     await settings.locator("summary").click();
+    await expect(modal).toBeVisible();
     await expect(words).toHaveValue("moon, teapot");
     await words.press("Escape");
     await expect(settings).not.toHaveAttribute("open", "");
