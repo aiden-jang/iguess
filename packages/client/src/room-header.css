@@ -44,6 +44,11 @@
   color: var(--muted);
   font-size: 11px;
 }
+.room-connection[data-offline="true"] {
+  font-weight: 610;
+  color: var(--on-warm);
+  font-size: 12px;
+}
 .room-connection > span {
   height: 5px;
   width: 5px;
@@ -122,39 +127,6 @@
   .room-actions > button:not(:disabled):hover,
   .room-roster > summary:hover {
     background: var(--panel-2);
-  }
-}
-.invite-recovery {
-  flex-basis: 100%;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 12px;
-  padding: 12px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  font-size: 13px;
-}
-.invite-recovery p {
-  grid-column: 1 / -1;
-  margin: 0;
-  line-height: 1.5;
-}
-.invite-recovery input {
-  min-width: 0;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  color: var(--text);
-  background: var(--bg);
-  font-size: 14px;
-}
-@media (max-width: 600px) {
-  .invite-recovery {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 .roster-popover {

@@ -4,6 +4,7 @@ import type { DrawOp, Point } from "@iguess/shared";
 import { ClubFace } from "./ClubFace";
 import { DrawingCanvas } from "./DrawingCanvas";
 import { Dots } from "./Dots";
+import { RetryArrow } from "./RoomFeedbackArt";
 import type { Brush } from "./useBrush";
 import { AvatarFace } from "./AvatarFace";
 import "./drawing-board.css";
@@ -31,6 +32,7 @@ interface GameBoardProps {
   onCanvas: (el: HTMLCanvasElement | null) => void;
   /** Why the board is dead, or null when it is not. */
   hint: string | null;
+  reconnecting: boolean;
   /** Trailing dots on the hint, for a wait that is going to end on its own. */
   waiting: boolean;
   aiTake: AiTake | null;
@@ -44,6 +46,7 @@ export function GameBoard({
   canDraw,
   onCanvas,
   hint,
+  reconnecting,
   waiting,
   aiTake,
   phase,
@@ -52,7 +55,11 @@ export function GameBoard({
   const [scribbled, setScribbled] = useState(false);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
-    if (canDraw && phase === "playing")
+    if (
+      canDraw &&
+      phase === "playing" &&
+      !document.activeElement?.matches("input, textarea")
+    )
       canvas.current?.focus({ preventScroll: true });
   }, [canDraw, phase]);
   return (
@@ -112,7 +119,12 @@ export function GameBoard({
         </div>
       )}
       {hint && (
-        <div className="canvas-hint" role="status">
+        <div
+          className="canvas-hint"
+          role="status"
+          data-reconnecting={reconnecting}
+        >
+          {reconnecting && <RetryArrow />}
           {hint}
           {waiting && <Dots />}
         </div>

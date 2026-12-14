@@ -80,6 +80,19 @@
   width: max-content;
   max-width: calc(100% - 24px);
 }
+.canvas-hint[data-reconnecting="true"] {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 2px 8px var(--shadow);
+  font-weight: 560;
+  border-color: var(--line);
+  padding: 8px 12px;
+  border-radius: 16px;
+  gap: 7px;
+}
+.canvas-hint svg {
+  color: var(--blue);
+}
 .canvas-comment {
   bottom: 20px;
   left: 22px;
@@ -95,6 +108,10 @@
   border-radius: 7px;
 }
 @media (max-width: 880px) {
+  .canvas-hint[data-reconnecting="true"] {
+    padding: 6px 10px;
+    border-radius: 14px;
+  }
   :is(.canvas-wrap, .relay-board)[data-editable] {
     border-radius: 14px;
   }

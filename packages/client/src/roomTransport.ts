@@ -17,15 +17,19 @@ interface TransportOptions {
   avatar: string;
   create?: boolean;
   connected: (value: boolean) => void;
-  fatal: (message: string) => void;
+  fatal: (reason: RoomFailure) => void;
   message: (message: ServerMessage) => void;
 }
-const FINAL_CLOSES: Record<number, string> = {
-  4009: "This room is full. Ask the host to make room, or start one of your own.",
-  4010: "The host removed you from this room.",
-  4012: "This room expired after a day without activity.",
-  4013: "That code already belongs to another room. Go back and generate a new code.",
-  4011: "This room was reopened in another tab. Return to join to play here again.",
+
+export type RoomFailure =
+  "full" | "removed" | "moved" | "expired" | "taken" | "unreachable";
+
+const FINAL_CLOSES: Partial<Record<number, RoomFailure>> = {
+  4009: "full",
+  4010: "removed",
+  4011: "moved",
+  4012: "expired",
+  4013: "taken",
 };
 
 /** Owns one connection and its retries. Room state is replaced by the server on reconnect. */
@@ -42,9 +46,7 @@ export function roomTransport(options: TransportOptions) {
     if (retry) clearTimeout(retry);
     if (attempt >= 5 && Date.now() >= relayDeadline) {
       alive = false;
-      options.fatal(
-        "We couldn’t reach the room. Check your connection and try joining again.",
-      );
+      options.fatal("unreachable");
       return;
     }
     retry = setTimeout(
@@ -82,9 +84,10 @@ export function roomTransport(options: TransportOptions) {
     ws.onclose = (event) => {
       if (!alive || socket !== ws) return;
       options.connected(false);
-      if (FINAL_CLOSES[event.code]) {
+      const failure = FINAL_CLOSES[event.code];
+      if (failure) {
         alive = false;
-        options.fatal(FINAL_CLOSES[event.code]!);
+        options.fatal(failure);
         return;
       }
       schedule();

@@ -7,7 +7,7 @@ import type {
 } from "@iguess/shared";
 import { initialRoomState, roomMessage } from "./roomMessages";
 import { DrawFeed } from "./drawFeed";
-import { roomTransport } from "./roomTransport";
+import { roomTransport, type RoomFailure } from "./roomTransport";
 export type { ChatLine } from "./roomMessages";
 
 export function useGameSocket(
@@ -23,7 +23,7 @@ export function useGameSocket(
     initialRoomState,
   );
   const [connected, setConnected] = useState(false);
-  const [fatal, setFatal] = useState<string | null>(null);
+  const [fatal, setFatal] = useState<RoomFailure | null>(null);
   const transport = useRef<ReturnType<typeof roomTransport> | null>(null);
   const feed = useRef(new DrawFeed()).current;
   useEffect(() => {

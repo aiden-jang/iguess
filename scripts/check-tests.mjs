@@ -6,8 +6,8 @@ import { spawnSync } from "node:child_process";
 const ROOT = new URL("..", import.meta.url).pathname;
 
 const FLOORS = {
-  "@iguess/ai-worker": 40,
-  "@iguess/client": 79,
+  "@iguess/ai-worker": 44,
+  "@iguess/client": 81,
   "@iguess/game-server": 210,
 };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useRoomConnection } from "./useRoomConnection";
 import "./relay.css";
 import "./relay-studio.css";
 import { RelayLobby } from "./RelayLobby";
@@ -12,12 +12,16 @@ import { useWakeLock } from "./useWakeLock";
 import { useMuted } from "./useMuted";
 import type { RoomScreenProps } from "./Room";
 
-export function RelayRoom({ room, socket, onLeave }: RoomScreenProps) {
-  const { connected, relay, players, you } = socket;
-  const [everConnected, setEverConnected] = useState(connected);
-  useEffect(() => {
-    if (connected) setEverConnected(true);
-  }, [connected]);
+export function RelayRoom({
+  room,
+  socket: transport,
+  onLeave,
+}: RoomScreenProps) {
+  const { online, connected, everConnected } = useRoomConnection(
+    transport.connected,
+  );
+  const socket = online ? transport : { ...transport, connected };
+  const { relay, players, you } = socket;
   useRoomViewport();
   useWakeLock(
     connected && relay?.phase === "active" && relay.assignment.kind !== "watch",
@@ -38,6 +42,7 @@ export function RelayRoom({ room, socket, onLeave }: RoomScreenProps) {
         modeLabel="Drawing Relay"
         showScores={false}
         connected={connected}
+        online={online}
         everConnected={everConnected}
         inviteResult={invite.inviteResult}
         inviteUrl={invite.inviteUrl}

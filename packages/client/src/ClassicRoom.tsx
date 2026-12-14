@@ -1,8 +1,9 @@
+import { useRoomConnection } from "./useRoomConnection";
 import { useRoomSharing } from "./useRoomSharing";
 import { useRoundGallery } from "./useRoundGallery";
 import { useGameFeedback } from "./useGameFeedback";
 import { RoomBanner } from "./RoomBanner";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { RoomScreenProps } from "./Room";
 import { isAI, roomView } from "./roomView";
 import { useWakeLock } from "./useWakeLock";
@@ -31,7 +32,6 @@ export function ClassicRoom({
   requestedMode,
 }: RoomScreenProps & { requestedMode: string }) {
   const {
-    connected,
     you,
     serverMode,
     players,
@@ -52,12 +52,11 @@ export function ClassicRoom({
     turnEnd,
     chooseWord,
   } = socket;
+  const { online, connected, everConnected, reconnecting } = useRoomConnection(
+    socket.connected,
+  );
   const effectiveMode = serverMode ?? requestedMode;
   const isAIMode = effectiveMode !== "classic";
-  const [everConnected, setEverConnected] = useState(false);
-  useEffect(() => {
-    if (connected) setEverConnected(true);
-  }, [connected]);
   const brush = useBrush(DEFAULT_INK);
   const { toast, showToast, hideToast } = useToast();
   const { muted, toggleMuted } = useMuted();
@@ -162,6 +161,7 @@ export function ClassicRoom({
         modeLabel={modeMeta?.label ?? effectiveMode}
         connected={connected}
         everConnected={everConnected}
+        online={online}
         inviteResult={sharing.inviteResult}
         inviteUrl={sharing.inviteUrl}
         onInvite={sharing.handleInvite}
@@ -233,8 +233,15 @@ export function ClassicRoom({
           brush={brush}
           canDraw={canUseCanvas}
           onCanvas={(el) => (canvasElRef.current = el)}
-          hint={connected ? (youAreWatching && hint) || null : "Connecting…"}
-          waiting={inGame || !connected}
+          hint={
+            connected
+              ? (youAreWatching && hint) || null
+              : reconnecting
+                ? "Reconnecting…"
+                : "Connecting…"
+          }
+          reconnecting={reconnecting}
+          waiting={connected && inGame}
           aiTake={aiTake}
           phase={phase}
         />
@@ -264,7 +271,8 @@ export function ClassicRoom({
         guessed={guessed}
         notice={toast}
         onDismissNotice={hideToast}
-        reconnecting={everConnected && !connected}
+        reconnecting={reconnecting}
+        online={online}
         room={room}
         lobbyRoster={
           phase === "lobby" && <LobbyRoster players={players} youId={you?.id} />

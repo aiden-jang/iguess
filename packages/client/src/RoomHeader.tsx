@@ -1,8 +1,16 @@
 import "./room-header.css";
+import "./room-invite.css";
 import type { PlayerInfo } from "@iguess/shared";
 import { AvatarFace } from "./AvatarFace";
 import { isAI } from "./roomView";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import {
+  InvitePlane,
+  InviteCheck,
+  InviteEnvelope,
+  RetryArrow,
+  OfflineSignal,
+} from "./RoomFeedbackArt";
 import { useDismissibleDetails } from "./useDismissibleDetails";
 import { connectionLabel, inviteLabel, type InviteResult } from "./labels";
 import { FeedbackSettings } from "./FeedbackSettings";
@@ -19,6 +27,7 @@ interface Props {
   showScores?: boolean;
   modeLabel: string;
   connected: boolean;
+  online: boolean;
   everConnected: boolean;
   inviteResult: InviteResult;
   inviteUrl: string;
@@ -31,6 +40,8 @@ interface Props {
 
 export function RoomHeader(p: Props) {
   const roster = useDismissibleDetails();
+  const inviteButton = useRef<HTMLButtonElement>(null);
+  const delivered = p.inviteResult === "copied" || p.inviteResult === "shared";
   const active = p.players.filter(
     (player) => !player.spectator && player.connected !== false,
   );
@@ -53,9 +64,13 @@ export function RoomHeader(p: Props) {
           <span className="room-mode">{p.modeLabel}</span>
         </div>
       </div>
-      <div className="room-connection" data-connected={p.connected}>
-        <span aria-hidden />
-        {connectionLabel(p.connected, p.everConnected)}
+      <div
+        className="room-connection"
+        data-connected={p.connected}
+        data-offline={!p.online}
+      >
+        {p.online ? <span aria-hidden /> : <OfflineSignal />}
+        {p.online ? connectionLabel(p.connected, p.everConnected) : "Offline"}
       </div>
       <div className="room-actions">
         <details {...roster} className="room-roster">
@@ -86,27 +101,44 @@ export function RoomHeader(p: Props) {
           </div>
         </details>
         <button
+          ref={inviteButton}
           type="button"
           className="room-invite"
+          data-result={p.inviteResult}
           onClick={p.onInvite}
           disabled={p.inviteResult === "sharing"}
           aria-label={inviteLabel(p.inviteResult)}
         >
-          <span className="invite-full" aria-hidden>
-            {inviteLabel(p.inviteResult)}
-          </span>
-          <span className="invite-short" aria-hidden>
-            {p.inviteResult === "copied"
-              ? "Copied ✓"
-              : p.inviteResult === "sharing"
-                ? "Sharing…"
-                : p.inviteResult === "failed"
-                  ? "Try again"
-                  : p.inviteResult === "shared"
-                    ? "Shared ✓"
-                    : "Invite"}
-          </span>
-          {!p.inviteResult && <Icon name="copy" />}
+          {delivered ? (
+            <>
+              <InvitePlane />
+              <strong>
+                {p.inviteResult === "copied" ? (
+                  <>
+                    <span className="invite-full">Link copied</span>
+                    <span className="invite-short">Copied</span>
+                  </>
+                ) : (
+                  "Shared"
+                )}
+              </strong>
+              <InviteCheck />
+            </>
+          ) : (
+            <>
+              <span className="invite-full" aria-hidden>
+                {inviteLabel(p.inviteResult)}
+              </span>
+              <span className="invite-short" aria-hidden>
+                {p.inviteResult === "sharing" ? "Sharing…" : "Invite"}
+              </span>
+              {p.inviteResult === "failed" ? (
+                <InvitePlane />
+              ) : (
+                !p.inviteResult && <Icon name="copy" />
+              )}
+            </>
+          )}
         </button>
         <button
           type="button"
@@ -130,16 +162,34 @@ export function RoomHeader(p: Props) {
       </div>
       {p.inviteResult === "failed" && (
         <div className="invite-recovery">
-          <p role="alert">
-            Couldn’t share or copy. Select the invitation below, or try again.
-          </p>
-          <label htmlFor="invite-link">Room invitation link</label>
-          <input
+          <InviteEnvelope />
+          <div className="invite-caption">
+            <label htmlFor="invite-link">Copy the room link</label>
+            <small id="invite-error" role="alert">
+              Sharing failed. Select and copy the link.
+            </small>
+          </div>
+          <textarea
             id="invite-link"
+            aria-describedby="invite-error"
             value={p.inviteUrl}
             readOnly
+            rows={1}
+            spellCheck={false}
             onFocus={(event) => event.currentTarget.select()}
+            onClick={(event) => event.currentTarget.select()}
           />
+          <button
+            type="button"
+            onClick={() => {
+              // The retry button disappears while the share sheet is open.
+              inviteButton.current?.focus({ preventScroll: true });
+              p.onInvite();
+            }}
+          >
+            <RetryArrow />
+            Try again
+          </button>
         </div>
       )}
     </header>

@@ -1,0 +1,195 @@
+.join-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.join-card-heading h2 {
+  margin: 0;
+  font-size: 29px;
+  font-weight: 580;
+  letter-spacing: -0.04em;
+}
+.join-card-heading .club-face {
+  width: 37px;
+  flex-shrink: 0;
+  color: var(--sticker);
+  transform: rotate(8deg);
+}
+.join-form-aside {
+  margin: 7px 0 24px;
+  color: var(--muted);
+}
+
+.join-invitation,
+.returning-room {
+  margin: calc(-1 * var(--card-y)) calc(-1 * var(--card-x)) 24px;
+  padding: 18px var(--card-x);
+  background: color-mix(in srgb, var(--lavender) 83%, var(--panel));
+  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0
+    0;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+}
+.join-invitation p,
+.returning-room p {
+  margin: 0;
+  font-weight: 580;
+  line-height: 1.4;
+  color: var(--blue);
+}
+.join-invitation {
+  padding-right: 15px;
+  gap: 8px;
+  justify-content: space-between;
+}
+.join-invitation svg {
+  width: 143px;
+  flex-shrink: 0;
+}
+.join-invitation h2 {
+  margin: 5px 0 9px;
+  font:
+    560 34px/1.08 "Fredoka Variable",
+    sans-serif;
+  letter-spacing: -0.033em;
+}
+.join-invitation .invite-mode {
+  color: var(--ink);
+  font-weight: 465;
+}
+.invite-mode span {
+  display: block;
+}
+.invite-mode span + span {
+  opacity: 0.8;
+  margin-top: 2px;
+  font-size: 11.5px;
+}
+.returning-room {
+  padding-left: calc(var(--card-x) - 8px);
+  margin-bottom: 22px;
+  gap: 11px;
+}
+.returning-room > svg {
+  width: 74px;
+  flex-shrink: 0;
+}
+.returning-room > div {
+  min-width: 0;
+  flex: 1;
+}
+.returning-room bdi {
+  display: block;
+  font:
+    560 23px/1.12 "Fredoka Variable",
+    sans-serif;
+  letter-spacing: -0.023em;
+  margin-top: 4px;
+}
+.returning-room button {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 630;
+  letter-spacing: -0.018em;
+  border: 1px solid color-mix(in srgb, var(--blue) 38%, var(--panel));
+  background: var(--panel);
+  padding: 0 14px;
+  min-height: 44px;
+  border-radius: 12px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+}
+.returning-room .ui-icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.4;
+}
+@media (hover: hover) {
+  .returning-room button:hover {
+    border-color: var(--blue);
+  }
+}
+.fresh-room {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 18px;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 580;
+  letter-spacing: -0.042em;
+  text-wrap: wrap;
+}
+.fresh-room bdi {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 490;
+  letter-spacing: -0.015em;
+}
+@media (max-width: 700px) {
+  .join-card-heading h2 {
+    font-size: 25px;
+  }
+  .join-card-heading .club-face {
+    width: 31px;
+  }
+  .join-form-aside {
+    margin-bottom: 21px;
+  }
+  .join-invitation {
+    margin-bottom: 20px;
+    padding-block: 17px;
+  }
+  .join-invitation svg {
+    width: 132px;
+  }
+  .join-invitation h2 {
+    font-size: 29px;
+  }
+  .returning-room {
+    padding-block: 12px;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  .returning-room > svg {
+    width: 63px;
+  }
+  .returning-room bdi {
+    font-size: 21px;
+  }
+  .returning-room button {
+    font-size: 13px;
+    padding: 0 11px;
+  }
+  .fresh-room {
+    font-size: 21px;
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 365px) {
+  .join-invitation {
+    padding-right: 8px;
+  }
+  .join-invitation svg {
+    width: 101px;
+  }
+  .join-invitation h2 {
+    font-size: 26px;
+  }
+  .returning-room > svg {
+    width: 50px;
+  }
+  .returning-room bdi {
+    font-size: 19px;
+  }
+  .returning-room button {
+    font-size: 12px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+}

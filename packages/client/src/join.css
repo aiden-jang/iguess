@@ -159,60 +159,14 @@
   min-width: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 30px;
+  --card-y: 30px;
+  --card-x: 30px;
+  --card-radius: 24px;
+  border-radius: var(--card-radius);
+  padding: var(--card-y) var(--card-x);
   box-shadow: 0 16px 40px #24355004;
   overflow-wrap: anywhere;
   font-size: 12px;
-}
-.join-card-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.join-card-heading h2 {
-  margin: 0;
-  font-size: 29px;
-  font-weight: 580;
-  letter-spacing: -0.04em;
-}
-.join-card-heading .club-face {
-  width: 37px;
-  flex-shrink: 0;
-  color: var(--sticker);
-  transform: rotate(8deg);
-}
-.join-form-aside {
-  margin: 7px 0 24px;
-  color: var(--muted);
-}
-.join-invitation,
-.returning-room {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 15px;
-  align-items: center;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 24px;
-  line-height: 1.7;
-}
-.join-invitation > div {
-  display: flex;
-  padding-left: 4px;
-}
-.join-invitation .avatar-portrait {
-  width: 32px;
-  height: 32px;
-  margin-left: -6px;
-}
-.join-invitation small {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
 }
 .join-card label,
 .join-card legend {
@@ -381,8 +335,7 @@
   padding-block: 15px;
 }
 .avatar-options summary,
-.start-fresh,
-.returning-room button {
+.start-fresh {
   display: flex;
   align-items: center;
   width: fit-content;
@@ -507,8 +460,7 @@
   .join-input-row button:hover,
   .avatar-options summary:hover,
   .start-fresh:hover,
-  .join-options summary:hover,
-  .returning-room button:hover {
+  .join-options summary:hover {
     color: var(--blue);
   }
   .join-submit:enabled:hover {
@@ -584,24 +536,9 @@
     line-height: 1.5;
   }
   .join-card {
-    padding: 24px 20px;
-    border-radius: 20px;
-  }
-  .join-card-heading h2 {
-    font-size: 25px;
-  }
-  .join-card-heading .club-face {
-    width: 31px;
-  }
-  .join-form-aside {
-    margin-bottom: 21px;
-  }
-  .join-invitation {
-    margin-bottom: 22px;
-  }
-  .join-invitation .avatar-portrait {
-    width: 26px;
-    height: 26px;
+    --card-y: 24px;
+    --card-x: 20px;
+    --card-radius: 20px;
   }
   .join-input-row {
     min-height: 49px;
@@ -677,7 +614,8 @@
     padding-inline: 14px;
   }
   .join-card {
-    padding: 18px 14px;
+    --card-y: 18px;
+    --card-x: 14px;
   }
   .mode-picker button::after {
     right: 5px;

@@ -1,11 +1,10 @@
 import { ReactionSticker } from "./ReactionSticker";
 import { AvatarFace } from "./AvatarFace";
-import { useOnline } from "./useOnline";
 import { useRoomViewport } from "./useRoomViewport";
 import { ClubFace } from "./ClubFace";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
-import { RoomNotice } from "./RoomNotice";
+import { ConnectionNotice, RoomNotice } from "./RoomNotice";
 import { useAcknowledgedDraft } from "./useAcknowledgedDraft";
 import { REACTION_OPTIONS } from "@iguess/shared";
 import type { ChatLine } from "./useWebSocket";
@@ -24,6 +23,7 @@ interface ChatPanelProps {
   reconnecting?: boolean;
   room: string;
   connected: boolean;
+  online: boolean;
   log: ChatLine[];
   drawingNow: boolean;
   inGame: boolean;
@@ -64,6 +64,7 @@ export function ChatPanel({
   reconnecting,
   room,
   connected,
+  online,
   log,
   drawingNow,
   inGame,
@@ -79,7 +80,7 @@ export function ChatPanel({
     if (!ended) setExpanded(false);
   }, [ended]);
   useRoomViewport();
-  const online = useOnline();
+  const interrupted = !online || reconnecting;
   const chat = useAcknowledgedDraft(room, "chat", chatAck);
   const guess = useAcknowledgedDraft(room, "guess", chatAck, guessTurn);
   const { text, setText, send } = canGuess ? guess : chat;
@@ -93,12 +94,9 @@ export function ChatPanel({
 
   const content = (
     <div className="chat-content">
-      <RoomNotice
-        message={notice}
-        onDismiss={onDismissNotice}
-        reconnecting={reconnecting}
-        offline={!online}
-      />
+      {!interrupted && (
+        <RoomNotice message={notice} onDismiss={onDismissNotice} />
+      )}
       {lobbyRoster}
       <div className="chat-heading">
         <h2>{canGuess ? "Chat & guesses" : "Room chat"}</h2>
@@ -117,6 +115,12 @@ export function ChatPanel({
             ? "Type and press Enter to guess. Correct guesses score automatically."
             : "Type and press Enter to send a public chat message."}
       </span>
+      {interrupted && (
+        <ConnectionNotice
+          offline={!online}
+          hasDraft={!!text.trim() && !drawingNow && !(guessed && inGame)}
+        />
+      )}
       {guessed && inGame ? (
         <div
           ref={confirmation}
@@ -141,7 +145,7 @@ export function ChatPanel({
             if (composing.current) return;
             const t = text.trim();
             if (!t) return;
-            if (!online || !send(t, onSend)) onSendFailed();
+            if (!connected || !send(t, onSend)) onSendFailed();
           }}
         >
           <input
@@ -155,10 +159,10 @@ export function ChatPanel({
             autoCapitalize={canGuess ? "none" : "sentences"}
             enterKeyHint="send"
             placeholder={
-              !connected
-                ? "Reconnecting. Your draft stays here."
-                : !online
-                  ? "Offline. Your draft stays here."
+              !online
+                ? "Offline. Your draft stays here."
+                : !connected
+                  ? "Reconnecting. Your draft stays here."
                   : chatPlaceholder(drawingNow, canGuess)
             }
             disabled={drawingNow}
@@ -181,7 +185,7 @@ export function ChatPanel({
             type="submit"
             aria-label="Send"
             title="Send"
-            disabled={drawingNow || !connected || !online || !text.trim()}
+            disabled={drawingNow || !connected || !text.trim()}
           >
             <span>
               <Icon name="arrow" />
@@ -230,7 +234,7 @@ export function ChatPanel({
             type="button"
             className="lift"
             onClick={() => onReact(emoji)}
-            disabled={drawingNow || !connected || !online}
+            disabled={drawingNow || !connected}
             aria-label={`React with ${name}`}
             title={`${emoji} ${caption}`}
           >
@@ -245,7 +249,8 @@ export function ChatPanel({
       aria-label="Chat and guesses"
       className="glass chat-panel"
       data-drawing={drawingNow}
-      data-notice={!!notice || !!reconnecting || !online}
+      data-notice={!!notice || interrupted}
+      data-interrupted={interrupted}
     >
       {ended ? (
         <details
@@ -261,9 +266,10 @@ export function ChatPanel({
             <span>Room chat · {log.length} messages</span>
             <span
               className="chat-summary-note"
-              role={notice ? "status" : undefined}
+              role={notice || interrupted ? "status" : undefined}
             >
-              {!expanded ? (!online ? "Offline · draft kept" : notice) : null}
+              {!expanded &&
+                (!online ? "Offline" : reconnecting ? "Reconnecting…" : notice)}
             </span>
             <Icon name="chevron" />
           </summary>

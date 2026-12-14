@@ -100,8 +100,12 @@ test("explicit Rejoin returns to the running room and its mode", async ({
   await page.goBack();
   await page.getByRole("button", { name: /AI Guesser You draw/ }).click();
   await page
-    .getByRole("button", { name: `Rejoin ${room} ↗`, exact: true })
+    .getByRole("button", { name: `Rejoin ${room}`, exact: true })
     .click();
+  await expect(
+    page.getByRole("heading", { name: room, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".join-invitation")).toContainText("AI Drawer");
   await page
     .getByRole("button", { name: "Join the room", exact: true })
     .click();

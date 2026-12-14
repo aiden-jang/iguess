@@ -33,7 +33,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       .getByRole("button", { name: "Invite friends", exact: true })
       .click();
     const link = page.getByRole("textbox", {
-      name: "Room invitation link",
+      name: "Copy the room link",
       exact: true,
     });
     await expect(link).toHaveValue(page.url());

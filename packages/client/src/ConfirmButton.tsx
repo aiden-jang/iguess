@@ -43,11 +43,7 @@ export function ConfirmButton({
         <h2 id={titleId}>{title}</h2>
         <p>{description}</p>
         <div className="confirm-actions">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => dialog.current?.close()}
-          >
+          <button type="button" onClick={() => dialog.current?.close()}>
             Cancel
           </button>
           <button

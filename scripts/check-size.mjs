@@ -7,7 +7,7 @@ const SLACK = 40;
 
 const CEILINGS = {
   "packages/client/src/App.tsx": 11,
-  "packages/client/src/Room.tsx": 54,
+  "packages/client/src/Room.tsx": 52,
   "packages/client/src/styles.ts": 66,
   "packages/client/src/useWebSocket.ts": 150,
   "packages/client/src/DrawingCanvas.tsx": 164,

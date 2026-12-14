@@ -37,9 +37,11 @@ test("a dropped socket preserves the draft and restores usable controls", async 
   await join(page, roomFor());
   const input = page.getByRole("textbox", { name: "Chat message" });
   await input.fill("Still here. Allegedly.");
+  await expect(input).toBeFocused();
   interrupted = true;
   dropConnection!();
   await expect(page.getByRole("alert")).toContainText(/reconnecting/i);
+  await expect(page.getByRole("alert")).toContainText("Draft kept in this tab");
   await expect(
     page.getByRole("button", { name: "Send", exact: true }),
   ).toBeDisabled();
@@ -52,6 +54,7 @@ test("a dropped socket preserves the draft and restores usable controls", async 
   await expect(
     page.getByRole("button", { name: "Send", exact: true }),
   ).toBeEnabled();
+  await expect(input).toBeFocused();
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect(input).toHaveValue("");
   await expect(page.getByRole("log")).toContainText("Still here. Allegedly.");
@@ -156,12 +159,37 @@ test("a rejected clipboard operation reports a useful recovery", async ({
   await page
     .getByRole("button", { name: "Invite friends", exact: true })
     .click();
+  const link = page.getByRole("textbox", {
+    name: "Copy the room link",
+    exact: true,
+  });
+  await expect(link).toHaveValue(page.url());
+  await link.click();
+  expect(
+    await link.evaluate((element: HTMLTextAreaElement) =>
+      element.value.slice(element.selectionStart, element.selectionEnd),
+    ),
+  ).toEqual(page.url());
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          sessionStorage.setItem("copied-invite", text);
+        },
+      },
+    });
+  });
+  const retry = page.getByRole("button", { name: "Try again", exact: true });
+  await expect(retry).toBeEnabled();
+  await retry.click();
+  await expect(link).toBeHidden();
   await expect(
-    page.getByRole("textbox", { name: "Room invitation link", exact: true }),
+    page.getByRole("button", { name: "Link copied ✓", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Try again", exact: true }),
-  ).toBeEnabled();
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("copied-invite")),
+  ).toBe(page.url());
 });
 
 test("light and dark mobile join screens stay within the viewport with reduced motion", async ({
@@ -184,4 +212,40 @@ test("light and dark mobile join screens stay within the viewport with reduced m
       ),
     ).toBe(true);
   }
+});
+
+test("a pending relay invite identifies the full room and offers keyboard return", async ({
+  page,
+}) => {
+  const room = roomFor();
+  let rejectFull: (() => Promise<void>) | undefined;
+  await page.routeWebSocket("**/rooms/**/ws?**", (socket) => {
+    rejectFull = () => socket.close({ code: 4009, reason: "Room full" });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/r/${room}?mode=relay`);
+  await expect(
+    page.getByRole("heading", { name: room, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".join-invitation")).toContainText("Drawing Relay");
+  await page.getByLabel("Your name", { exact: true }).fill("Mia");
+  await page
+    .getByRole("button", { name: "Join the room", exact: true })
+    .click();
+  await expect.poll(() => !!rejectFull).toBe(true);
+  await expect(page.getByRole("status")).toContainText(`#${room}`);
+  await rejectFull!();
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("This room is full.");
+  await expect(alert).toContainText(`#${room}`);
+  const back = page.getByRole("button", { name: "Back to join" });
+  await expect(back).toBeInViewport({ ratio: 1 });
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Your name", { exact: true })).toHaveValue(
+    "Mia",
+  );
+  await expect(
+    page.getByRole("button", { name: "Enter room", exact: true }),
+  ).toBeVisible();
 });

@@ -3,7 +3,7 @@ import { Icon } from "./Icon";
 import { AvatarPicker } from "./AvatarPicker";
 import { useEffect, useState } from "react";
 import { VisionNotice } from "./VisionNotice";
-import { ClubFace } from "./ClubFace";
+import { JoinHeading } from "./JoinHeading";
 import { MODES, randomName } from "./gameModes";
 import type { JoinProps } from "./join.types";
 import { useOnline } from "./useOnline";
@@ -37,43 +37,7 @@ export function JoinForm(p: JoinProps) {
         p.doJoin();
       }}
     >
-      <div className="join-card-heading">
-        <h2 id="join-form-title">
-          {p.invited ? "Your people are in here." : "Get a room."}
-        </h2>
-        <ClubFace />
-      </div>
-      <p className="join-form-aside">
-        {p.invited ? (
-          <>
-            You’re joining <strong translate="no">{p.draftRoom}</strong>.
-          </>
-        ) : (
-          "A name. That’s the paperwork."
-        )}
-      </p>
-      {!p.invited && p.lastRoom && (
-        <div className="returning-room">
-          <span>
-            New room: <strong>{p.draftRoom}</strong>
-          </span>
-          <button type="button" onClick={() => p.selectRoom(p.lastRoom!)}>
-            Rejoin {p.lastRoom} ↗
-          </button>
-        </div>
-      )}
-      {p.invited && (
-        <div className="join-invitation">
-          <div aria-hidden="true">
-            <AvatarFace value="🐸" />
-            <AvatarFace value="🐱" />
-            <AvatarFace value="🦊" />
-          </div>
-          <span>
-            Join the room.<small>The host sets the mode.</small>
-          </span>
-        </div>
-      )}
+      <JoinHeading {...p} />
       <label htmlFor="player-name">Your name</label>
       <div className="join-input-row">
         <AvatarFace value={p.avatar} />

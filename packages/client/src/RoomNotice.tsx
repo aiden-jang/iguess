@@ -1,30 +1,48 @@
 import { Icon } from "./Icon";
+import { DraftNote } from "./RoomFeedbackArt";
+
+export function ConnectionNotice({
+  offline,
+  hasDraft,
+}: {
+  offline: boolean;
+  hasDraft: boolean;
+}) {
+  const status = offline ? "You’re offline." : "Reconnecting…";
+  return (
+    <div className="room-notice connection-notice" role="alert">
+      <DraftNote />
+      <div>
+        {hasDraft ? (
+          <>
+            <span className="sr-only">{status} </span>
+            <strong>Draft kept in this tab</strong>
+            <small>
+              {offline
+                ? "Send it when you’re back online."
+                : "Send it once you reconnect."}
+            </small>
+          </>
+        ) : (
+          <strong>{status}</strong>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function RoomNotice({
   message,
-  reconnecting,
-  offline,
   onDismiss,
 }: {
   message?: string | null;
-  reconnecting?: boolean;
-  offline?: boolean;
   onDismiss?: () => void;
 }) {
-  if (!message && !reconnecting && !offline) return null;
+  if (!message) return null;
   return (
-    <div
-      className="room-notice"
-      role={reconnecting || offline ? "alert" : "status"}
-      aria-live={reconnecting || offline ? "assertive" : "polite"}
-    >
-      <span>
-        {offline
-          ? "You’re offline. Your draft is kept in this tab. Reconnect to send."
-          : reconnecting
-            ? "Connection lost. Reconnecting—your unsent message stays here."
-            : message}
-      </span>
-      {!reconnecting && !offline && onDismiss && (
+    <div className="room-notice" role="status">
+      <span>{message}</span>
+      {onDismiss && (
         <button
           type="button"
           aria-label="Dismiss room update"

@@ -29,7 +29,6 @@ export function connectionLabel(
 
 export function inviteLabel(result: InviteResult): string {
   if (result === "sharing") return "Opening sharing…";
-  if (result === "failed") return "Try again";
   if (result === "shared") return "Invite shared ✓";
   if (result === "copied") return "Link copied ✓";
   return "Invite friends";

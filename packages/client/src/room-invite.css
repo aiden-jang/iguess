@@ -1,0 +1,190 @@
+.room-actions .room-invite:is([data-result="copied"], [data-result="shared"]) {
+  min-height: 48px;
+  padding: 0 14px 0 5px;
+  gap: 8px;
+  border-radius: 14px;
+  background: var(--lavender);
+  border-color: color-mix(in srgb, var(--blue) 15%, transparent);
+}
+.room-invite strong {
+  font-weight: 645;
+  letter-spacing: -0.02em;
+  font-size: 14px;
+}
+.invite-plane {
+  color: var(--blue);
+  width: 59px;
+  display: block;
+  flex: none;
+}
+.invite-check {
+  flex: none;
+}
+.room-actions .room-invite[data-result="failed"] {
+  gap: 7px;
+  padding-right: 10px;
+}
+.room-invite[data-result="failed"] .invite-plane {
+  width: 35px;
+}
+.invite-recovery {
+  flex-basis: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 74px minmax(210px, 1fr) minmax(280px, 49%) auto;
+  align-items: center;
+  gap: 15px;
+  background: var(--lavender);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--blue) 17%, transparent);
+  padding: 12px 16px;
+  color: var(--ink);
+}
+.invite-envelope {
+  display: block;
+  width: 100%;
+}
+.invite-caption {
+  display: grid;
+  gap: 4px;
+}
+.invite-caption label {
+  font-size: 17px;
+  line-height: 1.24;
+  font-weight: 660;
+  letter-spacing: -0.035em;
+}
+.invite-caption small {
+  letter-spacing: -0.015em;
+  font-size: 13px;
+  line-height: 1.38;
+}
+.invite-recovery textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 12px 14px;
+  font:
+    490 14px/20px "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+  field-sizing: content;
+  max-height: 96px;
+  resize: none;
+  overflow: auto;
+  word-break: break-all;
+}
+.invite-recovery button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 17px;
+  border-radius: 11px;
+  color: var(--on-blue);
+  background: var(--blue);
+  font-size: 14px;
+  font-weight: 620;
+  border: 0;
+}
+@media (min-width: 881px) and (max-width: 1120px) {
+  .invite-recovery textarea {
+    min-height: 66px;
+  }
+}
+@media (max-width: 880px) {
+  .room-actions
+    .room-invite:is([data-result="copied"], [data-result="shared"]) {
+    min-height: 44px;
+    padding: 0 7px 0 3px;
+    gap: 4px;
+    border-radius: 11px;
+  }
+  .room-invite strong {
+    font-size: 12px;
+  }
+  .invite-plane {
+    width: 42px;
+  }
+  .invite-check {
+    width: 17px;
+    height: 17px;
+  }
+  .room-actions .room-invite[data-result="failed"] {
+    gap: 4px;
+    padding-right: 5px;
+  }
+  .room-invite[data-result="failed"] .invite-plane {
+    width: 29px;
+  }
+  .room-header:has(.invite-recovery) {
+    flex-wrap: wrap;
+  }
+  .invite-recovery {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 7px 8px;
+    padding: 8px 9px;
+    border-radius: 13px;
+  }
+  .invite-caption {
+    gap: 2px;
+  }
+  .invite-caption label {
+    font-size: 14px;
+  }
+  .invite-caption small {
+    font-size: 11px;
+    line-height: 1.28;
+    text-wrap: pretty;
+  }
+  .invite-recovery button {
+    font-size: 12px;
+    min-height: 44px;
+    border-radius: 9px;
+    gap: 4px;
+    grid-column: 3;
+    grid-row: 1;
+    padding: 0 10px;
+  }
+  .invite-recovery button svg {
+    width: 15px;
+  }
+  .invite-recovery textarea {
+    line-height: 18px;
+    padding: 7px 10px;
+    min-height: 52px;
+    max-height: 84px;
+    grid-column: 1/-1;
+    grid-row: 2;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 440px) {
+  .relay-room .room-invite .invite-plane {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .room-invite .invite-plane {
+    display: none;
+  }
+}
+@media (max-width: 880px) and (max-height: 540px) and (orientation: landscape) {
+  .invite-recovery {
+    grid-template-columns: minmax(0, 1fr) 48% auto;
+    padding: 4px 8px;
+  }
+  .invite-envelope {
+    display: none;
+  }
+  .invite-recovery textarea {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

@@ -28,6 +28,7 @@ test("a first connection that has not landed says connecting, not dropped", () =
 
 test("the invite button reports how the link left", () => {
   assert.equal(inviteLabel(null), "Invite friends");
+  assert.equal(inviteLabel("failed"), "Invite friends");
   assert.match(inviteLabel("shared"), /shared/);
   assert.match(inviteLabel("copied"), /copied/);
 });

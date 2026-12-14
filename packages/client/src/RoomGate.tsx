@@ -7,7 +7,7 @@ import {
 } from "react";
 import type { Room as LiveRoom } from "./Room";
 import { RoomError } from "./RoomError";
-import { ClubFace } from "./ClubFace";
+import { RoomStatus } from "./RoomStatus";
 import { loadClassicRoom, loadRelayRoom } from "./roomModules";
 
 const loadRoom = () => import("./Room");
@@ -30,10 +30,7 @@ class RoomBoundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <RoomError
-        reason="The game couldn’t load. Check your connection, then reload to try again."
-        onLeave={this.props.onLeave}
-      />
+      <RoomError reason="load" onLeave={this.props.onLeave} />
     ) : (
       this.props.children
     );
@@ -44,14 +41,11 @@ export function RoomGate(props: Props) {
     <RoomBoundary onLeave={props.onLeave}>
       <Suspense
         fallback={
-          <main className="room-error">
-            <section role="status" aria-live="polite">
-              <ClubFace />
-              <h1>Opening your room…</h1>
-              <p>The artistic pressure arrives separately.</p>
-              <button onClick={props.onLeave}>Back to join</button>
-            </section>
-          </main>
+          <RoomStatus
+            kind="opening"
+            room={props.room}
+            onLeave={props.onLeave}
+          />
         }
       >
         <LazyRoom {...props} />

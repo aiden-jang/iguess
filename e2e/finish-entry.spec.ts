@@ -5,7 +5,7 @@ test('returning players choose explicitly between a fresh room and rejoining', a
   await page.goto('/');
   await page.getByText('Room code & more ways to play',{exact:true}).click();
   await expect(page.getByRole('textbox',{name:/^Room code/})).not.toHaveValue('last-art-show');
-  await page.getByRole('button',{name:'Rejoin last-art-show ↗',exact:true}).click();
+  await page.getByRole('button',{name:'Rejoin last-art-show',exact:true}).click();
   await expect(page.getByRole('form')).toContainText('last-art-show');
   await expect(page.getByRole('button',{name:'Join the room',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Start a new room instead ↗',exact:true}).click();
