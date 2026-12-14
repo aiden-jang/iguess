@@ -27,6 +27,9 @@ test("every ink color is reachable on a narrow phone and clear requires confirma
       exact: true,
     });
     await expect(swatch).toBeInViewport();
+    const target = await swatch.boundingBox();
+    expect(target?.width).toBeGreaterThanOrEqual(28);
+    expect(target?.height).toBeGreaterThanOrEqual(36);
     await swatch.click();
     await expect(swatch).toHaveAttribute("aria-pressed", "true");
     await expect(palette).toHaveAccessibleName(`Ink color: ${ink}`);

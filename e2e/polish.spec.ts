@@ -150,12 +150,12 @@ test("join layouts fit both palettes and expose privacy and terms", async ({
           path: `packages/client/public/screenshots/${viewport.width > 700 ? "join-current" : "join-current-mobile"}.jpg`,
         });
       }
-      await expect(
-        page.getByRole("link", { name: "Privacy", exact: true }),
-      ).toBeAttached();
-      await expect(
-        page.getByRole("link", { name: "Terms", exact: true }),
-      ).toBeAttached();
+      await expect(page.locator(".poster-cat")).toBeInViewport();
+      await expect(page.locator(".poster-conversation")).toBeInViewport();
+      for (const name of ["Privacy", "Terms"])
+        await expect(
+          page.getByRole("link", { name, exact: true }),
+        ).toBeAttached();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

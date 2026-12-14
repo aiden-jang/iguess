@@ -513,7 +513,8 @@
     width: 27px;
   }
   .join-header-note,
-  .doodle-poster,
+  .poster-paper > span,
+  .poster-conversation small,
   .join-afterthought,
   .join-page[data-invited="true"] .join-intro {
     display: none;
@@ -523,17 +524,83 @@
     gap: 22px;
     padding: 17px 0 32px;
   }
+  .join-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(97px, 29.6vw, 150px);
+    column-gap: 8px;
+    align-items: center;
+  }
   .join-intro h1 {
-    margin-bottom: 23px;
-    font-size: clamp(39px, 13vw, 56px);
+    justify-self: start;
+    margin-bottom: 19px;
+    font-size: clamp(31px, 9.9vw, 56px);
   }
   .join-intro h1 svg {
     bottom: -10px;
     height: 18px;
   }
   .join-description {
-    font-size: 13px;
+    font-size: clamp(12px, 3.34vw, 15px);
     line-height: 1.5;
+  }
+  .doodle-poster {
+    display: grid;
+    grid-area: 1 / 2 / 3 / 3;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0;
+    margin: 0;
+  }
+  .poster-paper {
+    width: 92%;
+    height: auto;
+    aspect-ratio: 1.14;
+    transform: rotate(6deg);
+    border-radius: 6px;
+    box-shadow: 0 5px 11px #24396310;
+  }
+  .poster-paper::before {
+    width: 39%;
+    height: 13%;
+    top: -6%;
+    left: 30%;
+    background: #ffda77e6;
+    transform: rotate(-10deg);
+  }
+  .poster-cat {
+    width: 100%;
+    height: auto;
+    transform: translateY(-4%);
+  }
+  .poster-cat path {
+    stroke-width: 6;
+  }
+  .poster-conversation {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: -13px 2px 0 0;
+    padding: 5px 7px 5px 5px;
+    width: max-content;
+    transform: rotate(-4deg);
+    border-radius: 11px 11px 11px 3px;
+    box-shadow: 0 3px 7px #21324b0d;
+  }
+  .poster-conversation strong {
+    margin: 0;
+    font:
+      550 clamp(12px, 3.7vw, 19px) / 1.1 "Fredoka Variable",
+      sans-serif;
+    letter-spacing: -0.02em;
+  }
+  .poster-conversation > span {
+    font-size: 0;
+    gap: 0;
+  }
+  .poster-conversation .avatar-portrait {
+    width: 20px;
+    height: 20px;
   }
   .join-card {
     --card-y: 24px;
@@ -612,6 +679,13 @@
 @media (max-width: 365px) {
   .join-page {
     padding-inline: 14px;
+  }
+  .join-intro {
+    column-gap: 5px;
+  }
+  .poster-conversation {
+    padding-inline: 3px 5px;
+    gap: 2px;
   }
   .join-card {
     --card-y: 18px;
