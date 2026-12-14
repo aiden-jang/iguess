@@ -54,14 +54,14 @@
   ],
   "screenshots": [
     {
-      "src": "/screenshots/join-current.jpg?v=3",
+      "src": "/screenshots/join-current.jpg?v=5",
       "sizes": "1440x1000",
       "type": "image/jpeg",
       "form_factor": "wide",
       "label": "Draw badly. Guess wildly."
     },
     {
-      "src": "/screenshots/join-current-mobile.jpg?v=4",
+      "src": "/screenshots/join-current-mobile.jpg?v=5",
       "sizes": "390x844",
       "type": "image/jpeg",
       "form_factor": "narrow",

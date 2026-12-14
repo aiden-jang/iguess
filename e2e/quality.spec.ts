@@ -17,6 +17,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`failed invitations stay selectable in ${colorScheme} at phone and desktop widths`, async ({
     page,
   }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "share", {
         configurable: true,
@@ -37,7 +38,6 @@ for (const colorScheme of ["light", "dark"] as const) {
       exact: true,
     });
     await expect(link).toHaveValue(page.url());
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [320, 390, 430, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(
@@ -107,5 +107,5 @@ test("clipboard fallback returns keyboard focus to the invitation control", asyn
   await expect(
     page.getByRole("button", { name: "Link copied ✓", exact: true }),
   ).toBeFocused();
-  await expect(page.locator("textarea")).toHaveCount(0);
+  await expect(page.locator("body > textarea, #invite-link")).toHaveCount(0);
 });

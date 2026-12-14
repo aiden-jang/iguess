@@ -96,17 +96,24 @@ test("switching information pages updates the current deep link", async ({
 test("short landscape keeps room entry in the first viewport", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 667, height: 375 });
-  await page.goto("/");
   const enterRoom = page.getByRole("button", {
     name: "Enter room",
     exact: true,
   });
-  await expect(enterRoom).toBeInViewport({ ratio: 1 });
+  for (const viewport of [
+    { width: 568, height: 320 },
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await expect(enterRoom).toBeInViewport({ ratio: 1 });
+  }
   await page
     .getByRole("textbox", { name: "Your name", exact: true })
     .fill("Friend");
   await expect(enterRoom).toBeEnabled();
+  await expect(enterRoom).toBeInViewport({ ratio: 1 });
 });
 
 test("unknown pages return a 404 and crawler files serve their own content", async ({
@@ -142,22 +149,19 @@ test("a stale Relay invite still receives the existing Classic board", async ({
   const code = `mode-fallback-${Date.now().toString(36)}`;
   try {
     await enter(page, code, "classic", "Artist");
-    const board = page.locator(".canvas-wrap canvas");
-    const box = (await board.boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const centerAlpha = (player: Page) =>
+      player
+        .locator(".canvas-wrap canvas")
+        .evaluate((canvas: HTMLCanvasElement) => {
+          const ctx = canvas.getContext("2d")!;
+          return ctx.getImageData(canvas.width / 2, canvas.height / 2, 1, 1)
+            .data[3];
+        });
+    await page.locator('.canvas-wrap[data-editable="true"] canvas').click();
+    await expect.poll(() => centerAlpha(page)).toBeGreaterThan(0);
     await enter(guest, code, "relay", "Friend");
     await expect(guest.locator(".room-mode")).toHaveText("Classic");
-    await expect
-      .poll(() =>
-        guest
-          .locator(".canvas-wrap canvas")
-          .evaluate((canvas: HTMLCanvasElement) => {
-            const ctx = canvas.getContext("2d")!;
-            return ctx.getImageData(canvas.width / 2, canvas.height / 2, 1, 1)
-              .data[3];
-          }),
-      )
-      .toBeGreaterThan(0);
+    await expect.poll(() => centerAlpha(guest)).toBeGreaterThan(0);
   } finally {
     await guest.close();
   }

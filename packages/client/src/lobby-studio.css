@@ -95,6 +95,7 @@
 }
 
 .host-settings > summary {
+  color: var(--ink);
   display: flex;
   gap: 5px;
   padding: 9px;

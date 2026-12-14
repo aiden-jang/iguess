@@ -177,7 +177,14 @@ export function RoomHeader(p: Props) {
             rows={1}
             spellCheck={false}
             onFocus={(event) => event.currentTarget.select()}
-            onClick={(event) => event.currentTarget.select()}
+            onMouseDown={(event) => {
+              if (event.button === 0) event.preventDefault();
+            }}
+            onClick={(event) => {
+              const link = event.currentTarget;
+              link.focus({ preventScroll: true });
+              link.setSelectionRange(0, link.value.length);
+            }}
           />
           <button
             type="button"

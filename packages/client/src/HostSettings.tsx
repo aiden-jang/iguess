@@ -31,6 +31,7 @@ export function HostSettings({
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const readOnly = !youAreHost || !connected;
+  const wordsLabel = useId();
   const wordsHint = useId();
   const customWords = settings.customWords.join(", ");
   const [draftWords, setDraftWords] = useState(customWords);
@@ -213,8 +214,9 @@ export function HostSettings({
                 })}
               </div>
               <label>
-                Custom words
+                <span id={wordsLabel}>Custom words</span>
                 <textarea
+                  aria-labelledby={wordsLabel}
                   rows={2}
                   disabled={readOnly}
                   placeholder="Add your own, separated by commas."

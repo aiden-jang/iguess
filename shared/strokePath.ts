@@ -36,6 +36,7 @@ export function strokePaths(
   let mid = stroke.mid;
   let path = `M${point(mid)}`;
   const paths: { d: string; width: number }[] = [];
+  // Keep a tap long enough to survive subpixel rounding and paint its round cap.
   if (
     op.points.length === 1 &&
     op.points[0]!.x === prev.x &&
@@ -45,7 +46,7 @@ export function strokePaths(
   )
     return [
       {
-        d: `${path}L${prev.x * width + 0.001} ${prev.y * height}`,
+        d: `${path}L${prev.x * width + 1 / 16} ${prev.y * height}`,
         width: op.widths?.[0] ?? stroke.width,
       },
     ];
