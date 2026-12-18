@@ -1,8 +1,9 @@
 # Deploying iguess → iguess.aidenjang.com
 
-**Status: live** at [iguess.aidenjang.com](https://iguess.aidenjang.com). Pushes to main deploy
+Pushes to `main` deploy
 automatically after CI verifies the revision and tests its client build. The steps below cover
-initial setup, self-hosting and manual recovery. Two Cloudflare Workers:
+initial setup, self-hosting and manual recovery. Configure `CLOUDFLARE_API_TOKEN` as a GitHub Actions
+secret with deployment access to both Workers.
 
 - **`iguess-ai`** is the vision worker (`/guess`). Its `*.workers.dev` URL is public, so real
   vision providers require a shared Bearer secret; it also serves public share-card images at
@@ -12,10 +13,8 @@ initial setup, self-hosting and manual recovery. Two Cloudflare Workers:
   the client SPA (`[assets]`) + the `/rooms/:id/ws` WebSocket. Custom domain and bound assets.
 
 The room DO is SQLite-backed and created automatically by the `new_sqlite_classes` migration on
-first deploy. Versioned recovery checkpoints use that existing storage; no new migration
-or secret is needed. Inactive checkpoints expire after a day. A recovered game resumes its
-clock from the last completed checkpoint. Old clients with only claimed player IDs rejoin
-with fresh identities after upgrading; their IDs cannot prove ownership.
+first deploy. Versioned recovery checkpoints use that storage. Inactive checkpoints expire after a day. A recovered game resumes its
+clock from the last completed checkpoint.
 
 The development toolchain uses Wrangler 4. The native rate limiter uses the supported
 [`ratelimits` binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
@@ -24,7 +23,7 @@ with the existing namespace and connection budget.
 `wrangler deploy` also registers the game-server's cron (`[triggers]` in its `wrangler.toml`),
 which half-hourly checks that the AI worker is up, uses a real provider, and has its shared
 secret configured. It does not confirm that both Workers have matching secrets; verify that
-with a game round after deployment. Failures go to Workers Logs as errors.
+only with an explicitly authorized live provider test. Failures go to Workers Logs as errors.
 
 Run the following commands from the repository root.
 
@@ -59,7 +58,7 @@ pnpm --filter @iguess/ai-worker run deploy
 
 The URL goes on the deploy command, not in `wrangler.toml`. A `[vars]` entry there also
 reaches `wrangler dev`, which would point local play and the e2e suite at the paid worker. If
-your AI worker has a different URL, edit the `deploy` script in
+your AI worker has a different URL, edit the `deploy:assets` script in
 `packages/game-server/package.json`:
 
 ```bash
@@ -88,32 +87,13 @@ to attach the domain.
 curl https://iguess.aidenjang.com/health   # {"status":"ok","service":"iguess"}
 ```
 
-Then open `https://iguess.aidenjang.com` in **two browser windows** (or two devices):
+Check `/play-status` for vision availability without submitting a drawing.
+For a multiplayer check, open [the local client](README.md#run-locally) in two browsers.
 
 1. Window A: enter a name, create/join a room (copy the room’s invite link), pick a mode.
 2. Window B: open the same invite link → both should appear in the roster (presence).
 3. Start the game. The drawer picks a word and draws; strokes stream live to the other window.
 4. The guesser types the word → it's consumed as a correct guess (scored, not shown as chat).
 5. Watch the turn timer, hint reveals, round rotation, and the scoreboard.
-6. In an AI guessing mode, confirm the configured provider responds to a drawing. AI drawing
-   uses curated vector doodles and does not verify the vision connection.
+6. Use the local mock for AI guessing. The curated AI drawer works independently of vision.
 7. Reconnect check: refresh one window mid-game → it rejoins as the same player with state intact.
-
-## Local dev (no Cloudflare account needed)
-
-Build the client once for the game server’s asset binding:
-
-```bash
-pnpm --filter @iguess/client build
-```
-
-Run each command in a separate terminal, all from the repository root. Pinning the AI worker
-to mock mode keeps local play away from real vision providers and needs no shared secret.
-
-```bash
-pnpm run dev:ai
-pnpm run dev:server
-pnpm run dev:client
-```
-
-Open the client URL printed by Vite. Mock guesses test delivery, not recognition quality.

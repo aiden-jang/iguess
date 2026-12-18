@@ -1,17 +1,7 @@
 # Quality checks
 
-Use the runtime and pnpm version from [README](../README.md). Install browser engines once:
-
-```sh
-pnpm exec playwright install chromium webkit
-```
-
-Then run the repository gate followed by the browser suite:
-
-```sh
-pnpm run verify
-pnpm run test:e2e --workers=1
-```
+Follow the [setup and verification commands](../README.md#verify) from the repository root.
+The first browser installation on Linux may need `--with-deps`.
 
 The repository gate audits runtime and development dependencies, checks types and lint,
 enforces source/comment budgets and test floors, runs package suites, and builds the client.
@@ -19,8 +9,7 @@ No source ceiling or test floor may be raised or lowered to hide a regression.
 
 ## Browser stack
 
-CI pins Ubuntu 24.04 for a stable browser dependency set rather than following
-runner-image migrations during a check.
+CI runs Chromium and WebKit serially on Ubuntu 24.04 against the same local room stack.
 
 The browser suite refuses to reuse running servers. Keep its ports free:
 
@@ -56,7 +45,7 @@ Inspect actual screenshots as well as assertions. Review phone, tablet and deskt
 both palettes, long content, focus, reduced motion and interrupted tasks. Use disposable
 room names and drawings, and summarize relevant findings in the change description.
 
-For fresh captures without replacing curated or install images, set `CAPTURE_UI_OUTPUT`
+For fresh captures without replacing install images, set `CAPTURE_UI_OUTPUT`
 to a temporary folder and run the relevant `polish` and `game` journeys with Chromium.
 Keep the output local. Leave `CAPTURE_UI` unset; that older refresh mode also updates
 installation screenshots. Generated review captures use ignored test output.
@@ -64,12 +53,16 @@ installation screenshots. Generated review captures use ignored test output.
 Browser automation does not establish physical phone keyboards, native share-sheet delivery,
 haptic hardware, constrained-device performance, manual screen-reader usability or paid-model
 recognition. Automated WebKit is useful coverage, and still requires real Safari/device review.
-An observed visitor session is separate; use the [walkthrough](visitor-review.md).
+
+For an observed session, have two people invite, join, change rules, ready up and play a
+Classic round. Check that the guesser sees only the hint. Interrupt a connection mid-draft,
+then verify the seat and draft survive. Try replay, download, cancelled sharing and manual
+invitation copying. Record the browser, device, task and any recovery steps using sample data.
 
 ## Review artifacts
 
-Keep generated screenshot sets, videos, traces and run reports in ignored
-`test-results/` output or a temporary local directory. CI artifacts should expire.
-Commit authored design references and a small curated set of README images only;
-keep runtime and installation assets separate. Earlier audit records remain in Git
-history. Use synthetic data and remove private information from shared evidence.
+Keep screenshots, traces, videos and run reports in ignored `test-results/` output
+or a temporary folder. CI retains failure evidence for seven days.
+The installation screenshots in `packages/client/public/screenshots/` are referenced
+by the manifest. Regenerate the public share card and icons from their SVGs with
+`pnpm --filter @iguess/client run gen:og` and `pnpm --filter @iguess/client run gen:icons`.

@@ -13,26 +13,15 @@
   --sticker: #dce2ff;
   --accent: var(--blue);
   --accent-2: var(--blue);
-  --teal: var(--good);
   --on-accent: var(--on-blue);
-  --grad: var(--blue);
   --good: #247459;
   --bad: #a23939;
-  --raise: #21324b04;
-  --raise-line: #21324b12;
-  --hair: #21324b30;
   --shadow: #21324b0a;
   --shadow-deep: #21324b18;
-  --glass: var(--panel);
   --tint-accent: var(--lavender);
-  --tint-accent-soft: #465cda12;
   --tint-good: #d9f4e9;
-  --on-good: var(--good);
   --tint-warm: #fff1df;
-  --warm-line: #e0b487;
   --on-warm: #864432;
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bounce: var(--ease-spring);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -49,15 +38,10 @@
     --sticker: var(--lavender);
     --good: #85d2b4;
     --bad: #ffa5a6;
-    --raise: #ffffff05;
-    --raise-line: #ffffff12;
-    --hair: #ffffff30;
     --shadow: #0002;
     --shadow-deep: #0004;
-    --tint-accent-soft: #aebdff12;
     --tint-good: #85d2b419;
     --tint-warm: #e6ad9619;
-    --warm-line: #986d5b;
     --on-warm: #ffbd9e;
   }
 }
@@ -122,30 +106,6 @@ input:focus-visible {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-@keyframes pop {
-  0% {
-    transform: scale(0.96);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.02);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-.grad-anim {
-  color: var(--text);
-  -webkit-text-fill-color: var(--text);
-  background: none;
-  animation: none;
-}
-.glass {
-  background: var(--glass);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
 .lift {
   transition:
     transform 0.12s ease,
@@ -158,9 +118,6 @@ input:focus-visible {
 }
 .lift:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
-}
-.pop-in {
-  animation: pop 0.42s var(--ease-bounce) both;
 }
 @keyframes confettiFall {
   0% {
@@ -179,21 +136,6 @@ input:focus-visible {
   pointer-events: none;
   z-index: 9999;
   will-change: transform;
-}
-@keyframes wiggle {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-18deg);
-  }
-  75% {
-    transform: rotate(18deg);
-  }
-}
-.wiggle:hover {
-  animation: wiggle 0.4s ease-in-out;
 }
 @keyframes bounceDot {
   0%,
@@ -217,21 +159,6 @@ input:focus-visible {
 .dot:nth-child(3) {
   animation-delay: 0.3s;
 }
-@keyframes toastIn {
-  0% {
-    transform: translate(-50%, -16px) scale(0.9);
-    opacity: 0;
-  }
-  100% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 1;
-  }
-}
-.toast-in {
-  animation: toastIn 0.42s var(--ease-spring) both;
-}
-
-/* Respect users who don't want motion: kill animations + transitions. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

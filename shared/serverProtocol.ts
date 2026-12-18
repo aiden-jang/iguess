@@ -1,5 +1,5 @@
 import type { ServerMessage } from "./events.ts";
-import { isReaction } from "./events.ts";
+import { isGameMode, isReaction } from "./events.ts";
 import { isRelayMessage } from "./relayProtocol.ts";
 import { isDrawOp, isPoint, MAX_DRAW_OPS } from "./protocol.ts";
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -100,9 +100,7 @@ export function parseServerMessage(frame: unknown): ServerMessage | null {
       valid =
         player(value.you) &&
         text(value.roomId, 32) &&
-        ["classic", "ai", "ai-drawer", "team-battle", "duel", "relay"].includes(
-          String(value.mode),
-        ) &&
+        isGameMode(String(value.mode)) &&
         settings(value.settings) &&
         typeof value.reconnectToken === "string" &&
         /^[a-f\d]{64}$/.test(value.reconnectToken);

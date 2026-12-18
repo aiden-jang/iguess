@@ -1,6 +1,6 @@
 const MSG_LIMIT_PER_SEC = 200;
 
-export interface RateWindow {
+interface RateWindow {
   count: number;
   windowStart: number;
 }

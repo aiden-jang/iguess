@@ -28,7 +28,11 @@ test("everyone can scribble in the lobby, and nobody is drawing yet", () => {
   const v = roomView(null, [player("alex"), player("bo")], player("bo"));
   assert.equal(v.phase, "lobby");
   assert.equal(v.canDraw, true);
-  assert.equal(v.drawingNow, false, "a lobby scribbler must not be told to stop typing");
+  assert.equal(
+    v.drawingNow,
+    false,
+    "a lobby scribbler must not be told to stop typing",
+  );
 });
 
 test("in a live round only the drawer can draw", () => {
@@ -69,7 +73,11 @@ test("the ready count counts humans who are playing, not the AI or watchers", ()
 
 test("the scoreboard ranks by score, and a scoreless player stays put", () => {
   const players = [player("alex"), player("bo"), player("cam")];
-  const v = roomView(state({ scores: { bo: 30, cam: 90 } }), players, player("alex"));
+  const v = roomView(
+    state({ scores: { bo: 30, cam: 90 } }),
+    players,
+    player("alex"),
+  );
   assert.deepEqual(
     v.ranked.map((p) => p.id),
     ["cam", "bo", "alex"],
@@ -78,16 +86,28 @@ test("the scoreboard ranks by score, and a scoreless player stays put", () => {
 
 test("the AI only counts as having guessed when an AI id is in the list", () => {
   const players = [player("alex"), player("ai-dogbot")];
-  const human = roomView(state({ guessedIds: ["alex"] }), players, player("alex"));
-  const bot = roomView(state({ guessedIds: ["ai-dogbot"] }), players, player("alex"));
+  const human = roomView(
+    state({ guessedIds: ["alex"] }),
+    players,
+    player("alex"),
+  );
+  const bot = roomView(
+    state({ guessedIds: ["ai-dogbot"] }),
+    players,
+    player("alex"),
+  );
   assert.equal(human.aiGuessedRight, false);
   assert.equal(bot.aiGuessedRight, true);
 });
 
 test("one human and no AI is a room still waiting for someone", () => {
-  assert.equal(roomView(null, [player("alex")], player("alex")).soloWaiting, true);
   assert.equal(
-    roomView(null, [player("alex"), player("ai-dogbot")], player("alex")).soloWaiting,
+    roomView(null, [player("alex")], player("alex")).soloWaiting,
+    true,
+  );
+  assert.equal(
+    roomView(null, [player("alex"), player("ai-dogbot")], player("alex"))
+      .soloWaiting,
     false,
   );
   assert.equal(

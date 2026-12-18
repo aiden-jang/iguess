@@ -1,3 +1,5 @@
+import type { HealthBody } from "./aiHealth.ts";
+
 let cached: { url: string; until: number; vision: string } | undefined;
 
 export async function playStatus(
@@ -12,11 +14,7 @@ export async function playStatus(
     const response = await fetcher(`${url.replace(/\/$/, "")}/health`, {
       signal: AbortSignal.timeout(2000),
     });
-    const body = (await response.json()) as {
-      ok?: boolean;
-      provider?: string;
-      guessReady?: boolean;
-    };
+    const body = (await response.json()) as HealthBody;
     if (
       response.ok &&
       body.ok &&

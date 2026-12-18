@@ -1,35 +1,9 @@
 import { checkRelayReveal } from "./relayReveal";
 import type { Page, WebSocketRoute } from "@playwright/test";
 import type { ServerMessage } from "../shared/events";
-import { test, expect } from "./fixtures";
+import { test, expect, joinInvite, sketch } from "./fixtures";
 import { capture } from "./visualProbe";
 import { keyboard, tapGuessWithKeyboard } from "./relayKeyboard";
-
-async function join(page: Page, room: string, name: string, mode = "relay") {
-  await page.goto(`/r/${room}?mode=${mode}`);
-  await page
-    .getByRole("textbox", { name: "Your name", exact: true })
-    .fill(name);
-  await page
-    .getByRole("button", { name: "Join the room", exact: true })
-    .click();
-  await expect(page.locator(".room-connection")).toHaveAttribute(
-    "data-connected",
-    "true",
-  );
-}
-
-async function sketch(page: Page) {
-  const canvas = page.getByRole("img", { name: /Drawing canvas/ });
-  await canvas.scrollIntoViewIfNeeded();
-  const box = (await canvas.boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.35);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, {
-    steps: 4,
-  });
-  await page.mouse.up();
-}
 
 test("Drawing Relay is selectable from the join screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 740 });
@@ -100,7 +74,7 @@ test("six friends pass private assignments and reveal all six chains", async ({
   const wire = await watchWire(page);
   const room = `relay-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   await page.setViewportSize({ width: 1024, height: 760 });
-  await join(page, room, "Sam");
+  await joinInvite(page, room, "Sam", "relay");
   await expect(
     page.getByRole("heading", { name: "Draw it. Pass it on." }),
   ).toBeVisible();
@@ -119,7 +93,7 @@ test("six friends pass private assignments and reveal all six chains", async ({
       });
       guests.push(guest);
       peers.push(await watchWire(guest));
-      await join(guest, room, name, index === 0 ? "classic" : "relay");
+      await joinInvite(guest, room, name, index === 0 ? "classic" : "relay");
     }
     const phone = guests[0]!;
     const late = await browser.newPage({
@@ -234,7 +208,7 @@ test("six friends pass private assignments and reveal all six chains", async ({
             await expect(
               page.getByRole("heading", { name: "Drawing passed." }),
             ).toBeVisible();
-            await join(late, room, "Viewer");
+            await joinInvite(late, room, "Viewer", "relay");
             await expect(
               late.getByRole("heading", { name: "You’re watching." }),
             ).toBeVisible();

@@ -1,13 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  selectProvider,
   selectProviders,
   guessWithFallback,
   MockProvider,
   WorkersAIProvider,
-  type VisionProvider,
 } from "./visionProviders.ts";
+import type { VisionProvider } from "./visionTypes.ts";
 import type { AiBinding } from "./env.ts";
 import { guessAuthFailure } from "./guessAuth.ts";
 
@@ -23,35 +22,42 @@ const fixed = (name: string, ...words: string[]): VisionProvider => ({
 });
 
 test("defaults to mock when no keys are configured", () => {
-  assert.equal(selectProvider({}).name, "mock");
+  assert.equal(selectProviders({})[0]!.name, "mock");
 });
 
 test("VISION_PROVIDER=mock forces mock even with a key present", () => {
   assert.equal(
-    selectProvider({ VISION_PROVIDER: "mock", OPENAI_API_KEY: "sk-x" }).name,
+    selectProviders({ VISION_PROVIDER: "mock", OPENAI_API_KEY: "sk-x" })[0]!
+      .name,
     "mock",
   );
 });
 
 test("picks the explicitly requested provider when its key is present", () => {
   assert.equal(
-    selectProvider({ VISION_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "k" })
-      .name,
+    selectProviders({
+      VISION_PROVIDER: "anthropic",
+      ANTHROPIC_API_KEY: "k",
+    })[0]!.name,
     "anthropic",
   );
   assert.equal(
-    selectProvider({ VISION_PROVIDER: "openai", OPENAI_API_KEY: "k" }).name,
+    selectProviders({ VISION_PROVIDER: "openai", OPENAI_API_KEY: "k" })[0]!
+      .name,
     "openai",
   );
 });
 
 test("falls back to the first available key when no explicit pick", () => {
-  assert.equal(selectProvider({ OPENAI_API_KEY: "k" }).name, "openai");
-  assert.equal(selectProvider({ ANTHROPIC_API_KEY: "k" }).name, "anthropic");
+  assert.equal(selectProviders({ OPENAI_API_KEY: "k" })[0]!.name, "openai");
+  assert.equal(
+    selectProviders({ ANTHROPIC_API_KEY: "k" })[0]!.name,
+    "anthropic",
+  );
 });
 
 test("an explicit provider without its key falls through to mock", () => {
-  assert.equal(selectProvider({ VISION_PROVIDER: "openai" }).name, "mock");
+  assert.equal(selectProviders({ VISION_PROVIDER: "openai" })[0]!.name, "mock");
 });
 
 test("the mock guess is one of the common words", async () => {
@@ -63,19 +69,19 @@ test("the mock guess is one of the common words", async () => {
 const fakeAI: AiBinding = { run: async () => ({ description: "a cat" }) };
 
 test("uses free Workers AI by default when the [ai] binding is present and no paid key", () => {
-  assert.equal(selectProvider({ AI: fakeAI }).name, "workers-ai");
+  assert.equal(selectProviders({ AI: fakeAI })[0]!.name, "workers-ai");
 });
 
 test("a paid key still wins over the Workers AI binding", () => {
   assert.equal(
-    selectProvider({ AI: fakeAI, OPENAI_API_KEY: "k" }).name,
+    selectProviders({ AI: fakeAI, OPENAI_API_KEY: "k" })[0]!.name,
     "openai",
   );
 });
 
 test("VISION_PROVIDER=workers forces Workers AI when bound", () => {
   assert.equal(
-    selectProvider({ VISION_PROVIDER: "workers", AI: fakeAI }).name,
+    selectProviders({ VISION_PROVIDER: "workers", AI: fakeAI })[0]!.name,
     "workers-ai",
   );
 });

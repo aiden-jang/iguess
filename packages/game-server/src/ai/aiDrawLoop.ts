@@ -10,7 +10,7 @@ const MIN_TICK_MS = 45;
 const MAX_TICK_MS = 200;
 const PAUSE_TICKS = 4; // beat between strokes, where a person lifts the pen
 
-export interface DrawLoopOpts {
+interface DrawLoopOpts {
   requestDrawing?: (word: string) => Promise<DrawOp[][]>;
   tickMs?: number;
   progress?: DrawProgress;

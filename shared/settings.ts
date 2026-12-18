@@ -1,3 +1,17 @@
+const GAME_MODES = [
+  "classic",
+  "ai",
+  "ai-drawer",
+  "team-battle",
+  "duel",
+  "relay",
+] as const;
+export type GameModeName = (typeof GAME_MODES)[number];
+
+export function isGameMode(value: string): value is GameModeName {
+  return (GAME_MODES as readonly string[]).includes(value);
+}
+
 export interface RoomSettings {
   turnSeconds: number;
   rounds: number;

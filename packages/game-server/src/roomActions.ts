@@ -7,7 +7,7 @@ import {
 import type { GameEngine } from "./engine.ts";
 import type { Connection, RoomRoster } from "./roomRoster.ts";
 import type { RoomCanvas } from "./roomCanvas.ts";
-export interface RoomActions {
+interface RoomActions {
   game: GameEngine;
   roster: RoomRoster;
   canvas: RoomCanvas;

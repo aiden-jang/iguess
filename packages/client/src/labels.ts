@@ -34,7 +34,7 @@ export function inviteLabel(result: InviteResult): string {
   return "Invite friends";
 }
 
-export interface LobbyCounts {
+interface LobbyCounts {
   youAreWatching: boolean;
   soloWaiting: boolean;
   isAIMode: boolean;
@@ -62,7 +62,7 @@ export function lobbyStatus({
   return "Classic needs someone to guess. Invite a friend to start.";
 }
 
-export interface BoardState {
+interface BoardState {
   canDraw: boolean;
   youAreWatching: boolean;
   phase: string;

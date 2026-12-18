@@ -1,5 +1,4 @@
 import type { VisionProvider } from "./visionTypes.ts";
-export type { VisionProvider } from "./visionTypes.ts";
 import { OpenAIProvider, AnthropicProvider } from "./paidProviders.ts";
 import { promptFor, rank } from "./visionText.ts";
 import type { AiBinding, Env } from "./env.ts";
@@ -107,10 +106,6 @@ export function selectProviders(env: Env): VisionProvider[] {
   }
   out.push(new MockProvider()); // always-succeeds backstop
   return out;
-}
-
-export function selectProvider(env: Env): VisionProvider {
-  return selectProviders(env)[0]!;
 }
 
 // Share the upstream request budget across configured providers; skip vision without an image.

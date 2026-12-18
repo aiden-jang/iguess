@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import type { ServerMessage } from "../shared/events";
-import { test, expect } from "./fixtures";
+import { test, expect, setKeyboardHeight } from "./fixtures";
 
 const views = [
   { name: "desktop", width: 1440, height: 760, theme: "light" },
@@ -151,13 +151,7 @@ for (const view of views) {
           exact: true,
         });
         await input.focus();
-        await guest.evaluate(() => {
-          Object.defineProperty(visualViewport!, "height", {
-            configurable: true,
-            get: () => 400,
-          });
-          visualViewport!.dispatchEvent(new Event("resize"));
-        });
+        await setKeyboardHeight(guest, 400);
         await expect(guest.locator("html")).toHaveAttribute(
           "data-keyboard",
           "true",

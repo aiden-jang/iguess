@@ -1,5 +1,12 @@
 import type { LifetimeStats } from "./playerStats";
 
+export interface RoomEntry {
+  name: string;
+  room: string;
+  mode: string;
+  create?: boolean;
+}
+
 export interface JoinProps {
   draftName: string;
   setDraftName: (name: string) => void;

@@ -107,6 +107,9 @@ export function useCanvasPointer(options: PointerOptions) {
     emit({ kind: "end", strokeId: stroke.current });
     reset();
   };
+  const finishPointer = (event: PointerEvent) => {
+    if (event.pointerId === pointer.current) finish();
+  };
   return {
     onPointerDown(event: PointerEvent<HTMLCanvasElement>) {
       if (!current.current.canDraw || stroke.current || event.button !== 0)
@@ -158,15 +161,9 @@ export function useCanvasPointer(options: PointerOptions) {
       sample.current = point;
       queue();
     },
-    onPointerUp(event: PointerEvent) {
-      if (event.pointerId === pointer.current) finish();
-    },
-    onPointerCancel(event: PointerEvent) {
-      if (event.pointerId === pointer.current) finish();
-    },
-    onLostPointerCapture(event: PointerEvent) {
-      if (event.pointerId === pointer.current) finish();
-    },
+    onPointerUp: finishPointer,
+    onPointerCancel: finishPointer,
+    onLostPointerCapture: finishPointer,
     onPointerLeave() {
       if (current.current.canDraw) current.current.cursor?.(null);
       finish();

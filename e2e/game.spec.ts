@@ -93,9 +93,6 @@ test("the lobby board is drawable before anyone starts", async ({ page }) => {
   await join(page, roomFor("lobby"), "Host");
   const canvas = page.locator("canvas");
   await expect(canvas).toBeVisible();
-  // The board mounts with a pop-in animation. Measuring mid-animation gives a box the canvas
-  // has already moved out of, and the press lands on the page behind it.
-  await page.waitForTimeout(700);
   await canvas.hover();
   const box = (await canvas.boundingBox())!;
 

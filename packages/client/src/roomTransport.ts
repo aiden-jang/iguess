@@ -1,3 +1,4 @@
+import type { RoomEntry } from "./join.types";
 import type { ClientMessage, ServerMessage } from "@iguess/shared";
 import {
   CLOSE_LEFT_ROOM,
@@ -10,12 +11,8 @@ import {
   saveReconnectCredential,
 } from "./reconnectCredential";
 
-interface TransportOptions {
-  room: string;
-  name: string;
-  mode: string;
+interface TransportOptions extends RoomEntry {
   avatar: string;
-  create?: boolean;
   connected: (value: boolean) => void;
   fatal: (reason: RoomFailure) => void;
   message: (message: ServerMessage) => void;

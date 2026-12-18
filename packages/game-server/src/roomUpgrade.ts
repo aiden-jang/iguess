@@ -16,18 +16,14 @@ export function upgradeRoomSocket(request: Request, socket: WebSocket) {
   });
 }
 
-export function rejectRoomSocket(
-  request: Request,
-  code: number,
-  reason: string,
-) {
+function rejectRoomSocket(request: Request, code: number, reason: string) {
   const pair = new WebSocketPair();
   pair[1].accept();
   pair[1].close(code, reason);
   return upgradeRoomSocket(request, pair[0]);
 }
 
-export function openRoomSocket(url: URL, id: string, token: string) {
+function openRoomSocket(url: URL, id: string, token: string) {
   const pair = new WebSocketPair();
   pair[1].accept();
   const avatar = url.searchParams.get("avatar");

@@ -35,7 +35,7 @@ export function scoreLine({
     .join("  ·  ");
 }
 
-export interface FlexContext {
+interface FlexContext {
   modeLabel: string;
   inviteUrl: string;
   streak: number;

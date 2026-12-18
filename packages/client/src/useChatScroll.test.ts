@@ -7,7 +7,11 @@ test("sitting at the very end follows new messages", () => {
 });
 
 test("a few pixels of slack still counts as following", () => {
-  assert.equal(nearBottom(1000, 660, 300), true, "40px from the end should still follow");
+  assert.equal(
+    nearBottom(1000, 660, 300),
+    true,
+    "40px from the end should still follow",
+  );
 });
 
 test("reading back through the log stops following", () => {

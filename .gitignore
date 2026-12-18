@@ -2,21 +2,19 @@ node_modules/
 dist/
 .DS_Store
 *.log
+
+# Local settings, credentials and Worker state
 .env
-# Wrangler local dev state (Durable Object / D1 SQLite, cache). Never commit.
-.wrangler/
-# Local secrets for `wrangler dev` (the .example is committed, the real file is not).
+.env.*
+!.env.example
 .dev.vars
-
-# Playwright. Unanchored, or a leading slash matches only the repo root and the copies under
-# packages/*/ get committed.
-test-results/
-playwright-report/
-
-# Claude Code: launch.json is committed so the repo says how to run itself; local settings are
-# per-machine permission grants with absolute paths in them.
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
 .claude/settings.local.json
 
-# Generated review output; authored references and curated README images stay tracked.
-/docs/ui-qa/
+# Browser tests and local review captures
+test-results/
+playwright-report/
 /docs/ui-review/
+/docs/ui-qa/

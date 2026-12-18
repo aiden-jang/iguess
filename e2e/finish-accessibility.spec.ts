@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, setKeyboardHeight } from "./fixtures";
 import { audit } from "./accessibility";
 import { capture } from "./visualProbe";
 
@@ -169,21 +169,12 @@ test("layout survives zoom, landscape and a simulated mobile keyboard", async ({
   await page
     .getByRole("textbox", { name: "Chat message", exact: true })
     .focus();
-  await page.evaluate(() => {
-    Object.defineProperty(visualViewport!, "height", {
-      configurable: true,
-      get: () => 400,
-    });
-    visualViewport!.dispatchEvent(new Event("resize"));
-  });
+  await setKeyboardHeight(page, 400);
   await expect(page.locator("html")).toHaveAttribute("data-keyboard", "true");
   const input = (await page
     .getByRole("textbox", { name: "Chat message", exact: true })
     .boundingBox())!;
   expect(input.y + input.height).toBeLessThanOrEqual(401);
-  await page.evaluate(() => {
-    Reflect.deleteProperty(visualViewport!, "height");
-    visualViewport!.dispatchEvent(new Event("resize"));
-  });
+  await setKeyboardHeight(page, null);
   await expect(page.locator("html")).toHaveAttribute("data-keyboard", "false");
 });

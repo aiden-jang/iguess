@@ -1,34 +1,12 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, joinInvite, sketch } from "./fixtures";
 import { capture } from "./visualProbe";
-
-async function join(page: Page, room: string, name: string, mode: string) {
-  await page.goto(`/r/${room}?mode=${mode}`);
-  await page
-    .getByRole("textbox", { name: "Your name", exact: true })
-    .fill(name);
-  await page
-    .getByRole("button", { name: "Join the room", exact: true })
-    .click();
-  await expect(page.locator(".room-connection")).toHaveAttribute(
-    "data-connected",
-    "true",
-  );
-}
 
 async function drawAndGuess(drawer: Page, guesser: Page) {
   const choice = drawer.locator(".word-choice").first();
   const word = await choice.locator("strong").innerText();
   await choice.click();
-  const canvas = drawer.getByRole("img", { name: /Drawing canvas/ });
-  await canvas.scrollIntoViewIfNeeded();
-  const box = (await canvas.boundingBox())!;
-  await drawer.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.35);
-  await drawer.mouse.down();
-  await drawer.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, {
-    steps: 4,
-  });
-  await drawer.mouse.up();
+  await sketch(drawer);
   const guess = guesser.getByRole("textbox", { name: "Your guess" });
   await guess.fill(word);
   await guess.press("Enter");
@@ -44,7 +22,7 @@ test("rejoining a finished Classic game preserves the results for everyone", asy
   });
   try {
     const room = `finished-${Date.now().toString(36)}`;
-    await join(page, room, "Host", "classic");
+    await joinInvite(page, room, "Host", "classic");
     let finishGallery: (() => void) | undefined;
     await guest.routeWebSocket("**/rooms/**/ws?**", (client) => {
       const server = client.connectToServer();
@@ -58,7 +36,7 @@ test("rejoining a finished Classic game preserves the results for everyone", asy
         else client.send(message);
       });
     });
-    await join(guest, room, "Guest", "classic");
+    await joinInvite(guest, room, "Guest", "classic");
     await page.getByText("Game settings", { exact: true }).click();
     await page
       .getByRole("combobox", { name: "Game length" })
@@ -143,8 +121,8 @@ test("Team Battle shows the shared score and declares the winning side", async (
   });
   try {
     const room = `team-results-${Date.now().toString(36)}`;
-    await join(page, room, "Host", "team-battle");
-    await join(guest, room, "Guest", "team-battle");
+    await joinInvite(page, room, "Host", "team-battle");
+    await joinInvite(guest, room, "Guest", "team-battle");
     await page.getByText("Game settings", { exact: true }).click();
     await page.getByRole("combobox", { name: "Turn time" }).selectOption("30");
     await page
@@ -191,7 +169,12 @@ test("AI Drawer shows its own settings and starts without live vision", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await join(page, `ai-drawer-${Date.now().toString(36)}`, "Host", "ai-drawer");
+  await joinInvite(
+    page,
+    `ai-drawer-${Date.now().toString(36)}`,
+    "Host",
+    "ai-drawer",
+  );
   await expect(page.locator(".room-mode")).toHaveText("AI Drawer");
   await expect(
     page.getByRole("complementary", { name: "AI availability" }),

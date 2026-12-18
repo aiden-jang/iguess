@@ -3,7 +3,7 @@ import { LobbyControls } from "./LobbyControls";
 import { Countdown } from "./Countdown";
 import { TIER_LABEL } from "./gameModes";
 import { StudioSketch } from "./StudioSketch";
-import { isAI } from "./roomView";
+import { isAI, playerName } from "./roomView";
 import { teamScoreLine } from "./teamBattle";
 import { ResultsTitle } from "./ResultsTitle";
 import { Icon } from "./Icon";
@@ -179,7 +179,4 @@ export function RoomBanner(props: RoomBannerProps) {
       )}
     </div>
   );
-}
-function playerName(players: { id: string; name: string }[], id: string) {
-  return players.find((p) => p.id === id)?.name ?? "Someone";
 }

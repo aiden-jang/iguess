@@ -1,6 +1,6 @@
 const TIMEOUT_MS = 8_000;
 
-interface HealthBody {
+export interface HealthBody {
   ok?: boolean;
   provider?: string;
   guessReady?: boolean;

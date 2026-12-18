@@ -1,6 +1,7 @@
 import { isAI } from "./roomView";
 import { useState } from "react";
 import type { DrawOp, PlayerInfo } from "@iguess/shared";
+import type { Award } from "@iguess/shared/awards";
 import type { EvidenceItem } from "./evidenceCard";
 import { DrawingThumbnail } from "./DrawingThumbnail";
 import { Replay } from "./Replay";
@@ -13,12 +14,6 @@ export interface GalleryShot extends EvidenceItem {
   drawerId: string | null;
   ops: DrawOp[];
   aspectRatio?: number;
-}
-
-interface Award {
-  title: string;
-  who: string;
-  detail: string;
 }
 
 interface EndScreenProps {

@@ -19,7 +19,7 @@ export interface ChatLine {
   text: string;
   isGuess?: boolean;
 }
-export interface RoomState {
+interface RoomState {
   you: PlayerInfo | null;
   serverMode: GameModeName | null;
   players: PlayerInfo[];
@@ -56,7 +56,7 @@ export const initialRoomState = (): RoomState => ({
   peerCursor: null,
   reactions: [],
 });
-export type RoomEvent =
+type RoomEvent =
   | (ServerMessage & { receivedAt?: number })
   | { type: "reset" }
   | { type: "expire_reaction"; id: number };

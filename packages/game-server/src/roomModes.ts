@@ -1,4 +1,5 @@
 import {
+  isGameMode,
   SETTINGS_LIMITS,
   TEAM_TURN_POINTS,
   type RoomSettings,
@@ -11,19 +12,11 @@ import { AIGuesserMode } from "./modes/AIGuesserMode.ts";
 import { AIDrawerMode } from "./modes/AIDrawerMode.ts";
 import { TeamBattleMode } from "./modes/TeamBattleMode.ts";
 import { DuelMode } from "./modes/DuelMode.ts";
-export const MODE_LABELS: Record<GameModeName, string> = {
-  classic: "Classic",
-  ai: "AI Guesser",
-  "ai-drawer": "AI Drawer",
-  "team-battle": "Team Battle",
-  duel: "You vs AI",
-  relay: "Drawing Relay",
-};
+
 export function normalizeMode(name: string | null): GameModeName {
-  return name && Object.hasOwn(MODE_LABELS, name)
-    ? (name as GameModeName)
-    : "classic";
+  return name && isGameMode(name) ? name : "classic";
 }
+
 export function createMode(
   name: Exclude<GameModeName, "relay">,
   requestGuess: () => Promise<AIGuess>,

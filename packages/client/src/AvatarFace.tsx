@@ -18,10 +18,11 @@ const names = [
   "Seen enough",
 ];
 const inks = ["#c2d3ff", "#ffbd9e", "#85d2b4", "#bcc9ff", "#f3ca66"];
-export const avatarName = (value: string) =>
-  names[Math.max(0, (AVATARS as readonly string[]).indexOf(value))]!;
+const avatarIndex = (value: string) =>
+  Math.max(0, (AVATARS as readonly string[]).indexOf(value));
+export const avatarName = (value: string) => names[avatarIndex(value)]!;
 export function AvatarFace({ value }: { value: string }) {
-  const index = Math.max(0, (AVATARS as readonly string[]).indexOf(value));
+  const index = avatarIndex(value);
   const mouths = ["M24 44h16", "M25 45q7 5 14 0", "m26 46 13-3", "M27 44h10"];
   return (
     <span className="avatar-portrait" data-avatar={value}>

@@ -13,38 +13,32 @@ export const MODES = [
   {
     value: "classic",
     label: "Classic",
-    blurb: "you draw, humans guess",
-    icon: "🎨",
+    blurb: "Friends draw. Everyone guesses.",
   },
   {
     value: "ai",
     label: "AI Guesser",
-    blurb: "you draw, an AI races to guess it",
-    icon: "🔍",
+    blurb: "You draw. It overthinks.",
   },
   {
     value: "ai-drawer",
     label: "AI Drawer",
-    blurb: "the AI draws, you guess",
-    icon: "🖌️",
+    blurb: "It draws. You judge.",
   },
   {
     value: "relay",
     label: "Drawing Relay",
-    blurb: "Pass drawings and guesses around the room",
-    icon: "✎",
+    blurb: "Draw it. Pass it on.",
   },
   {
     value: "team-battle",
     label: "Team Battle",
     blurb: "humans vs AI, first guess wins",
-    icon: "⚔️",
   },
   {
     value: "duel",
     label: "You vs AI",
     blurb: "trade turns drawing, most points beats the machine",
-    icon: "🤖",
   },
 ];
 

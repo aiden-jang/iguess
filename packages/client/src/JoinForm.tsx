@@ -88,15 +88,7 @@ export function JoinForm(p: JoinProps) {
                 onClick={() => p.setDraftMode(mode.value)}
               >
                 <strong>{mode.label}</strong>
-                <small>
-                  {mode.value === "classic"
-                    ? "Friends draw. Everyone guesses."
-                    : mode.value === "ai"
-                      ? "You draw. It overthinks."
-                      : mode.value === "ai-drawer"
-                        ? "It draws. You judge."
-                        : "Draw it. Pass it on."}
-                </small>
+                <small>{mode.blurb}</small>
               </button>
             ))}
           </div>

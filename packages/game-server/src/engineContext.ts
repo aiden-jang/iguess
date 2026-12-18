@@ -17,7 +17,7 @@ export interface EngineDeps {
   recordTurn?: (turn: TurnContext, artist: string, right: boolean) => void;
 }
 
-export interface ContextState {
+interface ContextState {
   roster: Map<string, PlayerRef>;
   scoreboard: Record<string, number>;
   guessed: Set<string>;

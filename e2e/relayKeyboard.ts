@@ -1,15 +1,8 @@
+import { setKeyboardHeight } from "./fixtures";
 import { expect, type Locator, type Page } from "@playwright/test";
 
 export async function keyboard(page: Page, height: number | null) {
-  await page.evaluate((height) => {
-    if (height !== null)
-      Object.defineProperty(visualViewport!, "height", {
-        configurable: true,
-        get: () => height,
-      });
-    else Reflect.deleteProperty(visualViewport!, "height");
-    visualViewport!.dispatchEvent(new Event("resize"));
-  }, height);
+  await setKeyboardHeight(page, height);
   if (height !== null)
     await expect(page.locator("html")).toHaveAttribute("data-keyboard", "true");
 }

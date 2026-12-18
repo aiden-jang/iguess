@@ -410,12 +410,6 @@
 .join-card .vision-notice {
   color: var(--muted);
 }
-.lobby-guidance {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin-bottom: 0;
-}
 .join-how {
   display: grid;
   grid-template-columns: repeat(3, 1fr) auto;

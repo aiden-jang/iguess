@@ -4,7 +4,11 @@ import type { GamePhase, PlayerInfo, PublicGameState } from "@iguess/shared";
 export const isAI = (id?: string | null): boolean =>
   !!id && id.startsWith("ai-");
 
-export interface RoomView {
+export function playerName(players: PlayerInfo[], id: string) {
+  return players.find((p) => p.id === id)?.name ?? "Someone";
+}
+
+interface RoomView {
   phase: GamePhase | "lobby";
   isDrawer: boolean;
   youAreHost: boolean;

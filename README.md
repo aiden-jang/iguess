@@ -1,106 +1,39 @@
 # iguess
 
-Draw badly. Guess wildly.
+[Draw badly. Guess wildly.](https://iguess.aidenjang.com) Play a drawing game with friends or an AI.
+Share a room link, take turns drawing and guessing, then replay or save the best sketches.
+No account required.
 
-A multiplayer drawing game where an AI can guess, draw, or play against you.
-Draw a secret word, race to guess it, and keep the evidence afterward. No account required.
-
-**[Play iguess](https://iguess.aidenjang.com)**
-
-![iguess — a drawing game, bad drawings welcome](packages/client/public/og.png)
-
-## Play your way
-
-| Mode        | What happens                                                                |
-| ----------- | --------------------------------------------------------------------------- |
-| Classic     | Humans take turns drawing; everyone else guesses. Needs another person.     |
-| AI Guesser  | You draw and the AI guesses alongside the room.                             |
-| AI Drawer   | The AI draws and humans guess.                                              |
-| Drawing Relay | 3–8 friends pass drawings and guesses in parallel, then reveal each chain. |
-| Team Battle | Humans and AI alternate drawing; the first correct guess wins for its side. |
-| You vs AI   | Trade drawing turns with the AI and compete on points.                      |
-
-Rooms include avatars, ready states, word packs, custom words, adjustable turn
-lengths, drawing tools, reactions and scores. Finished drawings can be replayed
-or shared. The AI drawer uses curated vector doodles; AI guessing uses a vision
-provider when configured. The machine’s confidence is not a guarantee of talent.
+Choose Classic, AI Guesser, AI Drawer, Drawing Relay, Team Battle or You vs AI.
+The AI draws from a library of doodles. When it guesses, the vision provider can see
+your drawing and a masked hint. The secret word stays out of the request.
 
 ## Run locally
 
-Use Node.js 22.22.2 or another supported runtime from `package.json`, and pnpm 9.15.0.
+Use Node.js 22.22.2 or a compatible version listed in `package.json`, with pnpm 9.15.0.
+Build the client once for the game Worker’s asset binding.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @iguess/client build
+pnpm run build
 pnpm run dev:server
 ```
 
-In separate terminals, also from the repository root:
+Run `pnpm run dev:ai` and `pnpm run dev:client` in separate terminals, then open
+[the local game](http://127.0.0.1:33100). Local AI guesses are simulated and need no keys.
+
+## Verify
+
+Stop the development servers before running the [browser tests](docs/quality.md).
 
 ```sh
-pnpm run dev:ai
-pnpm run dev:client
+pnpm exec playwright install chromium webkit
+pnpm run verify
+pnpm run test:e2e --workers=1
 ```
 
-Open the URL printed by Vite (normally `http://127.0.0.1:33100`). The client proxies
-room sockets to the local game server. A client build is needed because the game
-server’s asset binding points to its output directory.
+CI deploys the tested client and both Cloudflare Workers after checks pass on `main`.
 
-Local games do not require an AI key. The server’s development command points to
-the local mock AI worker. The AI development command uses its binding-free
-`wrangler.mock.toml`; optional local secrets have per-Worker `.dev.vars.example` files. Mock guesses exercise the game flow without recognizing
-the drawing. If that worker is stopped, AI guessing reports that it is unavailable;
-human play and the curated AI drawer still work. Automated tests use the same mock-only configuration with no Workers AI
-binding and check its provider before each AI request. Do not point local testing at a paid production provider.
-
-## Development
-
-```sh
-pnpm run verify    # types, lint, repository checks, tests and production build
-pnpm run test:e2e  # real local Workers, room sockets and browser flows
-pnpm run security:check  # runtime and development dependency advisories
-```
-
-- [Architecture](ARCHITECTURE.md): client boundaries, game engine, modes and AI flow.
-- [Contributing](CONTRIBUTING.md): changes, validation and commit conventions.
-- [Repository conventions](CONVENTIONS.md): code and verification requirements.
-- [Security reports](SECURITY.md): private reporting and room trust boundaries.
-- [Deployment](DEPLOY.md): Cloudflare setup and secrets.
-- [Visual evidence](docs/README.md): screenshot provenance and refresh guidance.
-- [Quality checks](docs/quality.md): production browser coverage, local services and limits.
-- [Visitor walkthrough](docs/visitor-review.md): tasks for an observed multiplayer session.
-
-Built with React, TypeScript, Canvas, Cloudflare Workers, Durable Objects and raw
-WebSockets. CI verifies pull requests; pushes to `main` deploy after checks pass.
-
-CI uploads the verified client build for deployment. The release job downloads that same
-workflow artifact and publishes it without rebuilding the client; local deployment still builds first.
-
-**Save the evidence** downloads the gallery image. After preparation, browsers that support
-file sharing also offer **Share image**. That click opens sharing with the finished file;
-cancelling does not trigger another download. If an invitation cannot be shared or copied,
-a selectable room link remains available, including in an installed app without an address bar.
-Rejoining a finished room brings back its results and gallery until the host starts another
-game or the room expires.
-
-## Data and support
-
-Your name is visible to your room. Preferences and lifetime stats are saved in
-this browser. Temporary room checkpoints preserve recovery state for up to a day
-after inactivity. Finished gallery entries can include the last AI guess for a drawing.
-Player chat is kept out of checkpoints. Room-local reconnect credentials
-prove seat ownership, and only their digests are retained on the server. In AI guessing modes, drawings
-and masked hints may be sent to the configured vision provider; the secret word
-is not supplied to the AI guesser. Anonymous product events count game starts
-and finishes by mode.
-
-For help or bugs, [open an issue](https://github.com/aiden-jang/iguess/issues) or
-[email me@aidenjang.com](mailto:me@aidenjang.com). Do not include credentials or
-private drawings in public reports.
-
-## License
-
-Source code is [MIT licensed](LICENSE). Self-hosted Inter and Fredoka retain their
-[font licenses](packages/client/public/licenses), included with the public assets.
-
-Aggregate traffic and feature-event coverage, privacy boundaries and queries: [Analytics](docs/ANALYTICS.md).
+[Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Design](DESIGN.md) ·
+[Deployment](DEPLOY.md) · [Analytics](docs/ANALYTICS.md) · [Security](SECURITY.md) ·
+[Issues](https://github.com/aiden-jang/iguess/issues) · [MIT](LICENSE) · [Font licenses](packages/client/public/licenses)

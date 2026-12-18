@@ -1,5 +1,5 @@
 import type { RelayClientMessage, RelayServerMessage } from "./relay.ts";
-import type { RoomSettings } from "./settings.ts";
+import type { GameModeName, RoomSettings } from "./settings.ts";
 import type { GalleryMessage } from "./gallery.ts";
 import type { PublicGameState } from "./gameState.ts";
 export type { GamePhase, PublicGameState, TeamScore } from "./gameState.ts";
@@ -70,11 +70,6 @@ export type DrawOp =
   // The client sends this with no id. The server fills the id in and sends it back, so every
   // client can throw away that one stroke instead of being sent the whole canvas again.
   | { kind: "undo"; strokeId?: string };
-
-// Whoever makes the room picks the mode. Someone joining later gets that mode, not the one
-// they asked for, so show them the mode the server sends back in `welcome`.
-export type GameModeName =
-  "classic" | "ai" | "ai-drawer" | "team-battle" | "duel" | "relay";
 
 export type ClientMessage =
   | RelayClientMessage

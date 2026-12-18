@@ -7,7 +7,7 @@ import { Icon } from "./Icon";
 import { ConnectionNotice, RoomNotice } from "./RoomNotice";
 import { useAcknowledgedDraft } from "./useAcknowledgedDraft";
 import { REACTION_OPTIONS } from "@iguess/shared";
-import type { ChatLine } from "./useWebSocket";
+import type { ChatLine } from "./roomMessages";
 import { isAI } from "./roomView";
 import { useChatScroll } from "./useChatScroll";
 import { chatPlaceholder } from "./labels";
@@ -247,7 +247,7 @@ export function ChatPanel({
   return (
     <aside
       aria-label="Chat and guesses"
-      className="glass chat-panel"
+      className="chat-panel"
       data-drawing={drawingNow}
       data-notice={!!notice || interrupted}
       data-interrupted={interrupted}

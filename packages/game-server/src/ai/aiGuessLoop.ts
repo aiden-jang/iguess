@@ -13,7 +13,7 @@ import {
 export { phraseGuess, matchesWord, nextGuessDelay } from "./guessRules.ts";
 import type { AIGuess } from "../services/aiWorkerClient.ts";
 
-export interface GuessLoopOpts {
+interface GuessLoopOpts {
   aiId: string;
   aiName: string;
   // Leave this out and the loop invents random guesses, which is enough for tests.

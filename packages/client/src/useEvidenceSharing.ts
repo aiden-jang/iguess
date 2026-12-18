@@ -36,6 +36,11 @@ export function useEvidenceSharing(
   }, []);
   const file = prepared?.gallery === gallery ? prepared.file : null;
   const canShareEvidence = !!file && canShareFile(file);
+  const finish = (owner: number) => {
+    if (owner !== lifetime.current) return;
+    pending.current = false;
+    setSaving(false);
+  };
   const saveEvidence = async () => {
     if (pending.current || gallery.length === 0) return;
     pending.current = true;
@@ -63,10 +68,7 @@ export function useEvidenceSharing(
       if (owner === lifetime.current)
         return "Couldn’t save the image. Please try again.";
     } finally {
-      if (owner === lifetime.current) {
-        pending.current = false;
-        setSaving(false);
-      }
+      finish(owner);
     }
   };
   const shareEvidence = async () => {
@@ -97,10 +99,7 @@ export function useEvidenceSharing(
       if (current())
         return "Couldn’t share the image. You can still save a copy.";
     } finally {
-      if (owner === lifetime.current) {
-        pending.current = false;
-        setSaving(false);
-      }
+      finish(owner);
     }
   };
   return { savingEvidence, saveEvidence, canShareEvidence, shareEvidence };

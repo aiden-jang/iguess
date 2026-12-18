@@ -5,7 +5,7 @@ import { useGameFeedback } from "./useGameFeedback";
 import { RoomBanner } from "./RoomBanner";
 import { useEffect, useRef } from "react";
 import type { RoomScreenProps } from "./Room";
-import { isAI, roomView } from "./roomView";
+import { isAI, playerName, roomView } from "./roomView";
 import { useWakeLock } from "./useWakeLock";
 import { useAppBadge } from "./useAppBadge";
 import { awardsFor } from "@iguess/shared/awards";
@@ -292,7 +292,4 @@ export function ClassicRoom({
       />
     </div>
   );
-}
-function playerName(players: { id: string; name: string }[], id: string) {
-  return players.find((p) => p.id === id)?.name ?? "Someone";
 }

@@ -1,3 +1,4 @@
+import type { RoomEntry } from "./join.types";
 import { lazy } from "react";
 import "./game.css";
 import { RoomError } from "./RoomError";
@@ -24,12 +25,8 @@ export function Room({
   avatar,
   create,
   onLeave,
-}: {
-  name: string;
-  room: string;
-  mode: string;
+}: RoomEntry & {
   avatar: string;
-  create?: boolean;
   onLeave: () => void;
 }) {
   const socket = useGameSocket(room, name, mode, avatar, create);

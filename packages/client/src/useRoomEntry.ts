@@ -2,16 +2,10 @@ import { readInvite } from "./roomLinks";
 import { usePageAnalytics } from "./usePageAnalytics.ts";
 import { pageForPath } from "../../../analytics/schema.ts";
 import { useEffect, useState } from "react";
-
-interface Entry {
-  name: string;
-  room: string;
-  mode: string;
-  create?: boolean;
-}
+import type { RoomEntry } from "./join.types";
 
 export function useRoomEntry() {
-  const [joined, setJoined] = useState<Entry | null>(null);
+  const [joined, setJoined] = useState<RoomEntry | null>(null);
   usePageAnalytics(joined ? "game" : pageForPath(window.location.pathname));
   useEffect(() => {
     const backToJoin = () => setJoined(null);
@@ -38,7 +32,7 @@ export function useRoomEntry() {
   }, []);
   return {
     joined,
-    enter: (entry: Entry) => {
+    enter: (entry: RoomEntry) => {
       const query = entry.mode ? `?mode=${encodeURIComponent(entry.mode)}` : "";
       if (readInvite().room) window.history.replaceState(null, "", "/");
       window.history.pushState(

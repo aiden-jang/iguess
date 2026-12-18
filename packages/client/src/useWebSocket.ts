@@ -8,7 +8,6 @@ import type {
 import { initialRoomState, roomMessage } from "./roomMessages";
 import { DrawFeed } from "./drawFeed";
 import { roomTransport, type RoomFailure } from "./roomTransport";
-export type { ChatLine } from "./roomMessages";
 
 export function useGameSocket(
   room: string,

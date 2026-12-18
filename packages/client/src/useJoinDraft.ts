@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { AVATARS, isAvatar } from "@iguess/shared";
+import { AVATARS, isAvatar, isGameMode } from "@iguess/shared";
 import { newRoomCode, visiblePlayerName } from "@iguess/shared/roomCode";
 import { readStored, writeStored } from "./storage";
 import { AVATAR_KEY, lifetimeStats } from "./playerStats";
 import { readInvite } from "./roomLinks";
-import { MODES } from "./gameModes";
+import type { RoomEntry } from "./join.types";
 
-type Entry = { name: string; room: string; mode: string; create?: boolean };
-const inviteMode = (mode?: string) =>
-  MODES.some((entry) => entry.value === mode) ? mode! : "";
+const inviteMode = (mode?: string) => (mode && isGameMode(mode) ? mode : "");
 
-export function useJoinDraft(enter: (entry: Entry) => void) {
+export function useJoinDraft(enter: (entry: RoomEntry) => void) {
   const [invite] = useState(() => readInvite());
   const [invited, setInvited] = useState(!!invite.room);
   const [create, setCreate] = useState(!invite.room);

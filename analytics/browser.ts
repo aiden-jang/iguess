@@ -1,8 +1,4 @@
-import {
-  HOST,
-  isBrowserAnalyticsEvent,
-  type AnalyticsEvent,
-} from "./schema.ts";
+import { HOST, isAnalyticsEvent, type AnalyticsEvent } from "./schema.ts";
 
 /** No URL, referrer, cookie, account or user content leaves through this transport. */
 function canReportAnalytics(): boolean {
@@ -13,7 +9,7 @@ function canReportAnalytics(): boolean {
 }
 
 export function reportAnalytics(event: AnalyticsEvent): void {
-  if (!isBrowserAnalyticsEvent(event) || !canReportAnalytics()) return;
+  if (!isAnalyticsEvent(event) || !canReportAnalytics()) return;
   try {
     void fetch("/api/analytics", {
       method: "POST",

@@ -7,7 +7,7 @@ export interface Connection {
   token: string;
   rate: { count: number; windowStart: number };
 }
-export interface Member {
+interface Member {
   player: PlayerInfo;
   spectator: boolean;
   ready: boolean;

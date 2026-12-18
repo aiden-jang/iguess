@@ -10,6 +10,9 @@ const request = (body: string, origin = "https://example.test") =>
   });
 test("private invite paths become a fixed category and unknown fields never enter analytics", async () => {
   assert.equal(pageForPath("/r/PRIVATE-ROOM?mode=PRIVATE#PRIVATE"), "invite");
+  assert.equal(pageForPath("/?mode=classic"), "landing");
+  assert.equal(pageForPath("/unknown"), "other");
+  assert.equal(isAnalyticsEvent({ name: "game_started" }), false);
   assert.equal(
     isAnalyticsEvent({ name: "page_view", page: "/r/PRIVATE" }),
     false,
@@ -34,6 +37,10 @@ test("private invite paths become a fixed category and unknown fields never ente
       )
     ).status,
     204,
+  );
+  await handleAnalytics(
+    request(JSON.stringify({ name: "game_ended", page: "game" })),
+    env,
   );
   assert.deepEqual(writes, [
     {

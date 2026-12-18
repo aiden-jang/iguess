@@ -1,11 +1,6 @@
-import {
-  APP,
-  isBrowserAnalyticsEvent,
-  isAnalyticsEvent,
-  type AnalyticsEvent,
-} from "./schema.ts";
+import { APP, isAnalyticsEvent } from "./schema.ts";
 
-export interface AnalyticsBindings {
+interface AnalyticsBindings {
   EVENTS?: {
     writeDataPoint(point: {
       indexes: string[];
@@ -18,25 +13,22 @@ export interface AnalyticsBindings {
   };
 }
 
-/** Fixed categories only; telemetry must never change a successful product operation. */
-export function writeAnalytics(
+export function writeEvent(
   env: AnalyticsBindings,
-  event: AnalyticsEvent,
+  name: "page_view" | "game_started" | "game_ended" | "ai_blind",
+  variant = "",
+  detail = "",
+  magnitude = 0,
 ): void {
-  if (!isAnalyticsEvent(event)) return;
+  if (!env.EVENTS) return;
   try {
-    env.EVENTS?.writeDataPoint({
+    env.EVENTS.writeDataPoint({
       indexes: [APP],
-      blobs: [
-        APP,
-        event.name,
-        event.name === "page_view" ? event.page : "",
-        "",
-      ],
-      doubles: [1, 0],
+      blobs: [APP, name, variant.slice(0, 64), detail.slice(0, 64)],
+      doubles: [1, magnitude],
     });
   } catch {
-    /* Analytics is best effort, including a temporarily unavailable binding. */
+    /* Aggregate counters are best effort and must not fail product actions. */
   }
 }
 
@@ -96,7 +88,7 @@ export async function handleAnalytics(
     const event: unknown = JSON.parse(
       new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes),
     );
-    if (isBrowserAnalyticsEvent(event)) writeAnalytics(env, event);
+    if (isAnalyticsEvent(event)) writeEvent(env, event.name, event.page);
   } catch {
     /* A dropped event must not break navigation or expose the request in logs. */
   }

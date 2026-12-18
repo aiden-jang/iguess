@@ -12,7 +12,7 @@ import type { Env } from "./env.ts";
 import { WordMemory } from "./wordMemory.ts";
 import { RoomVision } from "./roomVision.ts";
 import { shouldResetRoom } from "./roomReset.ts";
-import { writeEvent } from "./events.ts";
+import { writeEvent } from "../../../analytics/worker.ts";
 import { allowMessage } from "./floodGuard.ts";
 import { RoomRoster, type Connection } from "./roomRoster.ts";
 import { RoomCanvas } from "./roomCanvas.ts";

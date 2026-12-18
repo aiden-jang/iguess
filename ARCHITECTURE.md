@@ -1,9 +1,5 @@
 # Architecture
 
-Current analytics: `analytics/` holds the fixed browser/Worker event contract, bounded
-anonymous ingestion and credential-free transport. See [Analytics](docs/ANALYTICS.md) for
-coverage, privacy and dashboard queries. Private app paths are not traffic dimensions.
-
 iguess has three runtime boundaries: a browser client, a room-owning game server,
 and a vision worker. Shared types and pure rules live in `shared/`.
 
@@ -17,7 +13,8 @@ silently reuse a running game. Rejoin explicitly selects the previous room. Entr
 the current room and requested mode into the URL so refresh preserves the destination.
 
 `RoomGate` loads the game chunk only after entry, with a loading screen and error boundary.
-`Room` connects the socket to the board, banner, compact room header, scoreboard and chat.
+`Room` connects the socket and selects `ClassicRoom` or `RelayRoom` using the server mode.
+The join screen preloads the requested room module. The other mode loads on demand.
 `roomView` derives roles and permissions from the server snapshot. Component
 state does not grant authority to start games, score guesses or choose drawers.
 
@@ -67,12 +64,8 @@ object to stay resident. This trades idle-room efficiency for a straightforward
 live timeline. `RoomPersistence` coalesces changes into versioned checkpoints through
 `CheckpointStore`, using the existing durable storage. Checkpoints expire after a day of
 inactivity. Atomic bounded chunks retain the engine, mode progress, roster, settings, ink,
-word memory, AI budget and hashed reconnect credentials. Chat and browser galleries are not
-server history. After a restart the clock resumes from the last completed checkpoint;
+word memory, AI budget and hashed reconnect credentials. Chat stays out of checkpoints. Finished galleries are stored in separate chunks. After a restart the clock resumes from the last completed checkpoint;
 previous seats have a short reconnect window.
-
-`visionTypes.ts` defines the vision-provider port independently of selection and configuration.
-Paid adapters implement that contract without importing the provider factory.
 
 ## Engine and modes
 
@@ -94,6 +87,19 @@ Shared functions define word matching, difficulty, undo operations and awards.
 Rules consumed by both client and server should stay in `shared/` rather than
 being reimplemented on each side.
 
+## Drawing Relay
+
+Relay uses the same room socket, reconnect credentials and roster with a separate
+`RelayGame` phase controller. The initial seat order stays fixed through the reveal.
+All seats choose a word, then work in parallel on alternating draw and guess legs.
+The server checks the relay ID, leg and sender before accepting each action.
+
+`RelayRoom` sends each assignment privately. Shared progress contains counts and deadlines,
+and completed chains can be requested individually only after the relay ends. Late joiners
+wait for the reveal. The room checkpoint includes submitted entries, private ink, and the
+remaining deadline. Ink limits cap both recovery storage and reveal message sizes. The
+existing AI engine and its single public canvas are separate from relay play.
+
 ## AI guessing
 
 The game server submits a drawing snapshot to the separate AI worker. That worker
@@ -111,8 +117,7 @@ shares one WASM initializer with explicit renderer resource disposal for vision 
 rather than presented as normal vision guesses. Per-room commentary avoids recent punchlines and acknowledges unavailable vision.
 
 The AI drawer is not an image generator. It reveals curated vector strokes over
-time with procedural variation. A generator can be injected through its existing
-request-drawing seam without adding AI-specific logic to the engine.
+time with procedural variation.
 
 ## Reconnects and limits
 
@@ -138,19 +143,15 @@ another game or the room expires. Each completed drawing is saved in its own bou
 chunks in the same transaction as the room checkpoint. The server streams those turns
 individually at results, with the artist and AI verdict needed for replay and export.
 
+## Data and privacy
+
+Players see each other’s names. Preferences and lifetime stats stay in the browser.
+`analytics/` validates anonymous page views and writes fixed categories to Cloudflare.
+Only the game server records starts, endings and vision failures. See [Analytics](docs/ANALYTICS.md).
+
 ## Validation and deployment
 
-`pnpm run verify` is the local and CI gate. Package tests cover pure rules, engine
-behavior, provider adapters and selected client behavior. Repository checks pin
-file ceilings, enforce comment constraints and hold package test floors.
-
-End-to-end tests run the real local game Worker and Durable Object. Their AI
-worker is pinned to mock, and the game server is started without a paid worker
-URL. Journeys use the production client served by that Worker. Two pure rendering/export
-probes use a separate Vite origin to import source modules. Browser checks include
-drawing/guessing roles, word secrecy, results, reconnects, keyboard access and narrow layouts.
-
-The service worker caches only same-origin static responses. Successful public homepage HTML
+The service worker caches the public shell and same-origin static assets. Successful public homepage HTML
 refreshes the offline shell; invitation HTML, query-bearing pages and server failures cannot
 replace it. Cache writes extend the fetch event lifetime, and activation removes only older
 iguess caches. The installed-shell journey checks real cache behavior and offline reopening.
@@ -167,16 +168,3 @@ The [quality guide](docs/quality.md) records browser setup, local HTTP policy an
 - Vision and browser rendering share stroke geometry and scanline fill rules; antialiasing can differ between renderers.
 - Raster fill replay at different sizes is visually close rather than bit-identical.
 - Mock-based tests do not establish paid-provider quality or real-device performance.
-
-## Drawing Relay
-
-Relay uses the same room socket, reconnect credentials and roster with a separate
-`RelayGame` phase controller. The initial seat order stays fixed through the reveal.
-All seats choose a word, then work in parallel on alternating draw and guess legs.
-The server checks the relay ID, leg and sender before accepting each action.
-
-`RelayRoom` sends each assignment privately. Shared progress contains counts and deadlines,
-and completed chains can be requested individually only after the relay ends. Late joiners
-wait for the reveal. The room checkpoint includes submitted entries, private ink, and the
-remaining deadline. Ink limits cap both recovery storage and reveal message sizes. The
-existing AI engine and its single public canvas are separate from relay play.

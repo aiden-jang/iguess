@@ -197,8 +197,7 @@
   border-color: var(--accent);
 }
 .resource-dialog h2,
-.resource-dialog p,
-.glass[role="alert"] p {
+.resource-dialog p {
   overflow-wrap: anywhere;
 }
 @keyframes clubBlink {

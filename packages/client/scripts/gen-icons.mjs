@@ -1,6 +1,7 @@
 // Run pnpm --filter @iguess/client gen:icons after editing public/icon.svg.
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { compressPng } from "./compress-png.mjs";
 import { Resvg } from "@resvg/resvg-js";
 
 const pub = resolve(import.meta.dirname, "..", "public");
@@ -39,12 +40,14 @@ for (const [name, size, source] of [
   ["icon-512.png", 512, svg],
   ["icon-maskable-512.png", 512, maskable],
 ]) {
-  const png = new Resvg(source, {
-    font: { loadSystemFonts: false },
-    fitTo: { mode: "width", value: size },
-  })
-    .render()
-    .asPng();
+  const png = compressPng(
+    new Resvg(source, {
+      font: { loadSystemFonts: false },
+      fitTo: { mode: "width", value: size },
+    })
+      .render()
+      .asPng(),
+  );
   writeFileSync(resolve(pub, name), png);
   console.log(
     `wrote ${name} (${size}x${size}, ${png.length.toLocaleString()} bytes)`,

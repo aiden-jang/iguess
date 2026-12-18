@@ -1,6 +1,6 @@
 import type { Env } from "./env.ts";
 
-export type GuessAuthFailure = "ai_auth_not_configured" | "unauthorized";
+type GuessAuthFailure = "ai_auth_not_configured" | "unauthorized";
 
 export function guessAuthFailure(
   env: Pick<Env, "AI_SHARED_SECRET">,

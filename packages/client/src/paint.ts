@@ -6,7 +6,7 @@ import {
   type BrushStroke,
 } from "@iguess/shared/strokePath";
 
-export interface StrokeStates {
+interface StrokeStates {
   map: Map<string, BrushStroke>;
 }
 export function newStrokeStates(): StrokeStates {

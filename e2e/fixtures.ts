@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 let nextClient = 1;
 
@@ -19,3 +19,46 @@ export const test = base.extend<{ localClient: void }>({
 });
 
 export { expect };
+
+export async function joinInvite(
+  page: Page,
+  room: string,
+  name: string,
+  mode: string,
+) {
+  await page.goto(`/r/${room}?mode=${mode}`);
+  await page
+    .getByRole("textbox", { name: "Your name", exact: true })
+    .fill(name);
+  await page
+    .getByRole("button", { name: "Join the room", exact: true })
+    .click();
+  await expect(page.locator(".room-connection")).toHaveAttribute(
+    "data-connected",
+    "true",
+  );
+}
+
+export async function sketch(page: Page) {
+  const canvas = page.getByRole("img", { name: /Drawing canvas/ });
+  await canvas.scrollIntoViewIfNeeded();
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.35);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, {
+    steps: 4,
+  });
+  await page.mouse.up();
+}
+
+export async function setKeyboardHeight(page: Page, height: number | null) {
+  await page.evaluate((height) => {
+    if (height !== null)
+      Object.defineProperty(visualViewport!, "height", {
+        configurable: true,
+        get: () => height,
+      });
+    else Reflect.deleteProperty(visualViewport!, "height");
+    visualViewport!.dispatchEvent(new Event("resize"));
+  }, height);
+}
