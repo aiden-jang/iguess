@@ -1,6 +1,6 @@
 name = "iguess-ai-local"
 main = "../../e2e/mock-ai-worker.ts"
-compatibility_date = "2024-12-30"
+compatibility_date = "2026-12-17"
 compatibility_flags = ["nodejs_compat"]
 
 # Local development and browser tests have no Workers AI binding.

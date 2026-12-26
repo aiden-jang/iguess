@@ -1,6 +1,6 @@
 name = "iguess-game"
 main = "src/worker.ts"
-compatibility_date = "2024-12-30"
+compatibility_date = "2026-12-17"
 compatibility_flags = ["nodejs_compat"]
 # Served only on the custom domain, not a *.workers.dev route.
 workers_dev = false

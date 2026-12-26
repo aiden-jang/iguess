@@ -8,12 +8,15 @@ export function useAcknowledgedDraft(
   scope?: string,
 ) {
   const [text, setText] = useChatDraft(room, purpose, scope);
-  const pending = useRef<{
-    id: string;
-    text: string;
-    room: string;
-    scope?: string;
-  }>();
+  const pending = useRef<
+    | {
+        id: string;
+        text: string;
+        room: string;
+        scope?: string;
+      }
+    | undefined
+  >(undefined);
   useEffect(() => {
     const previous = pending.current;
     if (!previous || previous.id !== ack) return;

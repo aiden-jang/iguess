@@ -3,6 +3,11 @@
 Use the supported Node runtime and pinned pnpm version from [README.md](README.md). Read
 [ARCHITECTURE.md](ARCHITECTURE.md) and [CONVENTIONS.md](CONVENTIONS.md) before changing behavior.
 
+CI reads Node from `.nvmrc` and pnpm from `package.json`. Keep workspace install
+settings in `pnpm-workspace.yaml`. Review native dependency build scripts before adding
+them to `allowBuilds`. Upgrade TypeScript together across packages within the peer
+range supported by `typescript-eslint`.
+
 Keep gameplay rules server-authoritative. Shared client/server rules belong in
 `shared/`; AI behavior belongs in modes or the AI worker. Keep join rendering,
 room effects and transport logic separate.

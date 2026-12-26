@@ -10,7 +10,7 @@ your drawing and a masked hint. The secret word stays out of the request.
 
 ## Run locally
 
-Use Node.js 22.22.2 or a compatible version listed in `package.json`, with pnpm 9.15.0.
+Use Node.js 26 LTS with pnpm 12.31.0. The workspace pins pnpm in `package.json`.
 Build the client once for the game Worker’s asset binding.
 
 ```sh

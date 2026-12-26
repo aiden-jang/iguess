@@ -4,8 +4,24 @@ Follow the [setup and verification commands](../README.md#verify) from the repos
 The first browser installation on Linux may need `--with-deps`.
 
 The repository gate audits runtime and development dependencies, checks types and lint,
-enforces source/comment budgets and test floors, runs package suites, and builds the client.
+enforces source/comment budgets and test floors, runs package suites, builds the client
+and checks compressed asset sizes. Windows CI also runs the repository checks and package suites.
 No source ceiling or test floor may be raised or lowered to hide a regression.
+
+## Client size budgets
+
+Run `pnpm run build` followed by `pnpm run check-bundle` to reproduce the size gate.
+The entry budget includes JavaScript and styles referenced by the built homepage, including
+module preloads. The total includes lazy room chunks and the 404 page's assets. Each file
+is gzipped independently and counted once. Fonts and images are separate from these budgets.
+
+| Asset | Entry | Total |
+| --- | ---: | ---: |
+| JavaScript | 90 KiB | 145 KiB |
+| CSS | 10 KiB | 36 KiB |
+
+If entry size grows unexpectedly, inspect shared imports and check that the room modules
+still load on demand. Use browser measurements to evaluate loading and interaction latency.
 
 ## Browser stack
 

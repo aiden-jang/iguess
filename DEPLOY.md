@@ -16,7 +16,10 @@ The room DO is SQLite-backed and created automatically by the `new_sqlite_classe
 first deploy. Versioned recovery checkpoints use that storage. Inactive checkpoints expire after a day. A recovered game resumes its
 clock from the last completed checkpoint.
 
-The development toolchain uses Wrangler 4. The native rate limiter uses the supported
+The development toolchain uses Wrangler 4. Keep the production and mock AI compatibility
+dates aligned. Before advancing the game Worker's date, check that the installed workerd
+supports it and exercise room entry, socket closure, reconnects and recovery locally.
+The native rate limiter uses the supported
 [`ratelimits` binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 with the existing namespace and connection budget.
 

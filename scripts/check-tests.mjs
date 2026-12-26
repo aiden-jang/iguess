@@ -14,8 +14,8 @@ const problems = [];
 const counts = [];
 
 for (const [pkg, floor] of Object.entries(FLOORS)) {
-  // Run pnpm through Node so Windows needs no shell or .cmd launcher.
-  const run = spawnSync(process.execPath, [pnpm, "--filter", pkg, "test"], {
+  // pnpm 12 supplies its native executable, including on Windows.
+  const run = spawnSync(pnpm, ["--filter", pkg, "test"], {
     cwd: ROOT,
     encoding: "utf8",
     maxBuffer: 32 * 1024 * 1024,

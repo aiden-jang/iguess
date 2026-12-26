@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import {
   matchesWord,
@@ -161,7 +161,17 @@ test("a wrong shortlist keeps the turn going", async () => {
   assert.ok(chats[0]?.includes("horse"), `expected the guess in: ${chats[0]}`);
 });
 
-test("an AI that can't answer says so once, not every attempt", async () => {
+function guessClock(t: TestContext) {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  return async (ms: number) => {
+    t.mock.timers.tick(ms);
+    // Let the async provider settle and schedule the next attempt before advancing.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  };
+}
+
+test("an AI that can't answer says so once, not every attempt", async (t) => {
+  const advance = guessClock(t);
   const { chats, ctx, turn } = loopHarness("guitar");
   let down = 0;
   let calls = 0;
@@ -179,9 +189,9 @@ test("an AI that can't answer says so once, not every attempt", async () => {
     firstGuessMs: 1,
     intervalMs: 1,
   });
-  await new Promise((r) => setTimeout(r, 40));
+  for (let i = 0; i < 3; i++) await advance(1);
   stop();
-  assert.ok(calls > 1, `expected repeated attempts, got ${calls}`);
+  assert.equal(calls, 3);
   assert.equal(down, 1, `told the room ${down} times`);
   assert.deepEqual(chats, [], "a failed call must not be phrased as a guess");
 });
@@ -247,7 +257,8 @@ test("a turn ending while the AI is mid-request does not re-arm the loop", async
   assert.equal(calls, 1, "the loop kept guessing after the turn ended");
 });
 
-test("the AI teases a wrong answer before landing the right one", async () => {
+test("the AI teases a wrong answer before landing the right one", async (t) => {
+  const advance = guessClock(t);
   const { chats, ctx, turn } = loopHarness("guitar");
   let won = 0;
   const heard: string[] = [];
@@ -264,7 +275,9 @@ test("the AI teases a wrong answer before landing the right one", async () => {
     teaseMs: 5,
     teaseChance: 1,
   });
-  await new Promise((r) => setTimeout(r, 60));
+  await advance(1);
+  assert.equal(won, 0);
+  await advance(5);
   stop();
   assert.equal(won, 1, "the win should land exactly once");
   assert.deepEqual(chats, ["wait… is it a horse?", "guitar"]);
@@ -297,7 +310,8 @@ test("a turn ending during the tease cancels the late win", async () => {
   assert.ok(!chats.includes("guitar"), "the answer should never have landed");
 });
 
-test("a brutal AI looks sooner and more often than an easy one", async () => {
+test("a brutal AI looks sooner and more often than an easy one", async (t) => {
+  const advance = guessClock(t);
   const at = async (skill: "easy" | "normal" | "brutal", ms: number) => {
     const { ctx, turn } = loopHarness("guitar");
     let calls = 0;
@@ -311,7 +325,7 @@ test("a brutal AI looks sooner and more often than an easy one", async () => {
       },
       onCorrect: () => {},
     });
-    await new Promise((r) => setTimeout(r, ms));
+    await advance(ms);
     stop();
     return calls;
   };
@@ -321,7 +335,7 @@ test("a brutal AI looks sooner and more often than an easy one", async () => {
 });
 
 test("an easy AI gives up after fewer guesses than a brutal one", async (t) => {
-  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const advance = guessClock(t);
   // The per-turn cap is what stops a weak AI grinding to the answer by sheer volume.
   const spent = async (skill: "easy" | "brutal") => {
     const { ctx, turn } = loopHarness("guitar");
@@ -338,11 +352,7 @@ test("an easy AI gives up after fewer guesses than a brutal one", async (t) => {
       firstGuessMs: 1,
       intervalMs: 3,
     });
-    // Advance beyond both caps, letting each async provider settle before the next tick.
-    for (let i = 0; i < 12; i++) {
-      t.mock.timers.tick(3);
-      await new Promise<void>((resolve) => setImmediate(resolve));
-    }
+    for (let i = 0; i < 12; i++) await advance(3);
     stop();
     return calls;
   };

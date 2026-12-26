@@ -1,12 +1,12 @@
 import {
   useEffect,
   useRef,
-  type MutableRefObject,
+  type RefObject,
   type PointerEvent,
 } from "react";
 import type { DrawOp, Point } from "@iguess/shared";
 interface PointerOptions {
-  canvas: MutableRefObject<HTMLCanvasElement | null>;
+  canvas: RefObject<HTMLCanvasElement | null>;
   canDraw: boolean;
   brush: { color: string; width: number; erasing: boolean; filling: boolean };
   apply(op: DrawOp): void;
