@@ -2,29 +2,32 @@ import { AvatarFace } from "./AvatarFace";
 import { Icon } from "./Icon";
 import { AvatarPicker } from "./AvatarPicker";
 import { useEffect, useState } from "react";
-import { VisionNotice } from "./VisionNotice";
+import { VisionFeedback } from "./VisionNotice";
+import { usePlayStatus } from "./usePlayStatus";
 import { JoinHeading } from "./JoinHeading";
-import { MODES, randomName } from "./gameModes";
+import { PlayOptions } from "./PlayOptions";
+import { modeInfo, randomName } from "./gameModes";
 import type { JoinProps } from "./join.types";
 import { useOnline } from "./useOnline";
 import { preloadRoom } from "./RoomGate";
 
 export function JoinForm(p: JoinProps) {
   const online = useOnline();
-  const preload = () => {
-    if (online) preloadRoom(p.draftMode);
-  };
-  const extraMode =
-    !p.invited && !MODES.slice(0, 4).some((mode) => mode.value === p.draftMode);
-  const [optionsOpen, setOptionsOpen] = useState(extraMode);
+  const [editing, setEditing] = useState(false);
+  const codeOpen = editing || !!p.roomError;
+  const direct = p.invited || codeOpen;
+  const status = usePlayStatus(!direct);
+  const canPlay = online && !!p.draftName.trim();
+  const game = modeInfo(p.draftMode);
   useEffect(() => {
-    if (p.roomError) {
-      setOptionsOpen(true);
-      requestAnimationFrame(() =>
-        document.getElementById("room-code")?.focus(),
-      );
-    } else if (p.entryError) document.getElementById("player-name")?.focus();
-  }, [p.roomError, p.entryError]);
+    if (p.entryError) document.getElementById("player-name")?.focus();
+    else if (codeOpen)
+      document.querySelector<HTMLInputElement>("#room-code")?.focus();
+  }, [codeOpen, p.entryError, p.roomError]);
+  function changeCode() {
+    if (!p.invited) p.setDraftRoom("");
+    setEditing(true);
+  }
   return (
     <form
       id="join-form"
@@ -32,9 +35,12 @@ export function JoinForm(p: JoinProps) {
       aria-labelledby="join-form-title"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!online) return;
-        preload();
-        p.doJoin();
+        if (!online || (codeOpen && !p.draftRoom.trim())) return;
+        const button = (event.nativeEvent as SubmitEvent).submitter;
+        const chosen =
+          (button instanceof HTMLButtonElement && button.value) || p.draftMode;
+        preloadRoom(chosen);
+        p.doJoin(chosen);
       }}
     >
       <JoinHeading {...p} />
@@ -88,133 +94,108 @@ export function JoinForm(p: JoinProps) {
             ? "Add your name to enter. Full legal identity unnecessary."
             : "Your name is shared with this room.")}
       </p>
-      {!p.invited && (
-        <fieldset className="mode-picker">
-          <legend>Choose your company</legend>
-          <div>
-            {MODES.slice(0, 4).map((mode) => (
-              <button
-                key={mode.value}
-                type="button"
-                aria-pressed={mode.value === p.draftMode}
-                onClick={() => p.setDraftMode(mode.value)}
-              >
-                <strong>{mode.label}</strong>
-                <small>{mode.blurb}</small>
-              </button>
-            ))}
+
+      {codeOpen && (
+        <div className="join-options">
+          <label htmlFor="room-code">Room code</label>
+          <div className="join-input-row">
+            <input
+              id="room-code"
+              name="room"
+              aria-invalid={Boolean(p.roomError)}
+              aria-describedby="room-code-note"
+              value={p.draftRoom}
+              maxLength={32}
+              required
+              onChange={(e) => p.setDraftRoom(e.target.value)}
+              placeholder="Enter a friend’s code"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+            />
+            <button
+              type="button"
+              aria-label="New room code"
+              title="Generate a new room code"
+              onClick={p.regenerateRoom}
+            >
+              <Icon name="restart" />
+            </button>
           </div>
-        </fieldset>
+          <p
+            className="join-options-note"
+            id="room-code-note"
+            role={p.roomError ? "alert" : undefined}
+          >
+            {p.roomError || "Codes are case-sensitive. The host sets the game."}
+          </p>
+        </div>
       )}
-      {extraMode && (
-        <p className="selected-extra">
-          Playing {MODES.find((mode) => mode.value === p.draftMode)?.label} ↗
-        </p>
+      {direct ? (
+        <button
+          className="join-submit"
+          type="submit"
+          disabled={!canPlay || !p.draftRoom.trim()}
+          aria-describedby={!online ? "join-offline" : undefined}
+          onFocus={() => {
+            if (online) preloadRoom(p.draftMode);
+          }}
+          onPointerEnter={() => {
+            if (online) preloadRoom(p.draftMode);
+          }}
+        >
+          Join the room <Icon name="right" />
+        </button>
+      ) : (
+        <PlayOptions
+          canPlay={canPlay}
+          vision={status.vision}
+          mode={p.draftMode}
+          online={online}
+          onPick={p.setDraftMode}
+        />
       )}
-      <button
-        className="join-submit"
-        type="submit"
-        disabled={!online || !p.draftName.trim()}
-        aria-describedby={online ? undefined : "join-offline"}
-        onFocus={preload}
-        onPointerEnter={preload}
-      >
-        {p.invited ? "Join the room" : "Enter room"}
-        <Icon name="right" />
-      </button>
       {!online && (
         <p className="join-mode-note" id="join-offline" role="status">
           You’re offline. Reconnect to enter a room.
         </p>
       )}
-      <p className="join-mode-note">
-        {p.invited
-          ? "No account. Just your name."
-          : p.draftMode === "classic"
-            ? "Bring at least one friend."
-            : p.draftMode === "relay"
-              ? "For 3–8 friends. Everyone plays at once."
-              : p.draftMode === "team-battle"
-                ? "Your group faces the AI. The first correct guess wins the turn for its team."
-                : p.draftMode === "duel"
-                  ? "Take turns drawing with the AI. The highest score wins."
-                  : p.draftMode === "ai-drawer"
-                    ? "Curated doodles, drawn stroke by stroke. You guess."
-                    : "Play solo, or invite your friends."}
-      </p>
-      {online && !p.invited && p.draftMode !== "relay" && (
-        <VisionNotice mode={p.draftMode} onMode={p.setDraftMode} />
-      )}
       <div className="join-tools">
-        <details
-          className="join-options"
-          open={optionsOpen}
-          onToggle={(event) => setOptionsOpen(event.currentTarget.open)}
-        >
-          <summary>
-            <span>Room code & more ways to play</span>
-            <span aria-hidden>+</span>
-          </summary>
-          <div className="join-options-body">
-            <label htmlFor="room-code">
-              Room code <span>Use this one, or enter a friend’s.</span>
-            </label>
-            <div className="join-input-row">
-              <input
-                id="room-code"
-                name="room"
-                aria-invalid={Boolean(p.roomError)}
-                aria-describedby="room-code-note"
-                value={p.draftRoom}
-                maxLength={32}
-                onChange={(e) => p.setDraftRoom(e.target.value)}
-                placeholder="A room code…"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-              />
-              <button
-                type="button"
-                aria-label="New room code"
-                onClick={p.regenerateRoom}
-              >
-                <Icon name="restart" />
-              </button>
-            </div>
-            {!p.invited && (
-              <fieldset className="extra-modes">
-                <legend>More ways to play</legend>
-                <div>
-                  {MODES.slice(4).map((mode) => (
-                    <button
-                      key={mode.value}
-                      type="button"
-                      aria-pressed={mode.value === p.draftMode}
-                      onClick={() => p.setDraftMode(mode.value)}
-                    >
-                      <strong>{mode.label}</strong>
-                      <small>{mode.blurb}</small>
-                      <span aria-hidden>
-                        {mode.value === p.draftMode ? "✓" : "↗"}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            <p
-              className="join-options-note"
-              id="room-code-note"
-              role={p.roomError ? "alert" : undefined}
-            >
-              {p.roomError ||
-                "Room codes are case-sensitive. Existing rooms keep the host’s mode."}
-            </p>
-          </div>
-        </details>
+        {codeOpen ? (
+          <button
+            type="button"
+            className="start-fresh"
+            onClick={() => {
+              setEditing(false);
+              p.selectRoom();
+            }}
+          >
+            <Icon name="left" />
+            Back to new game
+          </button>
+        ) : (
+          <button type="button" className="start-fresh" onClick={changeCode}>
+            <Icon name="tag" />
+            {p.invited ? "Change code" : "Join with code"}
+          </button>
+        )}
         <AvatarPicker value={p.avatar} onChange={p.setAvatar} />
       </div>
-      {p.invited && (
+      {!direct && (
+        <>
+          <p className="join-mode-note">
+            {game.value === "relay"
+              ? "For 3–8 friends. Everyone plays at once."
+              : game.value === "ai-drawer"
+                ? "Curated doodles, drawn stroke by stroke. You guess."
+                : game.blurb}
+          </p>
+          {online && game.vision && (
+            <VisionFeedback status={status} onMode={p.setDraftMode} />
+          )}
+        </>
+      )}
+      {p.invited && !codeOpen && (
         <button
           className="start-fresh"
           type="button"

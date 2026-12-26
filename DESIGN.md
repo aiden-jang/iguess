@@ -26,9 +26,12 @@ dry commentary carry the humor.
 
 ### Enter
 
-Ask for a name and a mode. The room code, extra modes and face picker are optional.
-Invitations identify their room and leave the mode to its host. Make help, privacy
-and terms reachable before joining.
+Ask for a name. Offer one-click starts with AI or friends and a separate way to
+join by code. The game name beside each start button opens three illustrated
+choices with a player count, estimated time and any live AI requirement.
+Invitations and rejoining go straight to name confirmation. Make help, privacy
+and terms reachable before joining. The animated cover can be paused and shows
+the finished cat when motion is reduced or the form has focus.
 
 ### Set up
 
@@ -36,6 +39,8 @@ Put the room settings and start action above the warm-up canvas. Show who is rea
 beside chat on wide screens. Keep players, scores and personal feedback preferences
 in the header menu at every width.
 
+Keep a scannable invitation beside the room code. Offer Quick game, Classic,
+Party and Chaos presets in game settings. Show which rules will change.
 The host can set a round limit or a score target. Guests can inspect the rules.
 Enter saves valid custom words without blurring the field. Keep invalid drafts editable
 and explain why they have not been applied.

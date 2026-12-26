@@ -15,6 +15,7 @@ import { useDismissibleDetails } from "./useDismissibleDetails";
 import { connectionLabel, inviteLabel, type InviteResult } from "./labels";
 import { FeedbackSettings } from "./FeedbackSettings";
 import { ScoreReadout } from "./ScoreReadout";
+import { RoomQr } from "./RoomQr";
 import { Icon } from "./Icon";
 import { ResourceLinks } from "./ResourceDialog";
 import { ConfirmButton } from "./ConfirmButton";
@@ -58,6 +59,7 @@ export function RoomHeader(p: Props) {
             #{p.room}
           </span>
           <span className="room-mode">{p.modeLabel}</span>
+          <RoomQr {...p} />
         </div>
       </div>
       <div

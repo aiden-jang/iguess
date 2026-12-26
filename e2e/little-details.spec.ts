@@ -15,7 +15,7 @@ test("an update leaves the entry draft intact and stays out of a live room", asy
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   const update = page.getByRole("status", { name: "App update" });
   await expect(update).toBeVisible();
-  const enter = page.getByRole("button", { name: "Enter room", exact: true });
+  const enter = page.getByRole("button", { name: "Play with AI", exact: true });
   for (const [name, width, height] of [
     ["desktop", 1440, 900],
     ["mobile", 390, 844],

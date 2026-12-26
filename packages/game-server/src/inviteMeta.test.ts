@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rewriteInviteMeta } from "./inviteMeta.ts";
+import { MODES } from "@iguess/shared/modeInfo";
 
 const shell = `<html><head>
 <meta property="og:title" content="iguess" />
@@ -66,4 +67,14 @@ test("a room name cannot break out of the attribute", () => {
 test("a trailing slash on the worker url does not double up", () => {
   const out = rewriteInviteMeta(shell, "r", "m", "https://ai.example.com/");
   assert.match(out, /content="https:\/\/ai\.example\.com\/og\?/);
+});
+
+test("each game uses the same invitation text as the mode picker", () => {
+  for (const mode of MODES) {
+    const out = rewriteInviteMeta(shell, "paper", mode.value, undefined);
+    const description = `Join ${mode.label}. ${mode.blurb}`;
+    assert.equal(out.split(description).length, 3);
+  }
+  const unknown = rewriteInviteMeta(shell, "paper", "constructor", undefined);
+  assert.ok(unknown.includes("Join your friends"));
 });

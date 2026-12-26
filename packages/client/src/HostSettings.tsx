@@ -9,6 +9,7 @@ import { customWordDraft } from "./customWords";
 import { Icon } from "./Icon";
 import { gameLengthLabel } from "./labels";
 import { usesVision } from "./gameModes";
+import { PresetPicker } from "./PresetPicker";
 
 interface HostSettingsProps {
   settings: RoomSettings;
@@ -30,6 +31,7 @@ export function HostSettings({
   const details = useRef<HTMLDetailsElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
+  const turnTime = useRef<HTMLSelectElement>(null);
   const readOnly = !youAreHost || !connected;
   const wordsLabel = useId();
   const wordsHint = useId();
@@ -67,8 +69,8 @@ export function HostSettings({
       }}
     >
       <summary aria-haspopup="dialog">
-        <span>Game settings</span>
-        <small className="settings-compact">
+        <span>Game settings</span> <Icon name="chevron" />
+        <small className="sr-only">
           {settings.turnSeconds}s / {gameLengthLabel(settings, teamBattle)}
         </small>
       </summary>
@@ -99,11 +101,23 @@ export function HostSettings({
             </button>
           </div>
           <p className="settings-guidance">
-            {youAreHost
-              ? "You’re the host. Set the room’s rules."
-              : "The host chooses these rules. You can review them here."}
+            {!connected
+              ? "Reconnecting. Changes are paused."
+              : !youAreHost
+                ? "The host chooses these rules. You can review them here."
+                : mode === "ai-drawer"
+                  ? "Presets switch to timed rounds. The AI draws from its doodle collection."
+                  : "Presets switch to timed rounds and keep your custom words."}
           </p>
-          <p className="settings-summary sr-only">
+          {!readOnly && (
+            <PresetPicker
+              mode={mode}
+              settings={settings}
+              onChange={onChange}
+              onCustom={() => turnTime.current?.focus()}
+            />
+          )}
+          <p className="settings-summary" role="status">
             {settings.turnSeconds}s turns ·{" "}
             {gameLengthLabel(settings, teamBattle)}
           </p>
@@ -111,6 +125,7 @@ export function HostSettings({
             <label>
               Turn time
               <select
+                ref={turnTime}
                 disabled={readOnly}
                 value={settings.turnSeconds}
                 onChange={(e) =>

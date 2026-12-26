@@ -21,7 +21,7 @@ export function JoinHeading({
     return (
       <div className="join-invitation">
         <div>
-          <p>You’re invited</p>
+          <p>{lastRoom === draftRoom ? "Welcome back!" : "You’re invited"}</p>
           <h2 id="join-form-title">
             {draftRoom.trim() ? (
               <bdi translate="no">{draftRoom}</bdi>
@@ -30,8 +30,12 @@ export function JoinHeading({
             )}
           </h2>
           <p className="invite-mode">
-            {mode && <span>{mode.label}</span>}
-            <span>The host sets the mode.</span>
+            {mode && (
+              <span>
+                {mode.label} · {mode.audience}
+              </span>
+            )}
+            <span>{mode?.blurb ?? "The host sets the mode."}</span>
           </p>
         </div>
         <RoomInvitation />
@@ -56,7 +60,7 @@ export function JoinHeading({
           </button>
         </div>
         <h2 id="join-form-title" className="fresh-room">
-          New room <bdi translate="no">{draftRoom}</bdi>
+          Start a new game
         </h2>
       </>
     );

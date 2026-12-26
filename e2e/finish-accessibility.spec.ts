@@ -16,7 +16,7 @@ test("entry and legal dialogs pass accessibility checks in both palettes", async
       .getByRole("textbox", { name: "Your name", exact: true })
       .fill("Guest artist");
     await expect(
-      page.getByRole("button", { name: "Enter room", exact: true }),
+      page.getByRole("button", { name: "Play with AI", exact: true }),
     ).toBeEnabled();
     await audit(page);
     if (process.env.CAPTURE_AUDIT === "1")

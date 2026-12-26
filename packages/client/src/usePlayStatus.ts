@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useOnline } from "./useOnline";
 
-export function usePlayStatus() {
+export function usePlayStatus(enabled = true) {
   const online = useOnline();
   const [vision, setVision] = useState("checking");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!online) return;
+    if (!online || !enabled) return;
     const controller = new AbortController();
     setVision("checking");
     void fetch("/play-status", { cache: "no-store", signal: controller.signal })
@@ -19,7 +19,7 @@ export function usePlayStatus() {
         if (!controller.signal.aborted) setVision("unknown");
       });
     return () => controller.abort();
-  }, [attempt, online]);
+  }, [attempt, online, enabled]);
   return {
     vision: online ? vision : "offline",
     retry: () => setAttempt((value) => value + 1),

@@ -1,13 +1,5 @@
 import { modifierKey } from "./keyboardLabel";
-
-const modes = [
-  ["Classic", "Friends draw. Everyone guesses."],
-  ["AI Guesser", "You draw. It overthinks."],
-  ["AI Drawer", "It draws. You judge."],
-  ["Drawing Relay", "Draw it. Pass it on."],
-  ["Team Battle", "Humans against the AI. First correct guess wins the turn."],
-  ["You vs AI", "Trade turns drawing with the machine."],
-];
+import { MODES } from "./gameModes";
 
 export function HelpGuide({ onClose }: { onClose: () => void }) {
   return (
@@ -17,10 +9,15 @@ export function HelpGuide({ onClose }: { onClose: () => void }) {
       </p>
       <h3 className="help-heading">Pick your company</h3>
       <dl className="help-modes">
-        {modes.map(([title, detail]) => (
-          <div key={title}>
-            <dt>{title}</dt>
-            <dd>{detail}</dd>
+        {MODES.map(({ label, blurb, audience, duration }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              {blurb}{" "}
+              <small>
+                {audience} · {duration}
+              </small>
+            </dd>
           </div>
         ))}
       </dl>

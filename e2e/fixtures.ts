@@ -20,6 +20,35 @@ export const test = base.extend<{ localClient: void }>({
 
 export { expect };
 
+export async function joinByCode(
+  page: Page,
+  room: string,
+  name: string,
+  mode: string,
+) {
+  await page.goto("/");
+  await page
+    .getByRole("textbox", { name: "Your name", exact: true })
+    .fill(name);
+  await page
+    .getByRole("button", {
+      name: /^(Classic|Drawing Relay|Team Battle)$/.test(mode)
+        ? /Choose group game/
+        : /Choose AI game/,
+    })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: new RegExp(mode, "i") })
+    .click();
+  await page
+    .getByRole("button", { name: "Join with code", exact: true })
+    .click();
+  await page.getByRole("textbox", { name: /^Room code/ }).fill(room);
+  await page.getByRole("button", { name: "Join the room" }).click();
+  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+}
+
 export async function joinInvite(
   page: Page,
   room: string,

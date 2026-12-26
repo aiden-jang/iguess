@@ -23,5 +23,5 @@ export interface JoinProps {
   roomError: string;
   regenerateRoom: () => void;
   stats: LifetimeStats;
-  doJoin: () => void;
+  doJoin: (mode?: string) => void;
 }

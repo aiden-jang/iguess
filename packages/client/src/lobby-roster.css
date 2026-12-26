@@ -36,6 +36,10 @@
 .lobby-roster [data-ready="true"] > .ui-icon {
   color: var(--good);
 }
+.lobby-roster [data-ready="true"] .lobby-player small {
+  color: var(--good);
+  font-weight: 650;
+}
 .lobby-roster .lobby-ai {
   font-size: 11px;
   color: var(--muted);

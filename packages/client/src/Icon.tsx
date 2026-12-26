@@ -1,4 +1,5 @@
 const paths = {
+  tag: "M3 3h9l10 10-9 9L3 12ZM8 8h.1",
   right: "M4 12h16m-7-7 7 7-7 7",
   left: "M20 12H4m7-7-7 7 7 7",
   lock: "M5 10H19V21H5ZM8 10V7a4 4 0 0 1 8 0v3m-4 4v3",

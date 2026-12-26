@@ -12,7 +12,16 @@ export function VisionNotice({
 }
 
 function LiveVisionNotice({ onMode }: { onMode?: (mode: string) => void }) {
-  const { vision, retry } = usePlayStatus();
+  return <VisionFeedback status={usePlayStatus()} onMode={onMode} />;
+}
+
+export function VisionFeedback({
+  status: { vision, retry },
+  onMode,
+}: {
+  status: ReturnType<typeof usePlayStatus>;
+  onMode?: (mode: string) => void;
+}) {
   if (vision === "ready") return null;
   return (
     <aside className="vision-notice" aria-label="AI availability">

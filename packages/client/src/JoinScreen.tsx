@@ -3,6 +3,7 @@ import { AppUpdate } from "./AppUpdate";
 import { ResourceLinks } from "./ResourceDialog";
 import { JoinForm } from "./JoinForm";
 import { DoodlePoster } from "./DoodlePoster";
+import { Icon } from "./Icon";
 import type { JoinProps } from "./join.types";
 import "./join.css";
 
@@ -13,6 +14,7 @@ function focusName(event: MouseEvent<HTMLAnchorElement>) {
 
 export function JoinScreen(props: JoinProps) {
   const [showRules, setShowRules] = useState(false);
+  const [paused, setPaused] = useState(false);
   const rules = useRef<HTMLElement>(null);
   useEffect(() => {
     if (showRules) rules.current?.focus();
@@ -64,8 +66,17 @@ export function JoinScreen(props: JoinProps) {
             onClick={focusName}
           />
           <DoodlePoster />
+          <button
+            type="button"
+            className="demo-toggle"
+            data-paused={paused}
+            aria-label={paused ? "Resume drawing demo" : "Pause drawing demo"}
+            onClick={() => setPaused(!paused)}
+          >
+            <Icon name={paused ? "play" : "pause"} />
+          </button>
         </h1>
-        <JoinForm {...props} />
+        <JoinForm key={props.invited ? "invite" : "fresh"} {...props} />
       </main>
       <section
         className="join-how"

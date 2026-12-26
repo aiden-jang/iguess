@@ -1,3 +1,5 @@
+import { MODES } from "@iguess/shared/modeInfo";
+
 // Rewrites the SPA shell's social meta for an invite link, so a room dropped into a group
 // chat unfurls with its own name and card instead of the generic one.
 
@@ -28,19 +30,10 @@ export function rewriteInviteMeta(
 ): string {
   const title = `join "${room}" on iguess`;
   const relay = mode === "relay";
-  const descriptions: Record<string, string> = {
-    classic:
-      "Join Classic. Draw a secret word and race your friends to guess it.",
-    relay: "Join Drawing Relay. Pass drawings and guesses around the room.",
-    ai: "Join AI Guesser. Draw a clue and see if the machine gets it.",
-    "ai-drawer": "Join AI Drawer. Guess the machine’s drawing as it appears.",
-    "team-battle":
-      "Join Team Battle. Your group races the AI to guess the drawing.",
-    duel: "Join You vs AI. Trade turns drawing and guessing against the machine.",
-  };
-  const desc = Object.hasOwn(descriptions, mode)
-    ? descriptions[mode]!
-    : "Join your friends for a game of iGuess.";
+  const details = MODES.find((entry) => entry.value === mode);
+  const desc = details
+    ? `Join ${details.label}. ${details.blurb}`
+    : "Join your friends for a game of iguess.";
   // The card is rendered by the ai-worker (the only one of ours with a rasterizer). Without it
   // configured, the static og.png still applies.
   const image = aiWorkerUrl

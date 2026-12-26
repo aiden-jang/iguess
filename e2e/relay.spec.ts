@@ -8,6 +8,7 @@ import { keyboard, tapGuessWithKeyboard } from "./relayKeyboard";
 test("Drawing Relay is selectable from the join screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto("/");
+  await page.getByRole("button", { name: /Choose group game/ }).click();
   await page.getByRole("button", { name: /Drawing Relay/ }).click();
   await expect(
     page.getByText("For 3–8 friends. Everyone plays at once."),
@@ -18,7 +19,9 @@ test("Drawing Relay is selectable from the join screen", async ({ page }) => {
   await page
     .getByRole("textbox", { name: "Your name", exact: true })
     .fill("Host");
-  await page.getByRole("button", { name: "Enter room", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Play with friends", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Draw it. Pass it on." }),
   ).toBeVisible();

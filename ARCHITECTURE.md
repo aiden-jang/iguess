@@ -5,9 +5,13 @@ and a vision worker. Shared types and pure rules live in `shared/`.
 
 ## Client
 
-`useJoinDraft` owns entry drafts, explicit fresh/rejoin intent, invitations and avatar selection; `useRoomEntry` owns entry, leaving, and browser Back behavior. `App` composes them. `JoinScreen` renders the
-join form and a clearly labeled static drawing example through `JoinForm` and `DoodlePoster`. `roomLinks` parses
-current and legacy invitations; `playerStats` owns browser-local statistics.
+`useJoinDraft` owns names, room codes, invitations, rejoining and avatar selection.
+`useRoomEntry` handles entry, leaving, and browser Back. `App` composes them.
+`JoinForm` offers two quick starts through `PlayOptions` and a separate room-code
+form. `shared/modeInfo.ts` supplies the game descriptions for the picker, help,
+lobby and invitation previews. `DoodlePoster` animates local SVG strokes without
+making AI requests. `roomLinks` parses current and legacy invitations.
+`playerStats` owns browser-local statistics.
 After entry, the join draft prepares a fresh room so Leave and browser Back cannot
 silently reuse a running game. Rejoin explicitly selects the previous room. Entry writes
 the current room and requested mode into the URL so refresh preserves the destination.
@@ -17,6 +21,11 @@ the current room and requested mode into the URL so refresh preserves the destin
 The join screen preloads the requested room module. The other mode loads on demand.
 `roomView` derives roles and permissions from the server snapshot. Component
 state does not grant authority to start games, score guesses or choose drawers.
+
+`RoomQr` loads the QR encoder when the invitation opens and encodes the same URL
+as the share button in the browser. `lobbyPresets` produces partial updates through
+the existing host settings channel. The summary reflects the server’s settings,
+including edits made through the detailed controls. Presets preserve custom words.
 
 Room effects have separate owners:
 

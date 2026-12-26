@@ -13,7 +13,7 @@ for (const width of [1440, 390]) {
     await expect(name).toBeVisible();
     const entryMs = await page.evaluate(() => performance.now());
     await name.fill("Sketch");
-    const enter = page.getByRole("button", { name: "Enter room" });
+    const enter = page.getByRole("button", { name: "Play with AI" });
     await enter.evaluate((button) =>
       button.addEventListener("click", () => performance.mark("enter")),
     );

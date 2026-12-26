@@ -9,7 +9,7 @@ test("returning players choose explicitly between a fresh room and rejoining", a
   });
   await page.goto("/");
   await page
-    .getByText("Room code & more ways to play", { exact: true })
+    .getByRole("button", { name: "Join with code", exact: true })
     .click();
   await expect(
     page.getByRole("textbox", { name: /^Room code/ }),
@@ -25,7 +25,7 @@ test("returning players choose explicitly between a fresh room and rejoining", a
     .getByRole("button", { name: "Start a new room instead ↗", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Enter room", exact: true }),
+    page.getByRole("button", { name: "Play with AI", exact: true }),
   ).toBeVisible();
 });
 test("phone entry exposes the name before the example and offers an AI fallback", async ({
@@ -42,8 +42,10 @@ test("phone entry exposes the name before the example and offers an AI fallback"
   await page
     .getByRole("button", { name: "Play AI Drawer instead ↗", exact: true })
     .click();
+  await page.getByRole("button", { name: /Choose AI game, AI Drawer/ }).click();
   await expect(
     page.getByRole("button", { name: /AI Drawer It draws/ }),
   ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("form")).toContainText("Curated doodles");
 });

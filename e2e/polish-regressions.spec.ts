@@ -97,7 +97,7 @@ test("short landscape keeps room entry in the first viewport", async ({
   page,
 }) => {
   const enterRoom = page.getByRole("button", {
-    name: "Enter room",
+    name: "Play with AI",
     exact: true,
   });
   for (const viewport of [

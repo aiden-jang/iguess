@@ -1,21 +1,11 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, joinByCode } from "./fixtures";
 
 const roomFor = () =>
   `recovery-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 async function join(page: Page, room: string) {
-  await page.goto("/");
-  await page
-    .getByRole("textbox", { name: "Your name", exact: true })
-    .fill("Returning player");
-  await page
-    .getByText("Room code & more ways to play", { exact: true })
-    .click();
-  await page.getByRole("textbox", { name: /^Room code/ }).fill(room);
-  await page.getByRole("button", { name: /AI Guesser/i }).click();
-  await page.getByRole("button", { name: /Enter room|Join the room/i }).click();
-  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  await joinByCode(page, room, "Returning player", "AI Guesser");
 }
 
 test("a dropped socket preserves the draft and restores usable controls", async ({
@@ -80,7 +70,7 @@ test("refreshing and rejoining retains the drawer identity and current word", as
   await expect(title).not.toHaveText("Your word is …");
   const word = await title.innerText();
   await page.reload();
-  await page.getByRole("button", { name: /Enter room|Join the room/i }).click();
+  await page.getByRole("button", { name: "Join the room" }).click();
   await expect(page.getByText("Connected", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(
@@ -123,7 +113,7 @@ test("a first visit supports keyboard joining and saving a drawing", async ({
     .getByRole("textbox", { name: "Your name", exact: true })
     .fill("Keyboard player");
   await page
-    .getByText("Room code & more ways to play", { exact: true })
+    .getByRole("button", { name: "Join with code", exact: true })
     .click();
   await page.getByRole("textbox", { name: /^Room code/ }).fill(roomFor());
   await page
@@ -246,6 +236,6 @@ test("a pending relay invite identifies the full room and offers keyboard return
     "Mia",
   );
   await expect(
-    page.getByRole("button", { name: "Enter room", exact: true }),
+    page.getByRole("button", { name: "Play with AI", exact: true }),
   ).toBeVisible();
 });

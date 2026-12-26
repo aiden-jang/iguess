@@ -53,7 +53,7 @@ export function useJoinDraft(enter: (entry: RoomEntry) => void) {
     setEntryError("");
     setRoomError("");
   };
-  const doJoin = () => {
+  const doJoin = (mode = draftMode) => {
     const name = visiblePlayerName(draftName);
     const code = draftRoom.trim();
     if (!name) {
@@ -71,7 +71,7 @@ export function useJoinDraft(enter: (entry: RoomEntry) => void) {
     writeStored(AVATAR_KEY, avatar);
     setEntryError("");
     setRoomError("");
-    enter({ name, room, mode: draftMode, create: create || !code });
+    enter({ name, room, mode, create: create || !code });
   };
   return {
     draftName,

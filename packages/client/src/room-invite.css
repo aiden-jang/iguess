@@ -44,6 +44,122 @@
   display: block;
   width: 100%;
 }
+.qr-dialog {
+  width: min(376px, calc(100vw - 36px));
+  max-height: calc(100dvh - 36px);
+  color: var(--ink);
+  background: var(--panel);
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 5px 6px var(--offset);
+  font-size: 14px;
+}
+.qr-dialog::backdrop {
+  background: #211a16a8;
+}
+.qr-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 10px 22px;
+  border-bottom: 2px solid var(--print);
+  color: var(--print);
+  background: repeating-conic-gradient(
+    from 15deg at 65% 120%,
+    #ffe581 0deg 10deg,
+    var(--sun) 10deg 20deg
+  );
+}
+.qr-heading h2 {
+  font-size: 29px;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.qr-heading button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fffdf6;
+  border: 2px solid var(--print);
+  color: inherit;
+}
+.qr-body,
+.qr-details,
+.qr-frame {
+  display: grid;
+  text-align: center;
+  align-items: center;
+}
+.qr-body {
+  gap: 20px;
+  padding: 24px;
+}
+.qr-frame {
+  width: min(100%, 238px);
+  aspect-ratio: 1;
+  margin: auto;
+  border: 2px solid var(--print);
+  box-shadow: 3px 3px var(--offset);
+  color: var(--print);
+  background: white;
+  forced-color-adjust: none;
+}
+.qr-frame img {
+  display: block;
+  width: 100%;
+}
+.qr-details {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  gap: 4px;
+}
+.qr-details strong {
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 790;
+  user-select: all;
+}
+.qr-details button {
+  margin: 14px 0 2px;
+  min-height: 48px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--line);
+  box-shadow: 3px 3px var(--offset);
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 740;
+}
+.qr-details button .ui-icon {
+  margin-right: 9px;
+}
+.qr-details label {
+  min-width: 0;
+  margin-top: 10px;
+}
+.qr-details input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+@media (min-width: 500px) and (max-height: 540px) {
+  .qr-dialog {
+    width: min(570px, 92vw);
+  }
+  .qr-body {
+    padding: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .qr-frame {
+    max-width: max(140px, calc(100dvh - 140px));
+  }
+}
 .invite-caption {
   display: grid;
   gap: 4px;

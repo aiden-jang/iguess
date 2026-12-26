@@ -1,21 +1,11 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, joinByCode } from "./fixtures";
 import { capture } from "./visualProbe";
 
 const roomCode = () =>
   `club-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 async function enter(page: Page, room = roomCode(), name = "Art department") {
-  await page.goto("/");
-  await page
-    .getByRole("textbox", { name: "Your name", exact: true })
-    .fill(name);
-  await page
-    .getByText("Room code & more ways to play", { exact: true })
-    .click();
-  await page.getByRole("textbox", { name: /^Room code/ }).fill(room);
-  await page.getByRole("button", { name: /Classic/ }).click();
-  await page.getByRole("button", { name: /Enter room|Join the room/i }).click();
-  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  await joinByCode(page, room, name, "Classic");
 }
 
 test("information dialogs support deep links, Escape and returning focus", async ({
@@ -265,7 +255,7 @@ test("a chat draft survives refresh and rejoining the same room", async ({
     .getByRole("textbox", { name: "Chat message" })
     .fill("A considered opinion.");
   await page.reload();
-  await page.getByRole("button", { name: /Enter room|Join the room/i }).click();
+  await page.getByRole("button", { name: "Join the room" }).click();
   await expect(page.getByRole("textbox", { name: "Chat message" })).toHaveValue(
     "A considered opinion.",
   );

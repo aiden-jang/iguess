@@ -22,7 +22,9 @@ export function LobbyRoster({
         {players.map((player) => {
           const ai = isAI(player.id);
           const ready =
-            player.ready && player.connected !== false && !player.spectator;
+            (ai || player.ready) &&
+            player.connected !== false &&
+            !player.spectator;
           return (
             <li key={player.id} data-ready={ready}>
               <AvatarFace value={ai ? "👽" : (player.avatar ?? "🐶")} />
@@ -33,15 +35,13 @@ export function LobbyRoster({
                 </strong>
                 <small>
                   {player.isHost && "Host · "}
-                  {ai
-                    ? "Confidence included."
-                    : player.connected === false
-                      ? "Reconnecting"
-                      : player.spectator
-                        ? "Watching"
-                        : ready
-                          ? "Ready"
-                          : "Here"}
+                  {player.connected === false
+                    ? "Reconnecting"
+                    : player.spectator
+                      ? "Watching"
+                      : ready
+                        ? "Ready"
+                        : "Not ready"}
                 </small>
               </div>
               {ai ? (

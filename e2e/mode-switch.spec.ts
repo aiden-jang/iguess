@@ -17,7 +17,7 @@ for (const source of ["new", "invited"] as const) {
       await page.getByLabel("Your name", { exact: true }).fill("Mode explorer");
       await page
         .getByRole("button", {
-          name: source === "invited" ? "Join the room" : "Enter room",
+          name: source === "invited" ? "Join the room" : "Play with AI",
           exact: true,
         })
         .click();
@@ -40,9 +40,10 @@ for (const source of ["new", "invited"] as const) {
           .click();
       } else await page.goBack();
 
+      await page.getByRole("button", { name: /Choose AI game/ }).click();
       await page.getByRole("button", { name: /AI Guesser You draw/ }).click();
       await page
-        .getByRole("button", { name: "Enter room", exact: true })
+        .getByRole("button", { name: "Play with AI", exact: true })
         .click();
       await expect(page.locator(".room-mode")).toHaveText("AI Guesser");
       await expect(page.locator(".room-code")).not.toHaveText(originalRoom);
@@ -90,7 +91,7 @@ test("explicit Rejoin returns to the running room and its mode", async ({
 }) => {
   await page.goto("/#mode=ai-drawer");
   await page.getByLabel("Your name", { exact: true }).fill("Returning critic");
-  await page.getByRole("button", { name: "Enter room", exact: true }).click();
+  await page.getByRole("button", { name: "Play with AI", exact: true }).click();
   const room = (await page.locator(".room-code").innerText()).slice(1);
   await page.getByRole("button", { name: "Start game", exact: true }).click();
   await expect(page.locator(".app-layout")).toHaveAttribute(
@@ -98,6 +99,7 @@ test("explicit Rejoin returns to the running room and its mode", async ({
     "playing",
   );
   await page.goBack();
+  await page.getByRole("button", { name: /Choose AI game/ }).click();
   await page.getByRole("button", { name: /AI Guesser You draw/ }).click();
   await page
     .getByRole("button", { name: `Rejoin ${room}`, exact: true })

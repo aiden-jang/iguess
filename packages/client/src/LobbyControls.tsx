@@ -1,48 +1,63 @@
 import type { LobbyReadyProps, RoomBannerProps } from "./roomBanner.types";
 import { VisionNotice } from "./VisionNotice";
-import { gameLengthLabel, lobbyStatus } from "./labels";
+import { gameLengthLabel } from "./labels";
 import { HostSettings } from "./HostSettings";
 import { Icon } from "./Icon";
 import { isAI } from "./roomView";
+import { currentPreset, wordSummary } from "./lobbyPresets";
+
+function roomStatus(p: RoomBannerProps) {
+  if (!p.connected)
+    return p.youId ? "Reconnecting to the room…" : "Joining the room…";
+  if (p.youAreWatching) return "Watching until a seat opens.";
+  const away = p.players.filter(
+    (player) =>
+      !isAI(player.id) && !player.spectator && player.connected === false,
+  ).length;
+  if (p.soloWaiting && !p.isAIMode)
+    return away
+      ? "Waiting for a player to reconnect."
+      : "Invite one more player to start.";
+  if (!away && p.soloWaiting && p.watching.length === 0)
+    return p.effectiveMode === "ai-drawer"
+      ? "The AI draws. You guess."
+      : "Play solo or invite friends.";
+  return [
+    p.readyCount + " of " + p.humans.length + " ready",
+    away && away + " reconnecting",
+    p.watching.length && p.watching.length + " watching",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 export function LobbyControls(p: RoomBannerProps) {
   const needsFriend = p.soloWaiting && !p.isAIMode;
-  const teamBattle = p.effectiveMode === "team-battle";
-  const curated = p.effectiveMode === "ai-drawer";
-  const hasAI = p.players.some((player) => isAI(player.id));
+  const host = p.players.find((player) => player.isHost);
+  const { settings, effectiveMode } = p;
   return (
     <>
       <div className="lobby-welcome">
-        <h1 tabIndex={-1}>Warm up. Or don’t.</h1>
-        <p className="lobby-status" role="status">
-          {p.youAreWatching || needsFriend ? (
-            lobbyStatus({
-              youAreWatching: p.youAreWatching,
-              soloWaiting: p.soloWaiting,
-              isAIMode: p.isAIMode,
-              readyCount: p.readyCount,
-              humanCount: p.humans.length,
-              watchingCount: p.watching.length,
-            })
-          ) : curated && p.humans.length === 1 ? (
-            "The AI draws. You guess."
-          ) : (
+        <h1 tabIndex={-1}>
+          {p.youAreHost ? (
+            "You’re hosting"
+          ) : host ? (
             <>
-              {p.readyCount} of {p.humans.length}{" "}
-              {p.humans.length === 1 ? "human" : "humans"} ready.
-              {hasAI && " The AI is always ready."}
-              {p.watching.length > 0 && ` · ${p.watching.length} watching`}
+              Host · <bdi>{host.name}</bdi>
             </>
+          ) : (
+            "Game lobby"
           )}
+        </h1>
+        <p className="lobby-status" role="status">
+          {roomStatus(p)}
         </p>
-        <p className="lobby-rules sr-only">
-          {p.settings.turnSeconds}s turns ·{" "}
-          {gameLengthLabel(p.settings, teamBattle)} ·{" "}
-          {curated
-            ? "Curated doodles"
-            : p.settings.packs.length
-              ? `${p.settings.packs.length} word packs`
-              : "All word packs"}
+        <p className="lobby-rules">
+          <strong>{currentPreset(settings, effectiveMode)}</strong>
+          {" · "}
+          {settings.turnSeconds}s ·{" "}
+          {gameLengthLabel(settings, effectiveMode === "team-battle")}
+          <span> · {wordSummary(settings, effectiveMode)}</span>
         </p>
       </div>
       <div className="lobby-actions">
@@ -92,9 +107,9 @@ export function LobbyReady(p: LobbyReadyProps) {
       <p>
         {p.youAreHost
           ? p.isAIMode
-            ? "Invite friends, or play solo with the AI."
-            : "Invite friends. Start when you’re ready."
-          : "Ready tells the host you’re here. The host starts the game."}
+            ? "You can start even if nobody marks ready."
+            : "Start with two or more players. Ready is optional."
+          : "Mark yourself ready to let the host know. They start the game."}
       </p>
       <button
         type="button"

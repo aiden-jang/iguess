@@ -59,13 +59,6 @@
   box-shadow: 5px 6px var(--offset);
   border-color: var(--accent);
 }
-.mode-picker legend {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
 .doodle-poster {
   display: block;
   width: 100%;
@@ -83,8 +76,7 @@
   font-size: 13px;
   line-height: 1.35;
 }
-.join-card label,
-.extra-modes legend {
+.join-card label {
   display: block;
   margin-bottom: 7px;
   font-weight: 800;
@@ -99,7 +91,7 @@
   color: var(--muted);
 }
 .join-input-row,
-.join-card button[aria-pressed],
+.avatar-grid button[aria-pressed],
 .join-submit {
   border: 2px solid var(--line);
   border-radius: var(--radius);
@@ -145,20 +137,12 @@
   width: 44px;
   height: 44px;
 }
-.join-card fieldset {
-  margin: 16px 0 0;
-  border: 0;
-  padding: 0;
-  min-width: 0;
-}
-.mode-picker > div,
-.extra-modes > div,
 .avatar-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
 }
-.join-card button[aria-pressed] {
+.avatar-grid button[aria-pressed] {
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
@@ -166,33 +150,10 @@
   position: relative;
   text-align: left;
 }
-.join-card button[aria-pressed="true"] {
+.avatar-grid button[aria-pressed="true"] {
   background: var(--sun);
   color: var(--print);
   box-shadow: 2px 2px var(--offset);
-}
-.join-card button strong {
-  font-weight: 780;
-  font-size: 15px;
-  letter-spacing: -0.03em;
-  padding-right: 16px;
-  margin-bottom: 3px;
-}
-.join-card button small {
-  font-size: 12px;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-.extra-modes button > span,
-.mode-picker button[aria-pressed="true"]::after {
-  position: absolute;
-  top: 8px;
-  right: 9px;
-  font-size: 16px;
-  font-weight: 850;
-}
-.mode-picker button[aria-pressed="true"]::after {
-  content: "✓" / "";
 }
 .join-submit {
   justify-content: space-between;
@@ -223,6 +184,9 @@
   margin: 12px 0;
   text-align: center;
 }
+.join-options {
+  margin-top: 14px;
+}
 .join-card summary {
   list-style: none;
   cursor: pointer;
@@ -235,12 +199,12 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0 8px;
-  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  border-bottom: 1px solid var(--line);
 }
 .join-tools details[open] {
   width: 100%;
 }
-.join-options summary,
 .avatar-options summary,
 .start-fresh {
   display: flex;
@@ -259,19 +223,6 @@
   text-underline-offset: 4px;
   padding: 0;
 }
-.join-options summary {
-  text-decoration: none;
-}
-.join-options summary > span:first-child {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.join-options summary > span:last-child {
-  font-size: 17px;
-}
-.join-options[open] summary > span:last-child {
-  transform: rotate(45deg);
-}
 .avatar-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 10px;
@@ -287,8 +238,7 @@
 .join-small-print,
 .join-options-note,
 .join-stats,
-.entry-feedback,
-.selected-extra {
+.entry-feedback {
   font-size: 11.5px;
   line-height: 1.5;
   color: var(--muted);
@@ -369,7 +319,7 @@
   .join-page :is(.join-jump, .join-how a, .join-footer a):hover {
     text-decoration: underline;
   }
-  .join-card button[aria-pressed]:hover {
+  .avatar-grid button[aria-pressed]:hover {
     box-shadow: 2px 2px var(--offset);
   }
   .join-card :is(summary, .start-fresh, .join-input-row button):hover {
@@ -377,7 +327,6 @@
   }
   .join-submit:enabled:hover {
     box-shadow: 4px 5px var(--offset);
-    transform: translate(-1px, -1px);
   }
 }
 @media (max-width: 1120px) {
@@ -407,7 +356,7 @@
   .join-card .join-form-aside {
     margin-bottom: 10px;
   }
-  .join-card button[aria-pressed] {
+  .avatar-grid button[aria-pressed] {
     padding-block: 8px;
   }
   .join-footer {
@@ -439,8 +388,8 @@
     clip-path: inset(50%);
     overflow: hidden;
   }
-  .join-page[data-invited="true"] .join-intro a,
-  .join-layout:has(.returning-room) .join-intro a {
+  .join-page[data-invited="true"] .join-intro :is(a, button),
+  .join-layout:has(.returning-room) .join-intro :is(a, button) {
     display: none;
   }
   .join-input-row {
@@ -452,18 +401,6 @@
   }
   .join-input-row input {
     font-size: 16px;
-  }
-  .join-card fieldset {
-    margin-top: 12px;
-  }
-  .join-card button strong {
-    font-size: 14px;
-  }
-  .join-card button small {
-    font-size: 11px;
-  }
-  .join-card fieldset button[aria-pressed] {
-    padding: 8px;
   }
   .join-submit {
     min-height: 51px;
@@ -503,9 +440,6 @@
   }
 }
 @media (max-width: 365px) {
-  .join-card button strong {
-    font-size: 13px;
-  }
   .join-tools summary {
     font-size: 12px;
   }
@@ -551,7 +485,7 @@
     clip-path: inset(50%);
     overflow: hidden;
   }
-  .join-intro a {
+  .join-page .join-intro :is(a, button) {
     display: none;
   }
   .join-card .join-form-aside {
@@ -568,13 +502,6 @@
   .join-card > label[for="player-name"] {
     position: absolute;
     clip-path: inset(50%);
-  }
-  .mode-picker > div {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .mode-picker button strong {
-    font-size: 13px;
-    padding-right: 12px;
   }
   .join-submit {
     min-height: 45px;

@@ -3,7 +3,7 @@
 // goes to the network and is never cached.
 
 // Bump this when the shell or cache rules change; activation removes only older iguess caches.
-const CACHE = "iguess-v14";
+const CACHE = "iguess-v15";
 const SHELL = "/";
 
 async function cacheShell(response) {

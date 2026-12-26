@@ -97,6 +97,11 @@
 .help-modes {
   margin: 0;
 }
+.help-modes small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
 .help-modes div {
   display: grid;
   grid-template-columns: 120px 1fr;

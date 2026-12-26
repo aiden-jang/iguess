@@ -55,7 +55,7 @@ test("the installed public shell rejects stale AI availability and opens offline
   await page
     .getByRole("textbox", { name: "Your name", exact: true })
     .fill("Guest");
-  const enter = page.getByRole("button", { name: "Enter room", exact: true });
+  const enter = page.getByRole("button", { name: "Play with AI", exact: true });
   await expect(enter).toBeDisabled();
   await expect(
     page.getByText("You’re offline. Reconnect to enter a room."),

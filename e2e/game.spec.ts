@@ -1,7 +1,7 @@
 import { capture, captureResults, galleryProbe } from "./visualProbe";
 import { audit } from "./accessibility";
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, joinByCode } from "./fixtures";
 
 // A fresh room per test AND per run. Rooms are real Durable Objects that outlive a socket by
 // a reconnect grace window, so reusing a name means the previous run still holds the host slot
@@ -15,17 +15,7 @@ async function join(
   mode = "AI Guesser",
 ) {
   await page.addInitScript(() => localStorage.clear());
-  await page.goto("/");
-  await page
-    .getByRole("textbox", { name: "Your name", exact: true })
-    .fill(name);
-  await page
-    .getByText("Room code & more ways to play", { exact: true })
-    .click();
-  await page.getByRole("textbox", { name: /^Room code/ }).fill(room);
-  await page.getByRole("button", { name: new RegExp(mode, "i") }).click();
-  await page.getByRole("button", { name: /Enter room|Join the room/i }).click();
-  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  await joinByCode(page, room, name, mode);
 }
 
 test("the host starts a game and is offered one word per difficulty", async ({

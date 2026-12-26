@@ -5,42 +5,12 @@ export const TIER_LABEL: Record<WordTier, string> = {
   hard: "1.6x",
 };
 
-export function usesVision(mode: string) {
-  return mode === "ai" || mode === "team-battle" || mode === "duel";
-}
-
-export const MODES = [
-  {
-    value: "classic",
-    label: "Classic",
-    blurb: "Friends draw. Everyone guesses.",
-  },
-  {
-    value: "ai",
-    label: "AI Guesser",
-    blurb: "You draw. It overthinks.",
-  },
-  {
-    value: "ai-drawer",
-    label: "AI Drawer",
-    blurb: "It draws. You judge.",
-  },
-  {
-    value: "relay",
-    label: "Drawing Relay",
-    blurb: "Draw it. Pass it on.",
-  },
-  {
-    value: "team-battle",
-    label: "Team Battle",
-    blurb: "humans vs AI, first guess wins",
-  },
-  {
-    value: "duel",
-    label: "You vs AI",
-    blurb: "trade turns drawing, most points beats the machine",
-  },
-];
+export {
+  MODES,
+  modeInfo,
+  usesVision,
+  type PlayGroup,
+} from "@iguess/shared/modeInfo";
 
 const NAME_ADJ = [
   "sleepy",

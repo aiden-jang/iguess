@@ -1,0 +1,212 @@
+.play-paths {
+  display: grid;
+  gap: 13px;
+  margin-top: 20px;
+}
+.play-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 4px var(--offset);
+  background: var(--panel);
+  color: var(--ink);
+}
+.play-path[data-primary="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.play-path button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 13px;
+  background: none;
+  color: inherit;
+  border: 0;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-align: left;
+  min-height: 60px;
+  border-radius: 10px 0 0 10px;
+  font-size: clamp(16px, 1.33vw, 19px);
+}
+.mode-sketch {
+  width: 40px;
+  flex: none;
+  transform: rotate(-6deg);
+}
+.play-path .mode-sketch {
+  width: 31px;
+}
+.play-path button:disabled {
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+.play-path button + button {
+  gap: 5px;
+  font-size: 13px;
+  letter-spacing: -0.015em;
+  justify-content: space-between;
+  font-weight: 650;
+  border-radius: 0 10px 10px 0;
+  min-width: 122px;
+  position: relative;
+}
+.play-path button + button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 54%;
+  border-left: 1px solid;
+  opacity: 0.57;
+}
+.play-path button .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+.play-path button:enabled:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.play-path button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -5px;
+}
+.mode-dialog {
+  color: var(--ink);
+  background: var(--bg);
+  width: min(472px, calc(100% - 32px));
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 5px 6px var(--offset);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+.mode-dialog::backdrop {
+  background: #241e19a8;
+}
+.mode-dialog > div {
+  padding: 20px;
+}
+.mode-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.mode-dialog h3 {
+  font: 700 32px/1 var(--display);
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.mode-dialog button {
+  background: var(--panel);
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  color: inherit;
+}
+.mode-dialog header button {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+}
+.mode-dialog p {
+  margin: 5px 0 15px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.mode-dialog p:last-child {
+  font-size: 12px;
+  margin: 15px 0 0;
+}
+.mode-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 18px;
+  width: 100%;
+  align-items: center;
+  padding: 13px 10px;
+  text-align: left;
+  gap: 10px;
+  margin-top: 10px;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.mode-row[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--print);
+  border-color: var(--print);
+  box-shadow: 2px 3px var(--offset);
+}
+.mode-row:not([aria-pressed="true"]):hover,
+.mode-dialog header button:hover {
+  background: var(--tint-accent);
+}
+.mode-row strong {
+  display: block;
+  font: 660 21px/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.mode-row small {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+  font-weight: 620;
+}
+@media (max-width: 960px) {
+  .play-paths {
+    margin-top: 15px;
+    gap: 11px;
+  }
+  .play-path button {
+    font-size: 17px;
+    min-height: 53px;
+    padding-inline: 11px;
+    gap: 7px;
+  }
+  .play-path button + button {
+    min-width: 115px;
+  }
+}
+@media (max-width: 370px), (min-width: 821px) and (max-width: 1040px) {
+  .play-path button {
+    padding-inline: 8px;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .play-path .mode-sketch {
+    width: 24px;
+  }
+  .play-path button + button {
+    font-size: 12px;
+    min-width: 101px;
+    max-width: 110px;
+  }
+  .mode-dialog > div {
+    padding: 12px;
+  }
+  .mode-row {
+    font-size: 13px;
+    grid-template-columns: 32px 1fr 16px;
+    gap: 6px;
+  }
+  .mode-sketch {
+    width: 30px;
+  }
+  .mode-dialog h3 {
+    font-size: 26px;
+  }
+}
+@media (min-width: 500px) and (max-width: 960px) and (max-height: 500px) {
+  .play-paths {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .play-path button {
+    min-height: 46px;
+  }
+}
