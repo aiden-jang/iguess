@@ -320,6 +320,7 @@ html[data-keyboard="true"] .settings-dialog {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
+  padding-inline: 5px;
   margin-top: clamp(0px, 8cqh - 36px, 25px);
 }
 .word-choice {

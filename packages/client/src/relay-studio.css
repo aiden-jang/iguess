@@ -155,6 +155,9 @@
   .relay-room[data-drawing="false"] {
     padding-inline: 16px;
   }
+  .relay-room[data-drawing="false"] .room-header {
+    padding-inline: 0;
+  }
   .relay-studio {
     padding: 22px 0 max(32px, env(safe-area-inset-bottom));
     max-width: 536px;

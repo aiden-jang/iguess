@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { AppUpdate } from "./AppUpdate";
 import { ResourceLinks } from "./ResourceDialog";
 import { JoinForm } from "./JoinForm";
 import { DoodlePoster } from "./DoodlePoster";
 import type { JoinProps } from "./join.types";
 import "./join.css";
+
+function focusName(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault();
+  document.getElementById("player-name")?.focus();
+}
 
 export function JoinScreen(props: JoinProps) {
   const [showRules, setShowRules] = useState(false);
@@ -47,8 +52,17 @@ export function JoinScreen(props: JoinProps) {
         </a>
       </header>
       <main className="join-layout">
-        <h1 id="join-title" className="join-intro">
-          <span>Draw badly. Guess wildly.</span>
+        <h1
+          id="join-title"
+          className="join-intro"
+          aria-label="Draw badly. Guess wildly."
+        >
+          <a
+            href="#player-name"
+            aria-label="Let’s play"
+            title="Let’s play"
+            onClick={focusName}
+          />
           <DoodlePoster />
         </h1>
         <JoinForm {...props} />
@@ -73,13 +87,7 @@ export function JoinScreen(props: JoinProps) {
           <b>Keep the evidence.</b>
           <span>For legal reasons: art.</span>
         </p>
-        <a
-          href="#player-name"
-          onClick={(event) => {
-            event.preventDefault();
-            document.getElementById("player-name")?.focus();
-          }}
-        >
+        <a href="#player-name" onClick={focusName}>
           Let’s play <span aria-hidden>↗</span>
         </a>
       </section>

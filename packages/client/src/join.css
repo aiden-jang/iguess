@@ -46,9 +46,19 @@
   align-items: center;
 }
 .join-intro {
+  position: relative;
   margin: 0;
 }
-.join-intro > span,
+.join-intro a {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  outline-offset: 6px;
+}
+.join-intro a:is(:hover, :focus-visible) + .doodle-poster {
+  box-shadow: 5px 6px var(--offset);
+  border-color: var(--accent);
+}
 .mode-picker legend {
   position: absolute;
   clip-path: inset(50%);
@@ -429,6 +439,10 @@
     clip-path: inset(50%);
     overflow: hidden;
   }
+  .join-page[data-invited="true"] .join-intro a,
+  .join-layout:has(.returning-room) .join-intro a {
+    display: none;
+  }
   .join-input-row {
     padding-block: 2px;
   }
@@ -536,6 +550,9 @@
     height: 1px;
     clip-path: inset(50%);
     overflow: hidden;
+  }
+  .join-intro a {
+    display: none;
   }
   .join-card .join-form-aside {
     display: none;
