@@ -1,3 +1,4 @@
+import type { Award } from "@iguess/shared/awards";
 import type { useGameSocket } from "./useWebSocket";
 import type { roomView } from "./roomView";
 
@@ -9,6 +10,7 @@ export type RoomBannerProps = Pick<
   | "youAreWatching"
   | "soloWaiting"
   | "readyCount"
+  | "youAreReady"
   | "resultRanked"
   | "humans"
   | "watching"
@@ -22,6 +24,7 @@ export type RoomBannerProps = Pick<
     | "settings"
     | "updateSettings"
     | "startGame"
+    | "setReady"
     | "game"
     | "wordChoices"
     | "chooseWord"
@@ -29,6 +32,7 @@ export type RoomBannerProps = Pick<
     | "players"
   > & {
     isAIMode: boolean;
+    awards: Award[];
     youId?: string;
     effectiveMode: string;
     copyResults: () => Promise<void>;

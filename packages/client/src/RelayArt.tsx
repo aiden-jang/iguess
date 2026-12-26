@@ -85,3 +85,48 @@ export function SampleSnail() {
     </svg>
   );
 }
+
+export function Flight() {
+  return (
+    <svg
+      className="relay-flight"
+      viewBox="0 0 500 164"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path
+        strokeWidth="3.5"
+        strokeDasharray="7 10"
+        d="M9 124C27 40 182 59 161 122S53 84 211 65Q260 58 307 75"
+      />
+      <path
+        d="M292 62L449 13L391 143L348 85Z"
+        stroke="var(--print)"
+        fill="var(--sun)"
+        strokeWidth="5"
+      />
+      <path
+        d="M348 85L448 14L364 105L325 128Z"
+        stroke="var(--print)"
+        fill="#fff7e3"
+        strokeWidth="5"
+      />
+      <path
+        d="M326 125L330 104L349 85L448 14"
+        stroke="var(--print)"
+        fill="var(--vermilion)"
+        strokeWidth="4"
+      />
+      <path d="M341 98L348 85L437 21" stroke="var(--print)" strokeWidth="5" />
+      <path
+        d="M376 87l-1 3m28-18-1 3m-16 16q11 2 14-8"
+        stroke="var(--print)"
+        strokeWidth="5"
+      />
+      <path strokeWidth="5" d="M449 67l23-8m-31 24 21 3m-29 10 14 12" />
+    </svg>
+  );
+}

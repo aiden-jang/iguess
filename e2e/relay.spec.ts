@@ -238,6 +238,10 @@ test("six friends pass private assignments and reveal all six chains", async ({
             ).toBeVisible();
             await expect(late.locator("canvas")).toHaveCount(0);
             await expect(late.getByLabel("Your guess")).toHaveCount(0);
+            await late
+              .getByRole("checkbox", { name: "Reveal one pass at a time" })
+              .check();
+            await capture(late, "relay-private-wait");
           }
         } else {
           const guess = player.getByRole("textbox", { name: "Your guess" });

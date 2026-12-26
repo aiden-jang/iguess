@@ -69,3 +69,66 @@ test("human-only rounds cannot earn awards about the AI's guesses", () => {
   ];
   assert.deepEqual(awardsFor(rounds, players), []);
 });
+
+function art(drawerId: string, ...colors: string[]): Round {
+  return {
+    ...r(drawerId, "sun", null, false),
+    aiParticipated: false,
+    ops: colors.map((color, i) => ({
+      kind: "start",
+      point: { x: 0.5, y: 0.5 },
+      strokeId: String(i),
+      width: 3,
+      color,
+    })),
+  };
+}
+
+test("drawing awards credit actual artists, even with identical names", () => {
+  const rounds = [
+    art("a", "#fc2b23", "#369caa"),
+    art("b", ...Array(12).fill("#000000")),
+    art("ai-drawer", ...Array(50).fill("#000000")),
+  ];
+  rounds[0]!.ops!.push({
+    kind: "fill",
+    point: { x: 0, y: 0 },
+    strokeId: "fill",
+    color: "#fefefe",
+  });
+  const out = awardsFor(
+    rounds,
+    players.map((p) => ({ ...p, name: "Ann" })),
+  );
+  assert.deepEqual(
+    out.map((a) => [a.playerId, a.detail]),
+    [
+      ["a", "3 colors on “sun”"],
+      ["b", "12 strokes on “sun”"],
+    ],
+  );
+});
+
+test("brush packets, erasers and case changes cannot inflate drawing awards", () => {
+  const round = art("a", "#aaaaaa", "#AAAAAA", "#000000");
+  for (let i = 0; i < 16; i++)
+    round.ops!.push(
+      { kind: "move", strokeId: "2", points: [{ x: 0, y: 1 }] },
+      {
+        kind: "start",
+        width: 9,
+        point: { x: 0, y: 1 },
+        strokeId: String(i + 3),
+        erase: true,
+        color: "#ffffff",
+      },
+    );
+  assert.deepEqual(awardsFor([round], players), []);
+});
+
+test("equal work by different artists ties, even when one repeats it", () => {
+  const colors = ["#123123", "#456456", "#789789"];
+  const a = art("a", ...colors);
+  assert.equal(awardsFor([a, a], players).length, 1);
+  assert.deepEqual(awardsFor([a, a, art("b", ...colors)], players), []);
+});

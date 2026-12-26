@@ -52,3 +52,65 @@ test("evidence export survives missing previews long captions and a larger galle
       Buffer.from(result.base64, "base64"),
     );
 });
+
+test("a vertical Relay print keeps each pass, including a skipped drawing and its restart", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:33100/");
+  const strip = await page.evaluate(async () => {
+    const path = "/src/relayPrint.ts";
+    const { renderChain } = await import(path);
+    const drawing = (color: string) => ({
+      kind: "drawing",
+      ops: [{ kind: "fill", strokeId: "d", color, point: { x: 0, y: 0 } }],
+    });
+    const blob: Blob = await renderChain(
+      {
+        word: "The longest possible relay title".repeat(2),
+        entries: [
+          drawing("#EA6943"),
+          { kind: "guess", text: "A sunset" },
+          { kind: "skipped" },
+          { kind: "skipped" },
+          { ...drawing("#177360"), restart: "A change of plan" },
+          { kind: "guess", text: "Very long guess ".repeat(5) },
+        ],
+      },
+      (i: number) => ({
+        name: i === 0 ? "A very long artist name" : "Player " + (i + 1),
+      }),
+    );
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(bitmap, 0, 0);
+    const pixel = (y: number) => [...ctx.getImageData(670, y, 1, 1).data];
+    const result = {
+      type: blob.type,
+      width: bitmap.width,
+      height: bitmap.height,
+      first: pixel(540),
+      last: pixel(bitmap.height - 710),
+    };
+    canvas.style.width = "480px";
+    canvas.style.height = "auto";
+    canvas.id = "print-example";
+    document.body.replaceChildren(canvas);
+    return result;
+  });
+  expect(strip.type).toBe("image/png");
+  expect(strip.width).toBe(1080);
+  expect(strip.height).toBeGreaterThan(strip.width);
+  expect(strip.first).toEqual([234, 105, 67, 255]);
+  expect(strip.last).toEqual([23, 115, 96, 255]);
+  if (process.env.CAPTURE_UI_OUTPUT)
+    await page.locator("#print-example").screenshot({
+      path:
+        process.env.CAPTURE_UI_OUTPUT +
+        "/strip-" +
+        test.info().project.name +
+        ".png",
+    });
+});

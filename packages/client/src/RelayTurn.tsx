@@ -10,7 +10,8 @@ import {
 import type { RoomScreenProps } from "./Room";
 import { Countdown } from "./Countdown";
 import { Icon } from "./Icon";
-import { Mark } from "./RelayArt";
+import { Flight, Mark } from "./RelayArt";
+import { RelayRevealChoice } from "./RelayRevealChoice";
 import { RelayBoard } from "./RelayBoard";
 import { RelayChoices, RelayEntry } from "./RelayEntry";
 import "./relay-turn.css";
@@ -26,68 +27,25 @@ function Passes({ leg, passed, total }: ActiveRelay) {
         ))}
       </div>
       <span>
-        {passed} of {total} {leg < 0 ? "picked a word" : "passed"}
+        {passed} of {total} {leg < 0 ? "words picked" : "done"}
       </span>
     </div>
   );
 }
 
-function Flight() {
-  return (
-    <svg
-      className="relay-flight"
-      viewBox="0 0 500 164"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path
-        strokeWidth="3.5"
-        strokeDasharray="7 10"
-        d="M9 124C27 40 182 59 161 122S53 84 211 65Q260 58 307 75"
-      />
-      <path
-        d="M292 62L449 13L391 143L348 85Z"
-        fill="var(--panel)"
-        strokeWidth="5"
-      />
-      <path
-        d="M348 85L448 14L364 105L325 128Z"
-        fill="var(--sticker)"
-        strokeWidth="5"
-      />
-      <path
-        d="M326 125L330 104L349 85L448 14"
-        fill="var(--panel)"
-        strokeWidth="4"
-      />
-      <path d="M341 98L348 85L437 21" strokeWidth="6" />
-      <path strokeWidth="5" d="M449 67l23-8m-31 24 21 3m-29 10 14 12" />
-    </svg>
-  );
-}
-
-function waitingDetail({ assignment, passed, total, leg }: ActiveRelay) {
+function waitingDetail({ assignment, total, leg }: ActiveRelay) {
   if (assignment.kind === "watch")
-    return "Watch the reveal, then join the next relay.";
+    return "The passes are private. You’ll see every chain at the reveal.";
   const last = leg + 1 === total;
   if (assignment.kind === "missed")
     return last
-      ? "The reveal is up next."
-      : leg + 2 === total && total % 2 === 1
-        ? "You’ll be back in for the final drawing."
-        : "You’ll be back in on the next pass.";
-  const left = total - passed;
-  const count =
-    left === 1 ? "One more player to go." : left + " more players to go.";
-  const next = last
-    ? "The reveal is up next."
-    : leg % 2 === 0
-      ? "Guessing comes next."
-      : "You’ll draw next.";
-  return left > 0 ? count + " " + next : next;
+      ? "No drawing came through. The reveal is next."
+      : "No drawing came through. You’ll draw on the next leg.";
+  if (last) return "That’s the last pass. Get ready for the reveal.";
+  if (leg < 0) return "You’ll draw your word first. Keep it a secret.";
+  return leg % 2 === 0
+    ? "Next, guess someone else’s drawing."
+    : "Next, draw another player’s guess.";
 }
 
 export function RelayTurn({
@@ -130,6 +88,7 @@ export function RelayTurn({
       durationMs={duration}
     />
   );
+  const progress = <Passes {...state} />;
   const legLabel = (
     <span>
       Leg {leg + 1} of {total}
@@ -139,20 +98,26 @@ export function RelayTurn({
   if (assignment.kind === "draw") {
     return (
       <>
-        <div className="relay-turn">
+        <div className="relay-turn" data-long={assignment.prompt.length > 22}>
           <div>
-            <p className="turn-meta">Drawing Relay / {legLabel}</p>
+            <p className="turn-meta">
+              <Icon name="lock" />{" "}
+              {assignment.restart ? "Fresh prompt" : "Private prompt"} ·{" "}
+              {legLabel}
+            </p>
             <h1
               ref={title}
               tabIndex={-1}
               aria-label={`Draw “${assignment.prompt}”`}
             >
-              {assignment.prompt}
+              <bdi>{assignment.prompt}</bdi>
             </h1>
             <p className="relay-lead">
               {assignment.restart
-                ? "The previous guess was missed. The relay continues with a fresh word."
-                : "Draw this prompt. Then pass it on."}
+                ? "Missed guess. Draw this fresh prompt."
+                : leg + 1 === total
+                  ? "Draw the last picture in this chain."
+                  : "Pass only the picture."}
             </p>
           </div>
           <div className="relay-step">{timer}</div>
@@ -168,23 +133,15 @@ export function RelayTurn({
             send: (op) =>
               socket.send({ type: "relay", id, leg, action: "ink", op }),
             pass: () => pass(),
-            progress: (
-              <p className="relay-progress" role="status">
-                {state.passed} of {total} players have passed
-              </p>
-            ),
+            progress,
             backlog: socket.socketBacklog,
           }}
         />
-        <p className="relay-foot">
-          Everyone plays at once. Keep your prompt to yourself.
-        </p>
       </>
     );
   }
 
   const entry = { draftKey: `${room}:${id}:${leg}`, canSend, pending };
-  const progress = <Passes {...state} />;
   if (assignment.kind === "choose") {
     return (
       <section className="relay-pick">
@@ -197,9 +154,7 @@ export function RelayTurn({
         <h1 ref={title} tabIndex={-1}>
           Pick your <Mark>starting word.</Mark>
         </h1>
-        <p className="lede">
-          You’ll draw it first. Everyone else finds out at the reveal.
-        </p>
+        <p className="lede">Draw it first. Pass only the picture.</p>
         <RelayChoices
           words={assignment.words}
           canSend={canSend}
@@ -221,7 +176,7 @@ export function RelayTurn({
       </section>
     );
   }
-  const action = leg < 0 ? "Pick a word" : leg % 2 === 0 ? "Draw" : "Guess";
+  const action = leg < 0 ? "Word pick" : leg % 2 === 0 ? "Drawing" : "Guessing";
   const meta = (
     <div className="lineup">
       <p className="eyebrow">
@@ -231,7 +186,13 @@ export function RelayTurn({
             <em aria-hidden />
           </>
         )}
-        {kind === "watch" ? "Watching" : action}
+        {kind === "guess" ? (
+          <>
+            <Icon name="lock" /> Private guess
+          </>
+        ) : (
+          action
+        )}
       </p>
       {timer}
     </div>
@@ -290,6 +251,7 @@ export function RelayTurn({
             time runs out.
           </p>
         </div>
+        <RelayRevealChoice />
       </div>
     </section>
   );

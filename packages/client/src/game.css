@@ -385,39 +385,6 @@
   font-size: 12px;
   line-height: 1.5;
 }
-.drawing-replay {
-  min-width: 0;
-  background: white;
-}
-.drawing-replay > canvas {
-  display: block;
-  width: min(100%, 340px);
-  height: auto;
-  margin: auto;
-}
-.replay-controls {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding-block: 8px;
-}
-.drawing-card .replay-controls button {
-  width: auto;
-  margin: 0;
-  padding: 8px;
-  font-size: 12px;
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  min-height: 44px;
-}
-.replay-controls input[type="range"] {
-  flex: 1;
-  min-width: 0;
-  width: 30px;
-  accent-color: #556580;
-  min-height: 28px;
-}
 .app-layout[data-phase="ended"] {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -625,9 +592,6 @@ html[data-motion="false"] .confetti-piece {
   }
   .app-layout[data-phase="ended"] .chat-disclosure[open] .chat-content {
     height: min(35dvh, 300px);
-  }
-  .drawing-replay > canvas {
-    width: min(100%, 220px);
   }
 }
 @media (max-width: 880px) and (max-height: 740px) {

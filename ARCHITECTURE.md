@@ -33,10 +33,10 @@ Room effects have separate owners:
 - `usePreference` and `FeedbackSettings`: synchronized browser-local sound, haptics and motion choices.
 - `useRoomViewport`: keeps composition inside a reduced visual viewport when a mobile keyboard opens.
 - `useRoundGallery`: render finished drawings and stroke replays from the room archive. The live AI bubble uses explicitly marked guesses.
-- `useRoomSharing`: invitations and copied results, including pending requests and selectable link recovery.
-- `useEvidenceSharing`: gallery image preparation, downloads and native sharing from a fresh click; stale work cannot download after leaving or starting another gallery.
-- `Replay`: one-pass stroke playback with pause, restart, progress and background-tab pause.
-- `evidenceCard`: bounded image export with artist captions and missing-preview fallbacks; `share.ts` owns file capability checks and delivery.
+- `useRoomSharing` handles invitations, copied results and preparing a gallery print. The default includes the final scores and awards. A custom collage preserves pick order and omits the standings and awards.
+- `SavePrint` ties the prepared file to the gallery, selection or revealed chain. A fresh click shares it. Changing the selection or leaving prevents a late download.
+- `Replay` and `replayPlayer` pace strokes by distance. Partial strokes stay on a preview canvas. Long recordings use at most three checkpoints of pixels and pen state for backward seeks. Hidden tabs pause playback.
+- `canvasExport` renders individual drawings at board resolution. `evidenceCard` composes a gallery print from thumbnails. `relayPrint` renders the original passes to a vertical strip. All three run locally.
 - `useChatDraft`: session-scoped unsent chat, preserved across refresh and cleared after sending.
 - `useDrawingShortcuts`: drawing-area shortcuts that leave text fields and dialogs alone.
 - `useGameSocket`: composes transport, state and outgoing actions. `roomTransport` owns retries and listeners; `roomMessages` reduces checked server messages. Drawing subscriptions bypass React state.
@@ -116,7 +116,9 @@ All seats choose a word, then work in parallel on alternating draw and guess leg
 The server checks the relay ID, leg and sender before accepting each action.
 
 `RelayRoom` sends each assignment privately. Shared progress contains counts and deadlines,
-and completed chains can be requested individually only after the relay ends. Late joiners
+and completed chains can be requested individually only after the relay ends.
+The incremental reveal is a local viewing preference. It hides future passes
+and withholds the replay and export controls until the whole chain is shown. Late joiners
 wait for the reveal. The room checkpoint includes submitted entries, private ink, and the
 remaining deadline. Ink limits cap both recovery storage and reveal message sizes. The
 existing AI engine and its single public canvas are separate from relay play.

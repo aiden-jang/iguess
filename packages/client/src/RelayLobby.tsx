@@ -7,6 +7,7 @@ import {
 import type { RoomScreenProps } from "./Room";
 import { AvatarFace } from "./AvatarFace";
 import { Icon } from "./Icon";
+import { RelayRevealChoice } from "./RelayRevealChoice";
 import { Mark, SampleSnail, Swoop } from "./RelayArt";
 import "./relay-lobby.css";
 
@@ -64,6 +65,7 @@ export function RelayLobby({ socket }: Pick<RoomScreenProps, "socket">) {
             <>See what survives {participants.length} passes.</>
           )}
         </p>
+        <RelayRevealChoice />
       </div>
       <section className="relay-ready" aria-labelledby="relay-players">
         <div className="lineup">

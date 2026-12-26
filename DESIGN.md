@@ -77,6 +77,14 @@ the next guess visible during replay.
 Show the outcome, final standings, rematch and sharing actions together. Keep ties,
 team results, empty rounds and zero scores accurate. Identify each artist in the
 exhibition and keep replay and export available. Ground awards in game events.
+Keep final scores and names stable while showing live rematch readiness.
+Show drawing awards only after the full gallery has arrived.
+
+Let players reveal a Relay chain one pass at a time or see the ending immediately.
+A chain print includes every pass, even a missed pass or a replacement prompt.
+Let players save a drawing at its original resolution or pick a collage in print
+order. Make the quick save limit visible for larger games. Keep all image
+creation local and leave room codes out of shared result filenames.
 
 ## Voice
 

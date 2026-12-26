@@ -24,7 +24,7 @@
 .relay-main h1 strong {
   color: var(--accent-2);
 }
-.relay-main h1:focus:not(:focus-visible) {
+.relay-main h1[tabindex="-1"]:focus {
   outline: none;
 }
 .relay-lead,
@@ -74,12 +74,29 @@
   gap: 14px;
 }
 .relay-turn h1 {
-  font-size: clamp(1.45rem, 2.3vw, 1.875rem);
-  letter-spacing: -0.045em;
-  font-weight: 540;
+  text-wrap: pretty;
+  font-weight: 640;
 }
 .relay-turn .turn-meta {
-  margin-bottom: 7px;
+  margin-bottom: 4px;
+  font-weight: 640;
+  color: var(--accent);
+}
+.relay-turn .turn-meta span {
+  display: inline;
+  white-space: nowrap;
+}
+.relay-turn .turn-meta .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+.relay-board-actions .relay-passes {
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.relay-board-actions .relay-ticks {
+  max-width: 115px;
 }
 .relay-turn .relay-lead {
   font-size: 12px;
@@ -115,11 +132,6 @@
   align-items: center;
   gap: 12px;
 }
-.relay-board-actions .relay-progress {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
 .relay-board-actions .relay-primary {
   padding: 12px 22px;
   font-size: 14px;
@@ -127,12 +139,6 @@
 .relay-board-actions .relay-primary .ui-icon {
   margin-left: 20px;
   transform: rotate(45deg);
-}
-.relay-foot {
-  text-align: center;
-  color: var(--muted);
-  margin: 16px 0 0;
-  font-size: 12px;
 }
 @media (max-width: 880px) {
   .relay-room {
@@ -155,12 +161,11 @@
   .relay-board-actions .relay-primary .ui-icon {
     margin-left: 8px;
   }
-  .relay-foot,
-  .relay-board-actions .relay-progress {
-    font-size: 11px;
+  .relay-board-actions .relay-passes {
+    font-size: 12px;
   }
-  .relay-foot {
-    margin-top: 12px;
+  .relay-board-actions .relay-ticks {
+    max-width: 95px;
   }
 }
 @media (max-width: 620px) and (max-height: 650px) {
@@ -170,9 +175,7 @@
   .relay-drawing-tools .relay-board {
     height: clamp(150px, calc(100dvh - 390px), 265px);
   }
-  .relay-foot {
-    margin-top: 8px;
-  }
+
   .relay-workspace:has(.relay-drawing-tools) {
     padding-top: 8px;
     gap: 8px;
@@ -186,13 +189,10 @@
 }
 
 @media (max-height: 540px) and (orientation: landscape) {
-  .relay-turn .turn-meta span {
-    display: inline;
-  }
   .relay-turn .turn-meta {
     margin-bottom: 0;
   }
-  .relay-foot {
+  .relay-turn .relay-lead {
     display: none;
   }
   .relay-main:where(:not(.relay-studio)) {
@@ -215,5 +215,42 @@
   .relay-board-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+.relay-choice {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.relay-choice input {
+  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .relay-turn h1 {
+    font-size: 21px;
+  }
+  .relay-turn[data-long="true"] h1 {
+    font-size: 16px;
+  }
+  .relay-turn[data-long="true"] .relay-lead {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  .relay-turn h1 {
+    font-size: 18px;
+  }
+}
+@media (max-height: 540px) and (max-width: 645px) {
+  .relay-room .avatar-stack {
+    display: none;
   }
 }

@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PlayerInfo } from "@iguess/shared";
-import { resultsText, type Standings } from "./share";
+import { resultsText, scoreLine, type Standings } from "./share";
 import { copyText, inviteLink } from "./roomLinks";
 import { getStreak } from "./playerStats";
 import type { GalleryShot } from "./EndScreen";
 import { useRoomInvite } from "./useRoomInvite";
-import { useEvidenceSharing } from "./useEvidenceSharing";
+import type { Award } from "@iguess/shared/awards";
+import { drawingFilename } from "./downloadName";
+import { renderEvidencePng } from "./evidenceCard";
 
 type Props = {
   room: string;
@@ -14,6 +16,7 @@ type Props = {
   modeLabel: string;
   standings: Standings;
   gallery: GalleryShot[];
+  awards: Award[];
   players: PlayerInfo[];
   showToast: (message: string) => void;
 };
@@ -24,6 +27,7 @@ export function useRoomSharing({
   modeLabel,
   standings,
   gallery,
+  awards,
   players,
   showToast,
 }: Props) {
@@ -45,7 +49,21 @@ export function useRoomSharing({
     const timer = setTimeout(() => setResultsCopied(false), 1800);
     return () => clearTimeout(timer);
   }, [resultsCopied]);
-  const evidence = useEvidenceSharing(room, gallery, players, standings);
+  const prepareEvidence = async (selected?: GalleryShot[]) => {
+    const items = (selected ?? gallery).map((item) => ({
+      ...item,
+      artist: item.artist ?? players.find((p) => p.id === item.drawerId)?.name,
+    }));
+    // A hand-picked print only credits the selected drawings.
+    const blob = await renderEvidencePng(
+      items,
+      selected ? "" : scoreLine(standings),
+      selected ? [] : awards,
+    );
+    return new File([blob], drawingFilename("evidence", ""), {
+      type: "image/png",
+    });
+  };
 
   const resultSummary = (): string =>
     resultsText(standings, {
@@ -73,7 +91,7 @@ export function useRoomSharing({
     resultsCopied,
     resultsFallback,
     copyResults,
-    ...evidence,
+    prepareEvidence,
     resultSummary,
   };
 }

@@ -1,11 +1,12 @@
-import { isAI } from "./roomView";
 import { useRef, useState } from "react";
 import type { DrawOp, PlayerInfo } from "@iguess/shared";
-import type { Award } from "@iguess/shared/awards";
-import type { EvidenceItem } from "./evidenceCard";
+import { PRINT_LIMIT, type EvidenceItem } from "./evidenceCard";
 import { DrawingThumbnail } from "./DrawingThumbnail";
-import { Replay } from "./Replay";
+import { renderDrawing, saveCanvasPng } from "./canvasExport";
+import { isAI } from "./roomView";
+import { GalleryReplay } from "./GalleryReplay";
 import { Icon } from "./Icon";
+import { SavePrint } from "./SavePrint";
 import "./exhibition.css";
 
 /** A finished turn: the still for sharing, plus the strokes so it can be replayed. */
@@ -18,12 +19,8 @@ export interface GalleryShot extends EvidenceItem {
 
 interface EndScreenProps {
   gallery: GalleryShot[];
-  awards: Award[];
-  onSave: () => Promise<string | void> | string | void;
-  onShare: () => Promise<string | void>;
-  canShare: boolean;
+  prepare: (selected?: GalleryShot[]) => Promise<File>;
   blankRounds?: number;
-  saving: boolean;
   players: PlayerInfo[];
   status?: "loading" | "complete" | "incomplete";
 }
@@ -31,16 +28,18 @@ interface EndScreenProps {
 export function EndScreen({
   gallery,
   blankRounds = 0,
-  awards,
-  onSave,
-  onShare,
-  canShare,
-  saving,
+  prepare,
   players,
   status,
 }: EndScreenProps) {
-  const [shareMessage, setShareMessage] = useState("");
+  const [error, setError] = useState("");
   const [replay, setReplay] = useState<GalleryShot | null>(null);
+  const [picks, setPicks] = useState<GalleryShot[] | null>(null);
+  const selection = picks?.every((item) => gallery.includes(item))
+    ? picks
+    : null;
+  const current = replay ? gallery.indexOf(replay) : -1;
+  const button = useRef<HTMLButtonElement | null>(null);
   const strip = useRef<HTMLDivElement>(null);
   function move(direction: number) {
     const row = strip.current;
@@ -50,6 +49,20 @@ export function EndScreen({
     const step =
       second.getBoundingClientRect().left - first.getBoundingClientRect().left;
     row.scrollBy({ left: direction * step });
+  }
+  function closeReplay() {
+    setReplay(null);
+    button.current?.focus();
+    button.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function save(item: GalleryShot) {
+    setError("");
+    try {
+      if (saveCanvasPng(renderDrawing(item.ops), item.index)) return;
+    } catch {
+      /* Report an unavailable canvas below. */
+    }
+    setError("Couldn’t save this drawing. Please try again.");
   }
   if (status === "loading" && gallery.length === 0)
     return (
@@ -74,9 +87,9 @@ export function EndScreen({
     );
   return (
     <section className="results-gallery" aria-label="Finished drawings">
-      <div className="gallery-heading">
-        <h2>The exhibition</h2>
-        {gallery.length > 1 && (
+      <div className="gallery-heading" data-choosing={!!selection}>
+        <h2>{selection ? "Your collage" : "The exhibition"}</h2>
+        {gallery.length > 1 && !selection && (
           <div className="gallery-nav">
             <button aria-label="Previous drawing" onClick={() => move(-1)}>
               <Icon name="left" />
@@ -87,48 +100,44 @@ export function EndScreen({
           </div>
         )}
         <div className="gallery-actions">
-          <button
-            className="lift gallery-save"
-            aria-label={saving ? "Preparing image…" : "Save the evidence"}
-            disabled={saving || status === "loading"}
-            onClick={async () => {
-              setShareMessage("");
-              try {
-                setShareMessage((await onSave()) || "");
-              } catch {
-                setShareMessage(
-                  "Couldn’t prepare the image. Please try again.",
-                );
-              }
-            }}
-            title={
-              gallery.length > 8
-                ? "The share image includes the first eight drawings. All drawings stay in this room."
-                : "Save the finished drawings in one image"
-            }
-          >
-            <Icon name="save" />
-            <span>{saving ? "Preparing image…" : "Save the evidence"}</span>
-          </button>
-          {canShare && (
+          {gallery.length > 1 && (
             <button
+              type="button"
               className="lift"
-              disabled={saving}
-              onClick={async () => setShareMessage((await onShare()) || "")}
+              disabled={status === "loading"}
+              onClick={() => {
+                setReplay(null);
+                setPicks(selection ? null : []);
+              }}
             >
-              Share image
+              {selection ? "Done" : "Choose drawings"}
             </button>
           )}
-          {gallery.length > 8 && (
-            <small className="share-limit">
-              First 8 of {gallery.length} drawings in the image.
-            </small>
-          )}
-          <p className="share-feedback" role="status">
-            {shareMessage}
-          </p>
+          <SavePrint
+            source={selection ?? gallery}
+            prepare={() => prepare(selection ?? undefined)}
+            label={selection ? "Save collage" : "Save the evidence"}
+            disabled={status === "loading" || selection?.length === 0}
+          />
         </div>
+        {selection ? (
+          <small role="status" className="share-limit">
+            {selection.length} of {Math.min(gallery.length, PRINT_LIMIT)}{" "}
+            picked.{" "}
+            {selection.length === PRINT_LIMIT
+              ? "Remove one to pick another."
+              : "Pick in print order."}
+          </small>
+        ) : (
+          gallery.length > PRINT_LIMIT && (
+            <small className="share-limit">
+              Quick save includes the first {PRINT_LIMIT} of {gallery.length}.
+              Choose drawings for a custom collage.
+            </small>
+          )
+        )}
       </div>
+      {error && <p role="alert">{error}</p>}
       {status === "loading" && (
         <p className="blank-round-note" role="status">
           Loading more drawings…
@@ -146,65 +155,106 @@ export function EndScreen({
           contribution.
         </p>
       )}
-      <div className="gallery-strip" data-count={gallery.length} ref={strip}>
-        {gallery.map((g, i) => (
-          <figure key={g.index} className="drawing-card">
-            <div className="exhibit-art">
-              <span className="sr-only">Exhibit {i + 1}</span>
-              {replay === g ? (
-                <Replay ops={g.ops} size={200} aspectRatio={g.aspectRatio} />
-              ) : (
-                <DrawingThumbnail src={g.png} word={g.word} />
-              )}
-            </div>
-            <figcaption>
-              <strong className="exhibit-word">{g.word}</strong>
-              <span className="exhibit-artist">
-                {isAI(g.drawerId)
-                  ? "A curated doodle from the machine"
-                  : `by ${g.artist ?? players.find((player) => player.id === g.drawerId)?.name ?? "an uncredited artist"}`}
-              </span>
-              <button
-                className="exhibit-replay"
-                aria-pressed={replay === g}
-                aria-label={`${replay === g ? "Show still" : "Replay"}: ${g.word}`}
-                onClick={() => setReplay(replay === g ? null : g)}
-                title={
-                  replay === g
-                    ? "show the finished drawing"
-                    : "watch it being drawn"
-                }
-              >
-                <Icon name={replay === g ? "close" : "play"} />
-              </button>
-              {g.aiParticipated === false ? (
-                <p>
-                  {isAI(g.drawerId) ? "Drawn by AI" : "Human-made. Somehow."}
-                </p>
-              ) : g.right ? (
-                <p className="exhibit-right">
-                  <Icon name="check" /> The AI got it. Credit where due.
-                </p>
-              ) : g.guess ? (
-                <p>The machine: &ldquo;{g.guess}&rdquo;</p>
-              ) : (
-                <p>AI: no comment. Probably for the best.</p>
-              )}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      {awards.length > 0 && (
-        <ul className="gallery-awards" aria-label="Game awards">
-          {awards.map((a) => (
-            <li key={a.title}>
-              <span>{a.title}</span>
-              <strong>{a.who}</strong>
-              <span>{a.detail}</span>
-            </li>
-          ))}
-        </ul>
+      {current >= 0 && (
+        <GalleryReplay
+          gallery={gallery}
+          current={current}
+          close={closeReplay}
+          save={save}
+          onChange={setReplay}
+        />
       )}
+      <div
+        className="gallery-strip"
+        data-count={gallery.length}
+        data-choosing={!!selection}
+        ref={strip}
+      >
+        {gallery.map((g, i) => {
+          const position = selection?.indexOf(g) ?? -1;
+          const artist =
+            g.artist ??
+            players.find((p) => p.id === g.drawerId)?.name ??
+            (isAI(g.drawerId) ? "AI" : "an uncredited artist");
+          return (
+            <figure key={g.index} className="drawing-card">
+              <div className="exhibit-art">
+                <span className="sr-only">Exhibit {i + 1}</span>
+                <DrawingThumbnail src={g.png} word={g.word} />
+              </div>
+              <figcaption>
+                <strong className="exhibit-word">
+                  <bdi>{g.word}</bdi>
+                </strong>
+                <span className="exhibit-artist">
+                  by <bdi>{artist}</bdi>
+                </span>
+                {selection ? (
+                  <button
+                    className="exhibit-pick"
+                    type="button"
+                    aria-label={`Pick ${i + 1}: ${g.word} by ${artist}${position < 0 ? "" : `, print position ${position + 1}`}`}
+                    aria-pressed={position !== -1}
+                    disabled={
+                      position === -1 && selection.length === PRINT_LIMIT
+                    }
+                    onClick={() =>
+                      setPicks(
+                        position === -1
+                          ? [...selection, g]
+                          : selection.filter((shot) => shot !== g),
+                      )
+                    }
+                  >
+                    <span>{position !== -1 ? position + 1 : "+"}</span>
+                  </button>
+                ) : (
+                  <div className="exhibit-buttons">
+                    <button
+                      type="button"
+                      title="Save drawing"
+                      aria-label={`Save drawing: ${g.word}`}
+                      onClick={() => save(g)}
+                    >
+                      <Icon name="save" />
+                    </button>
+                    <button
+                      className="exhibit-replay"
+                      type="button"
+                      title={
+                        current === i ? "Close replay" : "Watch it being drawn"
+                      }
+                      aria-label={`${current === i ? "Close replay" : "Replay"}: ${g.word}`}
+                      aria-pressed={current === i}
+                      onClick={(event) => {
+                        if (current === i) {
+                          setReplay(null);
+                          return;
+                        }
+                        button.current = event.currentTarget;
+                        setReplay(g);
+                      }}
+                    >
+                      <Icon name={current === i ? "close" : "play"} />
+                    </button>
+                  </div>
+                )}
+                {g.aiParticipated === false ? null : g.right ? (
+                  <p className="exhibit-right">
+                    <Icon name="check" /> The AI got it.
+                  </p>
+                ) : g.guess ? (
+                  <p>
+                    The machine guessed <q dir="auto">{g.guess}</q>
+                  </p>
+                ) : (
+                  <p>AI: no comment. Probably for the best.</p>
+                )}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
     </section>
   );
 }

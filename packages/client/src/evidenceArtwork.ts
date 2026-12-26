@@ -136,7 +136,7 @@ export function heading(
     );
 
   const compact = width < 900;
-  typeStyle(ctx, compact ? 40 : 63, 620, ink, "Inter", -0.057);
+  typeStyle(ctx, compact ? 40 : 63, 650, ink, "Fredoka", -0.032);
   const title = "The exhibition.";
   const span = Math.min(ctx.measureText(title).width, compact ? 263 : 460);
   ctx.fillText(title, 42, 140, span);

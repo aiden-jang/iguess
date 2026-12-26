@@ -1,5 +1,5 @@
 export function drawingFilename(
-  kind: "drawing" | "evidence",
+  kind: "drawing" | "evidence" | "relay",
   room: string,
   at = new Date(),
 ): string {

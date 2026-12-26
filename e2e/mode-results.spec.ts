@@ -100,6 +100,18 @@ test("rejoining a finished Classic game preserves the results for everyone", asy
     const download = guest.waitForEvent("download");
     await guest.getByRole("button", { name: "Save the evidence" }).click();
     expect((await download).suggestedFilename()).toMatch(/\.png$/);
+    await page.getByText("Game settings", { exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Game length" })
+      .selectOption("r3");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await guest
+      .getByRole("button", { name: "Ready to play", exact: true })
+      .click();
+    await expect(
+      page.getByText("1 of 1 guest ready", { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator(".result-podium li")).toHaveCount(2);
     await page.getByRole("button", { name: "Play again" }).click();
     await expect(
       page.getByRole("heading", { name: "Pick your next masterpiece." }),

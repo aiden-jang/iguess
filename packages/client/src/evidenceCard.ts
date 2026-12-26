@@ -1,4 +1,5 @@
 import type { Award } from "@iguess/shared/awards";
+import { encodePng } from "./canvasPng";
 import { isAI } from "./roomView";
 import {
   accent,
@@ -24,9 +25,9 @@ export interface EvidenceItem {
   drawerId?: string | null;
 }
 
+export const PRINT_LIMIT = 8;
 const cell = 260;
 const columnStep = 280;
-const rowStep = 400;
 const correct = "#237453";
 
 async function loadImage(src: string) {
@@ -111,6 +112,7 @@ function paintCaptions(ctx: CanvasRenderingContext2D, item: EvidenceItem) {
   );
   ctx.textAlign = "left";
 
+  if (!guessing && !isAI(item.drawerId)) return;
   const x = guessing ? 38 : 2;
   if (guessing) guessFace(ctx, 1, 317, right);
   typeStyle(ctx, 20, 500, right ? correct : muted, "Inter", -0.028);
@@ -130,7 +132,12 @@ export async function renderEvidencePng(
   subtitle: string,
   awards: Award[] = [],
 ): Promise<Blob> {
-  const shown = items.slice(0, 8);
+  const shown = items.slice(0, PRINT_LIMIT);
+  const rowStep = shown.every(
+    (item) => item.aiParticipated === false && !isAI(item.drawerId),
+  )
+    ? 350
+    : 400;
   const cols = Math.min(4, Math.max(1, shown.length));
   const rows = Math.ceil(shown.length / cols);
   const width = Math.max(640, cols * columnStep + 68);
@@ -175,10 +182,5 @@ export async function renderEvidencePng(
       width - 88,
     );
   }
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("encode failed"))),
-      "image/png",
-    );
-  });
+  return encodePng(canvas);
 }

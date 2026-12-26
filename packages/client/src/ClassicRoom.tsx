@@ -3,7 +3,7 @@ import { useRoomSharing } from "./useRoomSharing";
 import { useRoundGallery } from "./useRoundGallery";
 import { useGameFeedback } from "./useGameFeedback";
 import { RoomBanner } from "./RoomBanner";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { RoomScreenProps } from "./Room";
 import { isAI, playerName, roomView } from "./roomView";
 import { useWakeLock } from "./useWakeLock";
@@ -112,6 +112,13 @@ export function ClassicRoom({
       : Array.from({ length: game?.wordLength ?? 0 }, () => "");
 
   const modeMeta = MODES.find((m) => m.value === effectiveMode);
+  const awards = useMemo(
+    () =>
+      galleryReady && socket.galleryStatus === "complete"
+        ? awardsFor(gallery, resultPlayers)
+        : [],
+    [galleryReady, socket.galleryStatus, gallery, resultPlayers],
+  );
   const sharing = useRoomSharing({
     room,
     ended: phase === "ended",
@@ -124,6 +131,7 @@ export function ClassicRoom({
       teamScore: game?.teamScore,
     },
     gallery,
+    awards,
     players: resultPlayers,
     showToast,
   });
@@ -153,6 +161,7 @@ export function ClassicRoom({
         onLeave={onLeave}
       >
         <Scoreboard
+          livePlayers={phase === "ended" ? players : undefined}
           ranked={phase === "ended" ? resultRanked : ranked}
           game={game}
           youId={you?.id ?? null}
@@ -165,7 +174,7 @@ export function ClassicRoom({
         ref={main}
         id="room-main"
         tabIndex={-1}
-        aria-label="Drawing board"
+        aria-label={phase === "ended" ? "Game results" : "Drawing board"}
         className="pane-canvas"
       >
         <RoomBanner
@@ -196,6 +205,9 @@ export function ClassicRoom({
             players,
             wordLetters,
             resultRanked,
+            awards,
+            youAreReady,
+            setReady,
             youId: you?.id,
           }}
         />
@@ -240,12 +252,8 @@ export function ClassicRoom({
             gallery={gallery}
             blankRounds={blankRounds}
             players={resultPlayers}
-            awards={galleryReady ? awardsFor(gallery, resultPlayers) : []}
             status={galleryReady ? socket.galleryStatus : "loading"}
-            onSave={sharing.saveEvidence}
-            onShare={sharing.shareEvidence}
-            canShare={sharing.canShareEvidence}
-            saving={sharing.savingEvidence}
+            prepare={sharing.prepareEvidence}
           />
         )}
       </main>

@@ -1,0 +1,105 @@
+.drawing-replay {
+  min-width: 0;
+  container-type: inline-size;
+}
+.drawing-replay > canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+  object-fit: contain;
+  forced-color-adjust: none;
+}
+.replay-controls {
+  display: flex;
+  gap: 14px;
+  padding: 10px 14px;
+  align-items: center;
+  border-top: 2px solid var(--line);
+  color: var(--ink);
+  background: var(--panel);
+}
+.replay-controls :is(button, select) {
+  height: 44px;
+  background: var(--panel);
+  color: inherit;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding-inline: 8px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.replay-controls button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  border-radius: 50%;
+}
+.replay-controls button:first-child {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 2px 2px var(--offset);
+}
+.replay-controls button:first-child .ui-icon {
+  fill: currentColor;
+  stroke-width: 3;
+}
+.replay-controls :is(button, select):hover {
+  box-shadow: 2px 3px var(--offset);
+}
+.replay-controls input[type="range"] {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+  width: 0;
+  height: 44px;
+  cursor: pointer;
+}
+.replay-progress {
+  width: 4.5ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (forced-colors: none) {
+  .replay-controls input[type="range"] {
+    appearance: none;
+    background:
+      linear-gradient(
+          to right,
+          var(--accent) var(--position),
+          transparent var(--position)
+        )
+        center/100% 6px no-repeat,
+      linear-gradient(var(--muted), var(--muted)) center/100% 2px no-repeat;
+  }
+  .replay-controls input::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--sun);
+    border: 2px solid var(--print);
+  }
+  .replay-controls input::-moz-range-thumb {
+    background: var(--sun);
+    border: 2px solid var(--print);
+  }
+}
+@container (max-width: 415px) {
+  .replay-controls {
+    gap: 8px;
+    padding: 8px;
+  }
+  .replay-controls select {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 340px) {
+  .replay-progress {
+    display: none;
+  }
+}

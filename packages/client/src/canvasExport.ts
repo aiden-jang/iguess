@@ -1,4 +1,19 @@
+import type { DrawOp } from "@iguess/shared";
+import { BOARD_WIDTH, BOARD_HEIGHT } from "@iguess/shared/strokePath";
+import { paintOp, newStrokeStates } from "./paint";
 import { drawingFilename } from "./downloadName";
+
+// Play at board resolution before compositing so fills and erasers match the original.
+export function renderDrawing(ops: DrawOp[], width = BOARD_WIDTH) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = BOARD_HEIGHT;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Canvas unavailable");
+  const states = newStrokeStates();
+  for (const op of ops) paintOp(ctx, op, states, width, BOARD_HEIGHT);
+  return canvas;
+}
 
 // Turning the live board into something you can keep: a full-size download, and the small
 // thumbnail the gallery and the share card are built from. Both paint white behind it, because

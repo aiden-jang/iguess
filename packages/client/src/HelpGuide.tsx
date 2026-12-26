@@ -52,8 +52,9 @@ export function HelpGuide({ onClose }: { onClose: () => void }) {
           <li>
             <strong>Keep the evidence.</strong>
             <span>
-              At the end, replay drawings or share the gallery. Your reputation
-              is a separate matter.
+              At the end, save a drawing or choose up to eight for a collage.
+              Pick them in print order. Use the replay slider or arrow keys to
+              revisit a stroke. Save before the host starts a rematch.
             </span>
           </li>
         </ol>
@@ -73,8 +74,9 @@ export function HelpGuide({ onClose }: { onClose: () => void }) {
         <p>
           In a room of 3–8 friends, pick one of three suggested words or write
           your own short phrase, then draw it. Pass drawings and guesses around
-          the room until each chain comes back. The reveal shows every step and
-          lets you replay the drawings.
+          the room until each chain comes back. Reveal one pass at a time to
+          keep the ending a surprise. Once the chain is open, replay any drawing
+          or save the whole chain as an image.
         </p>
         <h3>Room etiquette</h3>
         <p>

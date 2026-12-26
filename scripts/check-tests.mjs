@@ -6,8 +6,8 @@ if (!pnpm) throw new Error("Run via pnpm run check-tests");
 
 const FLOORS = {
   "@iguess/ai-worker": 50,
-  "@iguess/client": 97,
-  "@iguess/game-server": 217,
+  "@iguess/client": 100,
+  "@iguess/game-server": 220,
 };
 
 const problems = [];

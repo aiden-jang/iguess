@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect } from "./fixtures";
+import { expect, test } from "./fixtures";
 import { capture } from "./visualProbe";
 
 export async function checkRelayReveal(
@@ -31,6 +31,42 @@ export async function checkRelayReveal(
     page.getByText("Pass 6 from player 6", { exact: true }).last(),
   ).toBeVisible();
   await capture(page, "relay-reveal");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save chain", exact: true }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^iguess-relay-.*\.png$/);
+  if (process.env.CAPTURE_UI_OUTPUT)
+    await download.saveAs(
+      `${process.env.CAPTURE_UI_OUTPUT}/relay-chain-${test.info().project.name}.png`,
+    );
+  await late.bringToFront();
+  await late.getByRole("button", { name: "Reveal pass 1" }).click();
+  await expect(
+    late.getByRole("list", { name: "Passes in order" }).getByRole("listitem"),
+  ).toHaveCount(1);
+  await expect(
+    late.getByText("Pass 2 from player 2", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    late.getByRole("button", { name: /^Replay|^Save chain/ }),
+  ).toHaveCount(0);
+  await capture(late, "relay-step");
+  await late.getByRole("button", { name: "Reveal pass 2" }).click();
+  await expect(
+    late.getByRole("region", { name: "Chain summary" }),
+  ).toContainText("Pass 2 from player 2");
+  await late.getByRole("button", { name: "Previous pass" }).click();
+  await expect(
+    late.getByText("Pass 2 from player 2", { exact: true }),
+  ).toHaveCount(0);
+  await late.getByRole("button", { name: "Next chain" }).click();
+  await expect(late.getByText(customWord, { exact: true })).toBeVisible();
+  await expect(
+    late.getByRole("button", { name: "Reveal pass 1" }),
+  ).toBeVisible();
+  await late.getByRole("button", { name: "Show all" }).click();
+  await expect(late.getByRole("button", { name: "Save chain" })).toBeEnabled();
+  await page.bringToFront();
   await page
     .getByRole("button", { name: /^Replay drawing by / })
     .first()

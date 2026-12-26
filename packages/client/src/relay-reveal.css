@@ -11,8 +11,52 @@
   font-size: 42px;
   margin-top: 6px;
 }
-.relay-rematch {
+.relay-again {
   justify-self: end;
+  display: grid;
+  justify-items: end;
+  max-width: 195px;
+  gap: 6px;
+}
+.relay-again small {
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.4;
+  font-size: 12px;
+}
+.relay-controls,
+.relay-controls > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.relay-controls {
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.relay-controls .share-feedback {
+  margin: 0;
+  max-width: 26ch;
+  font-size: 13px;
+}
+.relay-controls .share-feedback:empty {
+  display: none;
+}
+.relay-mystery {
+  font: 700 clamp(68px, 10vw, 120px)/1 var(--display);
+  color: var(--accent);
+  transform: rotate(8deg);
+}
+.relay-end > q {
+  display: block;
+  background: #fffdf6;
+  padding: 0.6em;
+  border: 2px solid;
+  border-radius: 24px;
+  box-shadow: 3px 3px var(--print);
+  transform: rotate(2deg);
+  max-width: 100%;
 }
 .relay-browse,
 .relay-authors,
@@ -57,8 +101,11 @@
   text-overflow: ellipsis;
   max-width: 8em;
 }
-.relay-authors button[aria-pressed="true"],
-.relay-authors button:hover {
+.relay-authors button[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--print);
+}
+.relay-authors button:hover:not([aria-pressed="true"]) {
   background: var(--tint-accent);
   color: var(--accent);
 }
@@ -70,26 +117,29 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18% minmax(0, 1fr);
   align-items: center;
-  border-radius: 27px;
-  margin-top: 26px;
-  min-height: 347px;
-  padding: 20px 8% 25px;
-  background-color: #e3e9ff;
-  background-image: radial-gradient(#becbf1 1px, transparent 1.1px);
-  background-position: 8px 8px;
-  background-size: 18px 18px;
+  border: 2px solid var(--line);
+  box-shadow: var(--paper-shadow);
+  border-radius: var(--radius);
+  margin-top: 22px;
+  min-height: 332px;
+  padding: 24px 6%;
+  color: var(--print);
+  --accent: #9c200f;
+  --muted: var(--print);
+  background:
+    radial-gradient(#70391122 0.8px, transparent 1px) 0 0/6px 6px,
+    repeating-conic-gradient(
+        from 8deg at 51% 118%,
+        #fff3 0deg 8deg,
+        transparent 8deg 16deg
+      )
+      var(--sun);
   text-align: center;
 }
 .relay-endpoints .swoop {
   width: 95%;
   margin: 25px auto 0;
   transform: rotate(-6deg);
-}
-@media (prefers-color-scheme: dark) {
-  .relay-endpoints {
-    background-color: #293754;
-    background-image: radial-gradient(#3f5073 1px, transparent 1.1px);
-  }
 }
 .relay-start,
 .relay-end {
@@ -110,7 +160,7 @@
   color: var(--muted);
 }
 .relay-start h2 {
-  font: 555 96px/0.99 var(--display);
+  font: 675 87px/0.99 var(--display);
   letter-spacing: -0.04em;
   padding-bottom: 22px;
   color: var(--accent);
@@ -121,7 +171,7 @@
 }
 .relay-start h2[data-length="phrase"],
 .relay-end q {
-  font: 530 40px/1.13 var(--display);
+  font: 630 38px/1.13 var(--display);
   letter-spacing: -0.02em;
 }
 .relay-end {
@@ -143,18 +193,16 @@
   width: min(94%, 355px);
   transform: rotate(3deg);
   margin-top: 9px;
-  border-radius: 18px;
-  box-shadow:
-    0 4px 2px #18296406,
-    0 13px 25px -6px #1b327f29;
-  transition: transform 0.18s;
+  border: 2px solid var(--print);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px var(--print);
 }
 .relay-print .relay-board,
 .relay-mini .relay-board {
   border: 0;
   border-radius: inherit;
 }
-.relay-print:hover {
+.relay-print:has(button:hover) {
   transform: rotate(0) scale(1.02);
 }
 .relay-print button,
@@ -236,10 +284,11 @@
   right: 8px;
   padding: 8px 11px;
   border-radius: 16px;
-  color: #243350;
+  color: var(--print);
+  border: 1px solid;
   font-size: 12px;
   font-weight: 590;
-  background: #f1f4fbf5;
+  background: var(--sun);
 }
 .relay-mini .ui-icon {
   width: 13px;
@@ -286,7 +335,7 @@
   }
   .relay-endpoints {
     padding-inline: 6%;
-    min-height: 300px;
+    min-height: 284px;
   }
   .relay-start h2 {
     font-size: 70px;
@@ -311,8 +360,11 @@
 }
 @media (max-width: 840px) {
   .relay-reveal-head {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
     gap: 16px;
+  }
+  .relay-again {
+    max-width: 148px;
   }
   .relay-browse {
     grid-row: 2;
@@ -358,6 +410,18 @@
     justify-content: space-between;
     gap: 7px;
   }
+  .relay-controls,
+  .relay-controls > div {
+    gap: 7px;
+  }
+  .relay-controls .btn {
+    min-height: 44px;
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .relay-again small {
+    font-size: 11px;
+  }
   .relay-main .relay-browse .btn {
     padding: 0;
     min-height: 44px;
@@ -382,9 +446,8 @@
     margin-top: 16px;
     grid-template-columns: 38% 17% 45%;
     border-radius: 18px;
-    min-height: 0;
+    min-height: 176px;
     padding: 19px 12px 21px 7px;
-    background-size: 14px 14px;
   }
   .relay-endpoints .swoop {
     margin: 17px auto 0;
@@ -409,7 +472,7 @@
     font-size: 12px;
   }
   .relay-end > span small {
-    display: none;
+    display: block;
   }
   .relay-print {
     width: 92%;
@@ -517,7 +580,57 @@
   .relay-reveal-head h1 {
     font-size: 28px;
   }
+  .relay-controls .btn {
+    padding-inline: 7px;
+    font-size: 12px;
+    gap: 4px;
+  }
   .relay-quote {
     font-size: 18px;
+  }
+}
+@media (min-width: 540px) and (max-height: 490px) {
+  .relay-main:has(.relay-reveal) {
+    padding-top: 6px;
+  }
+  .relay-reveal-head {
+    grid-template-columns: minmax(0, 1fr) 44% minmax(0, 1fr);
+    gap: 8px;
+  }
+  .relay-reveal-head h1 {
+    font-size: 24px;
+  }
+  .relay-browse {
+    grid-area: auto;
+  }
+  .relay-endpoints {
+    min-height: 124px;
+    margin-top: 8px;
+    padding: 8px 4%;
+  }
+  .relay-start,
+  .relay-end {
+    gap: 5px;
+  }
+  .relay-end > span small {
+    display: inline;
+  }
+  .relay-start h2 {
+    font-size: 38px;
+    padding-bottom: 10px;
+  }
+  .relay-start h2:not([data-length="short"]),
+  .relay-end q {
+    font-size: 24px;
+  }
+  .relay-end > q {
+    padding: 0.3em;
+  }
+  .relay-print {
+    width: 115px;
+    margin: 0;
+  }
+  .relay-controls {
+    margin-top: 8px;
   }
 }

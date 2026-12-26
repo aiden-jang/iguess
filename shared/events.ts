@@ -90,7 +90,7 @@ export type ClientMessage =
       type: "skip_word";
     }
   | {
-      // Lobby only, and the server clamps every value.
+      // Lobby or results. The server clamps every value.
       type: "set_settings";
       settings: Partial<RoomSettings> & { togglePack?: string };
     }
@@ -99,7 +99,7 @@ export type ClientMessage =
       playerId: string;
     }
   | {
-      // Lobby only.
+      // Lobby or results.
       type: "ready";
       ready: boolean;
     }

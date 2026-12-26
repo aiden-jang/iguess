@@ -6,6 +6,7 @@ import { styles } from "./styles";
 
 interface ScoreboardProps {
   ranked: PlayerInfo[];
+  livePlayers?: PlayerInfo[];
   game: PublicGameState | null;
   youId: string | null;
   youAreHost: boolean;
@@ -15,12 +16,15 @@ interface ScoreboardProps {
 
 export function Scoreboard({
   ranked,
+  livePlayers,
   game,
   youId,
   youAreHost,
   onKick,
-  showScores = true,
+  showScores = !(game?.phase === "ended" && game.teamScore),
 }: ScoreboardProps) {
+  const final = game?.phase === "ended";
+  const score = (p: PlayerInfo) => game?.scores[p.id] ?? 0;
   return (
     <ul
       className="score-list"
@@ -35,16 +39,25 @@ export function Scoreboard({
         const identity = duplicate
           ? `${player.name} (player ${index + 1})`
           : player.name;
-        const drawer = game?.drawerId === player.id;
-        const guessed = game?.guessedIds.includes(player.id);
+        const current = livePlayers
+          ? livePlayers.find((p) => p.id === player.id)
+          : player;
+        const drawer = !final && game?.drawerId === player.id;
+        const guessed = !final && game?.guessedIds.includes(player.id);
+        const rank = !final
+          ? index + 1
+          : !score(ranked[0]!)
+            ? "–"
+            : ranked.findIndex((p) => score(p) === score(player)) + 1;
         const roles = [
           me && "You",
-          player.isHost && "Host",
-          player.connected === false && "Reconnecting",
-          player.spectator && "Watching",
+          current?.isHost && "Host",
+          !current && "Left",
+          current?.connected === false && "Reconnecting",
+          current?.spectator && "Watching",
           drawer && "Drawing",
           guessed && "Guessed",
-          player.ready && "Ready",
+          current?.ready && "Ready",
         ].filter(Boolean);
         return (
           <li
@@ -57,7 +70,7 @@ export function Scoreboard({
               ...(drawer ? styles.scoreRowDrawer : null),
             }}
           >
-            {showScores && <span style={styles.rank}>{index + 1}</span>}
+            {showScores && <span style={styles.rank}>{rank}</span>}
             <span
               className="player-avatar"
               data-avatar={player.avatar}
@@ -79,10 +92,10 @@ export function Scoreboard({
             </div>
             {showScores && (
               <strong
-                aria-label={`${game?.scores[player.id] ?? 0} points`}
+                aria-label={`${score(player)} points`}
                 style={styles.scoreNum}
               >
-                {game?.scores[player.id] ?? 0}
+                {score(player)}
               </strong>
             )}
             {youAreHost &&
