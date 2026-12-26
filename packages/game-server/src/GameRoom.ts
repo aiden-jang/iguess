@@ -100,7 +100,7 @@ export class GameRoom {
       this.mode = saved.mode;
       this.settings = settingsForMode(saved.settings, saved.mode);
       this.sessions = new ReconnectSessions(saved.sessions);
-      this.canvas.restore(saved.strokes, saved.strokeOwners);
+      this.canvas.restore(saved.strokes, saved.strokeOwners, saved.undone);
       this.recovered = saved.engine;
       this.gallery.restore(saved.gallery);
       if (saved.relay && saved.mode === "relay")
@@ -158,11 +158,11 @@ export class GameRoom {
         text: `${connection.player.name} joined`,
       });
     pair[1].addEventListener("message", (event) => {
-      if (
-        this.roster.connections.get(id) !== connection ||
-        !allowMessage(connection.rate)
-      )
+      if (this.roster.connections.get(id) !== connection) return;
+      if (!allowMessage(connection.rate)) {
+        pair[1].close(1013, "Reconnecting to sync the board.");
         return;
+      }
       const message = parseClientMessage(event.data);
       if (!message) return;
       if (this.mode === "relay") return this.relay.handle(connection, message);
@@ -220,6 +220,7 @@ export class GameRoom {
   private syncPlayer(connection: Connection) {
     if (this.mode === "relay") return this.relay.sync(connection);
     this.send(connection, { type: "canvas_sync", ops: this.canvas.snapshot() });
+    this.send(connection, this.canvas.history(connection.player.id));
     this.engine?.sendStateTo(connection.player.id);
     if (this.phase === "ended")
       this.ctx.waitUntil(
@@ -350,8 +351,7 @@ export class GameRoom {
       settings: this.settings,
       roster: this.roster.snapshot(),
       sessions: this.sessions.snapshot(),
-      strokes: this.canvas.snapshot(),
-      strokeOwners: this.canvas.ownersSnapshot(),
+      ...this.canvas.checkpoint(),
       engine: this.engine?.snapshot() ?? this.recovered,
       relay: this.relay.game.snapshot(),
       gallery: this.gallery.snapshot(),

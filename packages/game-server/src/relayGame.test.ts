@@ -74,6 +74,36 @@ function sketch(game: RelayGame, player: string, id: string) {
   for (const op of line(id)) act(game, player, { action: "ink", op });
 }
 
+test("Relay redo survives recovery and stays private to this artist and leg", () => {
+  const game = new RelayGame(() => {});
+  try {
+    pick(game, 3);
+    sketch(game, "sam", "a");
+    assert.equal(
+      act(game, "sam", { action: "ink", op: { kind: "undo" } }),
+      "sync",
+    );
+    game.restore(game.snapshot()!);
+    const drawing = (id: string) => {
+      const { assignment } = active(game, id);
+      assert.equal(assignment.kind, "draw");
+      return assignment;
+    };
+    assert.deepEqual(drawing("sam").ops, []);
+    assert.equal(drawing("sam").canRedo, true);
+    act(game, "jo", { action: "ink", op: { kind: "redo" } });
+    assert.deepEqual(drawing("jo").ops, []);
+    assert.equal(
+      act(game, "sam", { action: "ink", op: { kind: "redo" } }),
+      "sync",
+    );
+    assert.deepEqual(drawing("sam").ops, line("a"));
+    assert.equal(!!drawing("sam").canRedo, false);
+  } finally {
+    game.reset();
+  }
+});
+
 test("six chains rotate private clues and reject early reveals and stale actions", () => {
   const game = new RelayGame(() => {});
   try {

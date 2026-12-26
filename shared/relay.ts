@@ -20,7 +20,13 @@ export type RelayEntry =
   | { kind: "skipped"; restart?: string };
 export type RelayAssignment =
   | { kind: "choose"; words: string[] }
-  | { kind: "draw"; prompt: string; restart: boolean; ops: DrawOp[] }
+  | {
+      kind: "draw";
+      prompt: string;
+      restart: boolean;
+      ops: DrawOp[];
+      canRedo?: boolean;
+    }
   | { kind: "guess"; ops: DrawOp[] }
   | { kind: "passed" | "missed" | "watch" };
 export type RelayState =

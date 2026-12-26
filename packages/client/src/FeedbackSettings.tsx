@@ -1,11 +1,17 @@
 import { useEffect } from "react";
 import { useMuted } from "./useMuted";
-import { HAPTICS_KEY, MOTION_KEY, usePreference } from "./usePreference";
+import {
+  COUNTDOWN_KEY,
+  HAPTICS_KEY,
+  MOTION_KEY,
+  usePreference,
+} from "./usePreference";
 
 export function FeedbackSettings() {
   const { muted, toggleMuted } = useMuted();
   const [haptics, setHaptics] = usePreference(HAPTICS_KEY, true);
   const [motion, setMotion] = usePreference(MOTION_KEY, true);
+  const [ticks, setTicks] = usePreference(COUNTDOWN_KEY, false);
   const supportsHaptics = typeof navigator.vibrate === "function";
   useEffect(() => {
     document.documentElement.dataset.motion = String(motion);
@@ -36,6 +42,15 @@ export function FeedbackSettings() {
           type="checkbox"
           checked={motion}
           onChange={(e) => setMotion(e.target.checked)}
+        />
+      </label>
+      <label>
+        <span>Tick in the last 3 seconds</span>
+        <input
+          type="checkbox"
+          disabled={muted}
+          checked={ticks}
+          onChange={(e) => setTicks(e.target.checked)}
         />
       </label>
       <small>

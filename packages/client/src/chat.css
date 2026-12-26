@@ -145,20 +145,18 @@
   justify-content: center;
   gap: 12px;
   padding: 15px 12px 28px 36%;
-  min-height: clamp(146px, 27cqh, 215px);
+  height: clamp(146px, 27cqh, 215px);
   font: 630 clamp(18px, 7cqw, 26px)/1.1 var(--display);
 }
 .ai-comment > svg {
   overflow: visible;
   position: absolute;
-  bottom: -2px;
+  bottom: -4px;
   left: 1%;
-  width: 47%;
+  width: min(46%, 24cqh);
   transform: rotate(-9deg);
 }
-.ai-comment .avatar-portrait {
-  display: none;
-}
+
 .ai-comment strong {
   font-size: 0.9em;
   z-index: 1;
@@ -166,9 +164,9 @@
 .ai-bubble {
   position: relative;
   background: var(--panel);
-  padding: 16px;
+  padding: 13px 16px;
   border: 3px solid var(--line);
-  border-radius: 50%;
+  border-radius: 44px;
   text-align: center;
   width: 100%;
   overflow-wrap: anywhere;
@@ -178,12 +176,64 @@
   position: absolute;
   bottom: -10px;
   left: 15%;
-  background: var(--panel);
+  background: inherit;
   width: 20px;
   height: 16px;
   border: solid var(--line);
   border-width: 0 0 3px 3px;
   transform: skew(-27deg, -20deg);
+}
+.ai-bubble[data-long="true"] {
+  font-size: clamp(15px, 5.5cqw, 20px);
+  padding: 10px 13px;
+  border-radius: 20px;
+}
+.ai-bubble > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ai-comment[data-mood="correct"] .ai-bubble {
+  background: var(--tint-good);
+}
+.ai-comment[data-mood="unavailable"] .ai-bubble {
+  background: var(--tint-warm);
+}
+.ai-comment:is([data-mood="confused"], [data-mood="defeated"]) svg {
+  transform: rotate(8deg);
+}
+.ai-comment[data-mood="correct"] svg {
+  transform: rotate(-14deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="false"]) .ai-comment > svg {
+    animation: robot-nod 0.4s ease-out;
+  }
+}
+@keyframes robot-nod {
+  from {
+    translate: 0 5px;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+.guess-close {
+  white-space: nowrap;
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 6px 8px;
+  background: var(--sun);
+  color: var(--print);
+}
+.chat-panel .guess-complete {
+  border: 0;
+  border-top: 1.5px solid var(--line);
+  border-radius: 0;
+}
+.chat-panel .guess-complete strong {
+  font-weight: 800;
 }
 .reaction-bar {
   display: flex;
@@ -244,34 +294,40 @@
     margin-right: 6px;
   }
   .ai-comment {
+    background: var(--bg);
     flex-direction: row;
     justify-content: start;
     gap: 8px;
-    min-height: 0;
-    padding: 7px 10px;
+    height: 51px;
+    padding: 3px 10px;
     font:
-      500 13px/1.35 "Inter Variable",
+      550 14px/1.25 "Inter Variable",
       sans-serif;
   }
-  .ai-comment > svg,
-  .ai-bubble:before {
-    display: none;
-  }
-  .ai-comment .avatar-portrait {
-    display: inline-flex;
-    width: 31px;
-    height: 31px;
+  .ai-comment > svg {
+    position: static;
+    width: 40px;
+    flex: none;
   }
   .ai-comment strong {
-    font-size: 13px;
+    font-size: 12px;
     white-space: nowrap;
+    font-family: var(--display);
   }
-  .ai-bubble {
+  .ai-bubble,
+  .ai-bubble[data-long="true"] {
     background: none;
     padding: 0;
     border: none;
     text-align: left;
     width: auto;
+    font-size: 14px;
+  }
+  .ai-bubble > span {
+    -webkit-line-clamp: 2;
+  }
+  .ai-bubble:before {
+    display: none;
   }
   .chat-compose {
     padding: 3px 9px 3px 12px;
@@ -305,16 +361,22 @@
     clip-path: inset(50%);
   }
   .ai-comment {
-    padding: 4px 8px;
+    height: 42px;
+    padding: 3px 7px;
   }
-  .ai-comment .avatar-portrait {
-    width: 23px;
-    height: 23px;
+  .ai-comment > svg {
+    width: 32px;
+  }
+  .chat-panel[data-notice="true"] .ai-comment {
+    display: none;
+  }
+  .chat-panel[data-drawing="true"]:has(.ai-comment) .chat-compose {
+    display: none;
   }
 }
 @container conversation (max-height:160px) {
   .chat-panel[data-notice="true"] .reaction-bar,
-  .ai-comment {
+  .chat-panel:not([data-drawing="true"]) .ai-comment {
     display: none;
   }
   .chat-panel .reaction-bar button {

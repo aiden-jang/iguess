@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BOARD_WIDTH, BOARD_HEIGHT } from "@iguess/shared/strokePath";
 import type { useGameSocket } from "./useWebSocket";
-import { isAI } from "./roomView";
 import { thumbnailOf } from "./canvasExport";
 import { newStrokeStates, paintOp } from "./paint";
 import type { GalleryShot } from "./EndScreen";
@@ -13,18 +12,7 @@ const empty = new Map<Turn, GalleryShot | null>();
 export function useRoundGallery({
   resultTurns,
   galleryStatus,
-  log,
-}: Pick<Socket, "resultTurns" | "galleryStatus" | "log">) {
-  const [botGuess, setBotGuess] = useState<string | null>(null);
-  const latestAi = log
-    .filter((line) => isAI(line.from?.id) && line.isGuess)
-    .at(-1);
-  useEffect(() => {
-    setBotGuess(latestAi?.text ?? null);
-    const timer = setTimeout(() => setBotGuess(null), 4200);
-    return () => clearTimeout(timer);
-  }, [latestAi]);
-
+}: Pick<Socket, "resultTurns" | "galleryStatus">) {
   const turns = useMemo(() => Object.entries(resultTurns), [resultTurns]);
   const [rendered, setRendered] = useState(empty);
   const board = useRef<CanvasRenderingContext2D | null>(null);
@@ -77,5 +65,5 @@ export function useRoundGallery({
   const ready =
     galleryStatus !== "loading" &&
     results.gallery.length + results.blankRounds === turns.length;
-  return { ...results, ready, botGuess };
+  return { ...results, ready };
 }

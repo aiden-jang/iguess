@@ -56,6 +56,7 @@ export function paintOp(
       ctx.globalCompositeOperation = "source-over";
       break;
     case "undo":
+    case "redo":
       break;
   }
 }

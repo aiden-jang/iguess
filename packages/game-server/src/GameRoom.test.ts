@@ -504,4 +504,17 @@ test("warm-up drawing operations echo to their owner and Undo respects ownership
       ["first", "second", "first"],
     );
   }
+  draw(second.socket, { kind: "redo", strokeId: "first" });
+  assert.deepEqual(second.socket.sent.at(-1), {
+    type: "draw_history",
+    canRedo: false,
+  });
+  draw(first.socket, { kind: "redo" });
+  for (const { socket } of [first, second]) {
+    const restored = socket.sent.filter((m) => m.type === "canvas_sync").at(-1);
+    assert.deepEqual(
+      restored?.ops.map((op) => "strokeId" in op && op.strokeId),
+      ["first", "second"],
+    );
+  }
 });

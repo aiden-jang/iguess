@@ -127,7 +127,10 @@ export function parseServerMessage(frame: unknown): ServerMessage | null {
       valid = text(value.text);
       break;
     case "draw":
-      valid = isDrawOp(value.op);
+      valid = isDrawOp(value.op) && value.op.kind !== "redo";
+      break;
+    case "draw_history":
+      valid = typeof value.canRedo === "boolean";
       break;
     case "canvas_sync":
       valid =

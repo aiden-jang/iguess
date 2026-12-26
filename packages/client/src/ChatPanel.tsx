@@ -11,7 +11,8 @@ import { AiComment, type AiTake } from "./AiComment";
 import type { ChatLine } from "./roomMessages";
 import { isAI } from "./roomView";
 import { useChatScroll } from "./useChatScroll";
-import { chatPlaceholder } from "./labels";
+import { conversation } from "./guessFeedback";
+import { ChatComposer } from "./ChatComposer";
 import { styles } from "./styles";
 import "./chat.css";
 
@@ -88,14 +89,20 @@ export function ChatPanel({
   const interrupted = !online || reconnecting;
   const chat = useAcknowledgedDraft(room, "chat", chatAck);
   const guess = useAcknowledgedDraft(room, "guess", chatAck, guessTurn);
-  const { text, setText, send } = canGuess ? guess : chat;
+  const draft = canGuess ? guess : chat;
+  const feedback = conversation(log, guessTurn, aiTake?.finished);
+  const { messages } = feedback;
   const confirmation = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (guessed && inGame) confirmation.current?.focus({ preventScroll: true });
   }, [guessed, inGame]);
-  const composing = useRef(false);
-  const { chatLogRef, hasNewChat, scrollChatToBottom, onChatScroll } =
-    useChatScroll(log.at(-1));
+  const {
+    attachLog,
+    chatLogRef,
+    hasNewChat,
+    scrollChatToBottom,
+    onChatScroll,
+  } = useChatScroll(messages.at(-1));
 
   const content = (
     <div className="chat-content">
@@ -123,7 +130,7 @@ export function ChatPanel({
       {interrupted && (
         <ConnectionNotice
           offline={!online}
-          hasDraft={!!text.trim() && !drawingNow && !(guessed && inGame)}
+          hasDraft={!!draft.text.trim() && !drawingNow && !(guessed && inGame)}
         />
       )}
       {guessed && inGame ? (
@@ -136,81 +143,29 @@ export function ChatPanel({
           <ClubFace mood="happy" />
           <div>
             <strong>Correct. Nicely observed.</strong>
-            <p>
-              You’re done for this turn. React or watch while the room catches
-              up.
-            </p>
+            <p>Send a reaction while the others guess.</p>
           </div>
         </div>
       ) : (
-        <form
-          className="chat-compose"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (composing.current) return;
-            const t = text.trim();
-            if (!t) return;
-            if (!connected || !send(t, onSend)) onSendFailed();
-          }}
-        >
-          <input
-            aria-describedby="chat-instruction"
-            aria-label={canGuess ? "Your guess" : "Chat message"}
-            name={canGuess ? "guess" : "message"}
-            maxLength={500}
-            autoComplete="off"
-            spellCheck={!canGuess}
-            autoCorrect={canGuess ? "off" : "on"}
-            autoCapitalize={canGuess ? "none" : "sentences"}
-            enterKeyHint="send"
-            placeholder={
-              !online
-                ? "Offline. Your draft stays here."
-                : !connected
-                  ? "Reconnecting. Your draft stays here."
-                  : chatPlaceholder(drawingNow, canGuess)
-            }
-            disabled={drawingNow}
-            value={drawingNow ? "" : text}
-            onChange={(e) => setText(e.target.value)}
-            onCompositionStart={() => (composing.current = true)}
-            onCompositionEnd={() => (composing.current = false)}
-            onKeyDown={(e) => {
-              // Safari can end composition before its confirming Enter arrives.
-              if (
-                e.key === "Enter" &&
-                (composing.current ||
-                  e.nativeEvent.isComposing ||
-                  e.keyCode === 229)
-              )
-                e.preventDefault();
-            }}
-          />
-          <button
-            type="submit"
-            aria-label="Send"
-            title="Send"
-            disabled={drawingNow || !connected || !text.trim()}
-          >
-            <span>
-              <Icon name="send" />
-            </span>
-          </button>
-        </form>
+        <ChatComposer
+          {...draft}
+          {...{ canGuess, drawingNow, online, connected, onSend, onSendFailed }}
+          close={feedback.close}
+        />
       )}
       <div style={styles.chatWrap}>
         <div
-          ref={chatLogRef}
+          ref={attachLog}
           onScroll={onChatScroll}
           role="log"
           tabIndex={0}
           aria-live="polite"
           aria-label="game chat and guesses"
         >
-          {log.map((line, i) => (
+          {messages.map((line, i) => (
             <Message key={line.sequence ?? i} line={line} />
           ))}
-          {log.length === 0 && (
+          {messages.length === 0 && (
             <div className="system-line">
               Quiet room. Suspiciously civilized.
             </div>
@@ -232,13 +187,21 @@ export function ChatPanel({
           </button>
         )}
       </div>
-      {aiTake && <AiComment {...aiTake} />}
+      {aiTake && (
+        <AiComment
+          key={guessTurn}
+          {...aiTake}
+          drawing={drawingNow}
+          feedback={feedback}
+        />
+      )}
       <div className="reaction-bar">
         {REACTION_OPTIONS.map(({ emoji, name, caption }) => (
           <button
             key={emoji}
             type="button"
             className="lift"
+            onPointerDown={(event) => event.preventDefault()}
             onClick={() => onReact(emoji)}
             disabled={drawingNow || !connected}
             aria-label={`React with ${name}`}
@@ -269,7 +232,7 @@ export function ChatPanel({
           }}
         >
           <summary>
-            <span>Room chat · {log.length} messages</span>
+            <span>Room chat · {messages.length} messages</span>
             <span
               className="chat-summary-note"
               role={notice || interrupted ? "status" : undefined}

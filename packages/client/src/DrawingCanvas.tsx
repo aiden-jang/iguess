@@ -1,14 +1,17 @@
 import { useCanvasPointer } from "./useCanvasPointer";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useImperativeHandle } from "react";
+import type { RefObject, CSSProperties } from "react";
 import type { DrawOp, Point } from "@iguess/shared";
 import { dropStroke } from "@iguess/shared/strokeLog";
 import { BOARD_WIDTH, BOARD_HEIGHT } from "@iguess/shared/strokePath";
 import { hasVisibleInk } from "./canvasExport";
-import { brushCursor } from "./brushStyle";
+import type { SendInk } from "./inkStroke";
+import { canvasStyle, peerCursorStyle } from "./brushStyle";
 import { paintOp, newStrokeStates } from "./paint";
 
 interface Props {
-  sendDraw: (op: DrawOp) => void;
+  sendDraw: SendInk;
+  flushRef?: RefObject<(() => boolean) | null>;
   subscribeDraw: (fn: (op: DrawOp | { kind: "reset" }) => void) => () => void;
   color: string;
   width: number;
@@ -27,6 +30,7 @@ interface Props {
 
 export function DrawingCanvas({
   sendDraw,
+  flushRef,
   subscribeDraw,
   color,
   width,
@@ -56,14 +60,20 @@ export function DrawingCanvas({
     paintOp(ctx, op, strokes.current, boardWidth, BOARD_HEIGHT);
   }
 
+  function restore() {
+    render({ kind: "reset" });
+    for (const op of opLog.current) render(op);
+  }
   function applyOp(op: DrawOp | { kind: "reset" }) {
+    if (op.kind === "redo") return;
     if (op.kind === "reset" || op.kind === "clear") {
+      pointer.cancel();
       opLog.current = [];
     } else if (op.kind === "undo") {
       if (!op.strokeId) return;
+      pointer.cancel(op.strokeId);
       opLog.current = dropStroke(opLog.current, op.strokeId);
-      render({ kind: "reset" });
-      for (const o of opLog.current) render(o);
+      restore();
     } else {
       opLog.current.push(op);
     }
@@ -83,12 +93,37 @@ export function DrawingCanvas({
       });
   }
 
-  useEffect(() => {
+  const pointer = useCanvasPointer({
+    canvas: canvasRef,
+    canDraw,
+    brush: { color, width, erasing, filling },
+    preview: optimistic ? render : undefined,
+    restore: optimistic ? restore : undefined,
+    send(op) {
+      if (sendDraw(op) === false) {
+        if (optimistic && "strokeId" in op && op.strokeId)
+          applyOp({ kind: "undo", strokeId: op.strokeId });
+        return false;
+      }
+      if (optimistic) {
+        // Samples were already painted. Keep only the transmitted batches for replay.
+        if (op.kind === "move") opLog.current.push(op);
+        else applyOp(op);
+      }
+      return true;
+    },
+    cursor: onCursor,
+    backlog: socketBacklog,
+  });
+  useImperativeHandle(flushRef, () => pointer.finish);
+
+  useLayoutEffect(() => {
     const canvas = canvasRef.current!;
     ctxRef.current = canvas.getContext("2d", { willReadFrequently: true });
     onCanvas?.(canvas);
     const unsub = subscribeDraw(applyOp);
     return () => {
+      pointer.cancel();
       unsub();
       cancelAnimationFrame(inkFrame.current);
       inkFrame.current = 0;
@@ -96,40 +131,13 @@ export function DrawingCanvas({
     };
   }, [subscribeDraw, boardWidth]);
 
-  const pointer = useCanvasPointer({
-    canvas: canvasRef,
-    canDraw,
-    brush: { color, width, erasing, filling },
-    apply: optimistic ? applyOp : () => {},
-    send: sendDraw,
-    cursor: onCursor,
-    backlog: socketBacklog,
-  });
-
   return (
     <div
       className="drawing-surface"
       style={{ "--board-ratio": boardWidth / BOARD_HEIGHT } as CSSProperties}
     >
       {peerCursor && !canDraw && (
-        <span
-          aria-hidden
-          style={{
-            position: "absolute",
-            left: `${peerCursor.x * 100}%`,
-            top: `${peerCursor.y * 100}%`,
-            width: 10,
-            height: 10,
-            marginLeft: -5,
-            marginTop: -5,
-            borderRadius: "50%",
-            border: "2px solid var(--accent)",
-            background: "var(--accent-2)",
-            pointerEvents: "none",
-            transition: "left .07s linear, top .07s linear",
-            zIndex: 2,
-          }}
-        />
+        <span aria-hidden style={peerCursorStyle(peerCursor)} />
       )}
       <canvas
         role="img"
@@ -142,17 +150,9 @@ export function DrawingCanvas({
         ref={canvasRef}
         width={boardWidth}
         height={BOARD_HEIGHT}
-        {...pointer}
+        {...pointer.handlers}
         tabIndex={canDraw ? 0 : -1}
-        style={{
-          width: "100%",
-          height: "100%",
-          border: "1px solid #d6d1c2",
-          borderRadius: 12,
-          touchAction: canDraw ? "none" : "auto",
-          cursor: canDraw ? brushCursor(width, color, erasing) : "default",
-          background: "white",
-        }}
+        style={canvasStyle(canDraw, width, color, erasing)}
       />
     </div>
   );

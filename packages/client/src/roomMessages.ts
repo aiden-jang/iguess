@@ -13,6 +13,7 @@ import {
 type WordChoice = { word: string; tier: WordTier };
 type Choices = { options: WordChoice[]; canSkip: boolean };
 export interface ChatLine {
+  turnId?: string;
   sequence?: number;
   kind: "chat" | "system";
   from?: PlayerInfo;
@@ -20,6 +21,7 @@ export interface ChatLine {
   isGuess?: boolean;
 }
 interface RoomState {
+  history: { canRedo: boolean };
   you: PlayerInfo | null;
   serverMode: GameModeName | null;
   players: PlayerInfo[];
@@ -39,6 +41,7 @@ interface RoomState {
   reactions: { id: number; emoji: string; at: number; expiresAt: number }[];
 }
 export const initialRoomState = (): RoomState => ({
+  history: { canRedo: false },
   you: null,
   serverMode: null,
   players: [],
@@ -65,6 +68,7 @@ const append = (log: ChatLine[], line: ChatLine) => [
   { ...line, sequence: (log.at(-1)?.sequence ?? 0) + 1 },
 ];
 export function roomMessage(state: RoomState, message: RoomEvent): RoomState {
+  const turnId = state.game?.turnId ?? String(state.game?.turnEndsAt ?? "");
   switch (message.type) {
     case "reset":
       return initialRoomState();
@@ -87,11 +91,14 @@ export function roomMessage(state: RoomState, message: RoomEvent): RoomState {
       };
     case "chat_ack":
       return { ...state, chatAck: message.id };
+    case "draw_history":
+      return { ...state, history: message };
     case "chat":
       return {
         ...state,
         log: append(state.log, {
           kind: "chat",
+          turnId,
           from: message.from,
           text: message.text,
           isGuess: message.isGuess,
@@ -100,7 +107,7 @@ export function roomMessage(state: RoomState, message: RoomEvent): RoomState {
     case "system":
       return {
         ...state,
-        log: append(state.log, { kind: "system", text: message.text }),
+        log: append(state.log, { kind: "system", text: message.text, turnId }),
       };
     case "game_state":
       return {
@@ -205,6 +212,7 @@ export function roomMessage(state: RoomState, message: RoomEvent): RoomState {
         turnEnd: { word: message.word, at: (state.turnEnd?.at ?? 0) + 1 },
         log: append(state.log, {
           kind: "system",
+          turnId,
           text: `The word was: ${message.word}`,
         }),
       };

@@ -30,6 +30,7 @@ function assignment(value: unknown) {
     case "draw":
       return (
         text(value.prompt, RELAY_GUESS_LIMIT) &&
+        (value.canRedo === undefined || typeof value.canRedo === "boolean") &&
         typeof value.restart === "boolean" &&
         ink(value.ops)
       );

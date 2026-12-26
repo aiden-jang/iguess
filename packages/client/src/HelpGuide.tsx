@@ -34,10 +34,12 @@ export function HelpGuide({ onClose }: { onClose: () => void }) {
           <li>
             <strong>Draw. No spelling it out.</strong>
             <span>
-              Use the pen, eraser, or fill tool. Undo removes your last stroke.
-              With the canvas focused, B selects the pen, E the eraser, F the
-              fill tool, and {modifierKey()} Z undoes. Clear removes the drawing
-              after confirmation.
+              With the canvas focused, use B for pen, E for eraser and F for
+              fill. {modifierKey()} Z undoes your last stroke. {modifierKey()}{" "}
+              Shift Z or Ctrl Y restores it until you draw again. Clear asks
+              first. Open more colors for recent inks and the left-handed
+              layout. Expand the drawing area to hide distractions. Escape
+              brings them back.
             </span>
           </li>
           <li>

@@ -1,6 +1,7 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { roomTransport } from "./roomTransport";
+import { DEFAULT_SETTINGS } from "@iguess/shared";
 
 function harness(t: TestContext) {
   const timers: (() => void)[] = [];
@@ -17,6 +18,19 @@ function harness(t: TestContext) {
     onopen?: () => void;
     onclose?: (event: { code: number }) => void;
     onmessage?: (event: { data: string }) => void;
+    receive(message: object) {
+      this.onmessage?.({ data: JSON.stringify(message) });
+    }
+    welcome() {
+      this.receive({
+        type: "welcome",
+        roomId: "transport-test",
+        you: { id: "one", name: "Artist" },
+        mode: "classic",
+        settings: DEFAULT_SETTINGS,
+        reconnectToken: "a".repeat(64),
+      });
+    }
     send = () => {};
     close = () => {};
     constructor() {
@@ -30,8 +44,14 @@ function harness(t: TestContext) {
     document: Object.assign(new EventTarget(), { visibilityState: "visible" }),
     window: new EventTarget(),
     queueMicrotask: (job: () => void) => jobs.push(job),
-    setTimeout: (job: () => void) => timers.push(job),
-    clearTimeout: () => {},
+    setTimeout: (job: () => void) => {
+      timers.push(job);
+      return job;
+    },
+    clearTimeout: (job: () => void) => {
+      const index = timers.indexOf(job);
+      if (index !== -1) timers.splice(index, 1);
+    },
   };
   const restore: (() => void)[] = [];
   for (const [name, value] of Object.entries(globals)) {
@@ -81,9 +101,25 @@ test("a disposed transport cannot report that it sent a message", (t) => {
   );
 });
 
+test("a stalled connection stops accepting ink and requests a fresh board", (t) => {
+  const h = harness(t);
+  h.jobs.shift()!();
+  const first = h.Socket.all[0]!;
+  first.welcome();
+  first.receive({ type: "canvas_sync", ops: [] });
+  first.bufferedAmount = 600_000;
+  first.close = () => first.onclose!({ code: 1000 });
+  assert.equal(h.transport.send({ type: "draw", op: { kind: "undo" } }), false);
+  assert.equal(h.connections.at(-1), false);
+  h.timers.shift()!();
+  assert.equal(h.Socket.all.length, 2);
+});
+
 test("a send failure returns false so the composer preserves its draft", (t) => {
   const h = harness(t);
   h.jobs.shift()!();
+  h.Socket.all[0]!.welcome();
+  h.Socket.all[0]!.receive({ type: "canvas_sync", ops: [] });
   h.Socket.all[0]!.send = () => {
     throw new Error("Socket closed during send");
   };
@@ -123,5 +159,27 @@ test("a dropped connection retries before reporting an unreachable room", (t) =>
   assert.deepEqual(h.failures, []);
   for (let n = 0; n < 5; n++) h.timers.shift()!();
   assert.deepEqual(h.failures, ["unreachable"]);
+  assert.equal(h.timers.length, 0);
+});
+
+test("drawing waits for the replacement board even on a reopened socket", (t) => {
+  const h = harness(t);
+  h.jobs.shift()!();
+  const first = h.Socket.all[0]!;
+  const draw = () => h.transport.send({ type: "draw", op: { kind: "redo" } });
+  first.welcome();
+  assert.equal(draw(), false);
+  first.receive({ type: "canvas_sync", ops: [] });
+  assert.equal(draw(), true);
+  first.onclose!({ code: 1006 });
+  h.timers.shift()!();
+  const second = h.Socket.all[1]!;
+  second.welcome();
+  first.receive({ type: "canvas_sync", ops: [] });
+  assert.equal(draw(), false);
+  assert.equal(h.connections.at(-1), false);
+  second.receive({ type: "canvas_sync", ops: [] });
+  assert.equal(h.connections.at(-1), true);
+  assert.equal(draw(), true);
   assert.equal(h.timers.length, 0);
 });

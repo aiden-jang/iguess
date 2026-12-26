@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buzz } from "./feedback";
+import { blip, buzz, MUTE_KEY } from "./feedback";
+import { COUNTDOWN_KEY, preference } from "./usePreference";
 import { Icon } from "./Icon";
 
 export function Countdown({
@@ -20,6 +21,16 @@ export function Countdown({
   );
   const [now, setNow] = useState(() => performance.now());
   const buzzedAt = useRef<number | null>(null);
+  const ticked = useRef("");
+  const msLeft = deadline === null ? 0 : Math.max(0, deadline - now);
+  const secs = Math.ceil(msLeft / 1000);
+  useEffect(() => {
+    const key = endsAt + "/" + secs;
+    if (secs > 3 || secs < 1 || ticked.current === key) return;
+    ticked.current = key;
+    if (!document.hidden && preference(COUNTDOWN_KEY, false))
+      blip([640], preference(MUTE_KEY, false));
+  }, [endsAt, secs]);
   useEffect(() => {
     if (!endsAt) return;
     const id = setInterval(() => setNow(performance.now()), 120);
@@ -33,8 +44,6 @@ export function Countdown({
     }
   }, [deadline, endsAt, now]);
   if (deadline === null) return null;
-  const msLeft = Math.max(0, deadline - now);
-  const secs = Math.ceil(msLeft / 1000);
   const frac = timerFraction(msLeft, durationMs);
   const low = secs <= 10;
   return (
@@ -43,11 +52,18 @@ export function Countdown({
       role="timer"
       aria-label={`${secs} seconds remaining`}
       data-urgent={low}
+      data-final={secs <= 3}
     >
       <span className="sr-only" role="status">
-        {low ? "Ten seconds or less remaining." : ""}
+        {secs === 0
+          ? "Time’s up."
+          : secs <= 3
+            ? "Final three seconds."
+            : low
+              ? "Ten seconds or less remaining."
+              : ""}
       </span>
-      <span className="timer-track" style={{ width: `${frac * 100}%` }} />
+      <span className="timer-track" style={{ transform: `scaleX(${frac})` }} />
       <span className="timer-value">
         <Icon name="timer" />
         {`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`}

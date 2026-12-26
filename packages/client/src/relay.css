@@ -186,6 +186,12 @@
 }
 
 @media (max-height: 540px) and (orientation: landscape) {
+  .relay-turn .turn-meta span {
+    display: inline;
+  }
+  .relay-turn .turn-meta {
+    margin-bottom: 0;
+  }
   .relay-foot {
     display: none;
   }

@@ -42,19 +42,34 @@ export function handleRoomAction(
     }
     case "draw": {
       if (spectator || !game.canDraw(id)) return;
-      if (message.op.kind === "undo") {
+      const { op } = message;
+      const history = () => room.send(connection, canvas.history(id));
+      if (op.kind === "redo") {
+        if (canvas.redo(id))
+          room.broadcast({ type: "canvas_sync", ops: canvas.snapshot() });
+        history();
+        break;
+      }
+      if (op.kind === "undo") {
         const strokeId = canvas.undo(id, game.currentPhase === "playing");
         if (strokeId)
           room.broadcast({ type: "draw", op: { kind: "undo", strokeId } });
-      } else if (canvas.apply(message.op, id))
+        history();
+        break;
+      }
+      const branch =
+        (op.kind === "start" || op.kind === "fill") && canvas.canRedo(id);
+      if (canvas.apply(op, id)) {
         room.broadcast(
-          { type: "draw", op: message.op },
-          game.currentPhase === "playing" && message.op.kind !== "clear"
+          { type: "draw", op },
+          game.currentPhase === "playing" && op.kind !== "clear"
             ? connection
             : undefined,
         );
-      else {
+        if (branch || op.kind === "clear") history();
+      } else {
         room.send(connection, { type: "canvas_sync", ops: canvas.snapshot() });
+        history();
         room.send(connection, {
           type: "system",
           text: "The canvas is full. Undo a stroke or clear it to keep drawing.",

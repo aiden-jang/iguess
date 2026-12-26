@@ -72,15 +72,26 @@
   position: relative;
   margin-inline: auto;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 94px auto auto auto;
-  grid-template-areas: "pens inks size undo clear save";
+  grid-template-columns:
+    auto minmax(102px, 1fr) minmax(0, 2.5fr)
+    auto auto auto auto;
+  grid-template-areas: "pens size inks history clear save focus";
   align-items: center;
-  width: min(100%, 736px);
-  gap: 10px;
+  width: min(100%, 862px);
+  gap: 7px;
   border: 1.5px solid var(--line);
   border-radius: var(--radius);
   padding: 10px;
   background: var(--panel);
+}
+.tool-tray[data-left-handed="true"] {
+  direction: rtl;
+}
+.tool-tray[data-left-handed="true"] > * {
+  direction: ltr;
+}
+.tool-tray[data-left-handed="true"] .ink-control {
+  order: -1;
 }
 .app-layout[data-phase="playing"] .draw-toolbar[data-editable="true"] {
   border-top: 1.5px solid var(--line);
@@ -95,22 +106,30 @@
   stroke-width: 2;
 }
 .draw-toolbar .tool-button[aria-pressed="true"]:not(.quick-ink) {
+  position: relative;
   background: var(--sun);
   color: var(--print);
   border: 1.5px solid var(--print);
+}
+.pen-controls [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 4px;
+  width: 6px;
+  height: 3px;
+  transform: rotate(-45deg);
+  border: solid;
+  border-width: 0 0 2px 2px;
+}
+.pen-controls [aria-pressed="true"] .ui-icon {
+  transform: translate(-1px, -2px) scale(0.91);
 }
 .pen-controls {
   display: flex;
   align-items: center;
   grid-area: pens;
   gap: 3px;
-}
-.pen-controls::after {
-  content: "";
-  height: 22px;
-  width: 1px;
-  margin-left: 7px;
-  background: var(--line);
 }
 
 .quick-palette {
@@ -126,6 +145,7 @@
   width: 100%;
 }
 .quick-ink span,
+.recent-ink span,
 .ink-preview {
   display: block;
   width: min(30px, 72%);
@@ -143,6 +163,10 @@
   list-style: none;
   cursor: pointer;
 }
+.ink-control summary .ui-icon {
+  stroke-width: 3.5;
+  width: 21px;
+}
 .ink-control summary::-webkit-details-marker {
   display: none;
 }
@@ -158,7 +182,7 @@
   bottom: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
-  width: min(380px, 100%);
+  width: min(380px, 100% - 8px);
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
@@ -198,6 +222,40 @@
   border-color: var(--accent);
   background: var(--tint-accent);
 }
+.palette-options {
+  display: flex;
+  align-items: center;
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 3px;
+  font-size: 12px;
+  font-weight: 630;
+}
+.palette-options label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  cursor: pointer;
+}
+.palette-options input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.palette-options .recent-ink {
+  width: min(12%, 40px);
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  background: none;
+}
+.recent-ink span {
+  width: 23px;
+}
 .brush-size {
   grid-area: size;
   display: flex;
@@ -210,6 +268,13 @@
   place-items: center;
   width: 28px;
   flex-shrink: 0;
+}
+.size-value {
+  font:
+    650 12px/1 "Inter Variable",
+    sans-serif;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
 }
 .brush-preview > span {
   box-shadow: 0 0 0 1px #8995aa80;
@@ -224,9 +289,14 @@
 .tool-tray .save-drawing {
   grid-area: save;
 }
-.tool-undo {
-  grid-area: undo;
-  justify-self: center;
+.tool-history {
+  grid-area: history;
+  display: flex;
+  background: var(--panel-2);
+  border-radius: 9px;
+}
+.tool-focus {
+  grid-area: focus;
 }
 .draw-toolbar .tool-clear {
   grid-area: clear;
@@ -234,7 +304,8 @@
   color: var(--ink);
 }
 @media (hover: hover) {
-  .draw-toolbar :is(.tool-button, .ink-choice, summary):hover {
+  .draw-toolbar
+    :is(.tool-button, .ink-choice, .recent-ink, summary):hover:not(:disabled) {
     background: var(--tint-accent);
     color: var(--accent);
   }
@@ -255,37 +326,97 @@
     display: block;
   }
 }
-@container (max-width: 625px) {
+@container (max-width: 755px) {
   .tool-tray {
-    --tool-height: 36px;
-    --tool-width: 36px;
-    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "pens size undo clear save" "inks inks inks inks inks";
-    reading-flow: grid-rows;
-    gap: 6px;
-    padding: 8px;
+    --tool-width: 34px;
+    column-gap: 4px;
+    padding-inline: 6px;
   }
   .pen-controls {
     gap: 1px;
   }
-  .pen-controls::after {
+  .brush-size {
+    gap: 3px;
+  }
+}
+@container (max-width: 690px) {
+  .size-value {
     display: none;
   }
+}
+@container (max-width: 625px) {
+  .tool-tray {
+    --tool-height: 36px;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "pens size history clear save" "inks inks inks inks focus";
+    reading-flow: grid-rows;
+    row-gap: 6px;
+    padding-block: 8px;
+  }
+  .tool-tray:not(:has(.tool-focus)) .quick-palette {
+    grid-column: 1 / -1;
+  }
   .quick-palette {
-    width: min(100%, 355px);
+    width: min(100%, 380px);
+  }
+}
+@container (min-width: 398px) and (max-width: 625px) {
+  .tool-tray {
+    --tool-width: 38px;
+  }
+  .size-value {
+    display: block;
+  }
+}
+@container (max-width: 365px) {
+  .brush-size {
+    position: relative;
+  }
+  .brush-preview {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--panel);
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    box-shadow: 2px 2px var(--offset);
+    pointer-events: none;
+  }
+  .brush-size:is(:focus-within, :active) .brush-preview {
+    display: grid;
   }
 }
 @container (max-width: 345px) {
   .tool-tray {
-    --tool-width: 32px;
-    column-gap: 3px;
-    padding-inline: 4px;
-  }
-  .brush-preview {
-    display: none;
+    --tool-width: 30px;
+    column-gap: 2px;
+    padding: 4px 3px;
   }
   .palette-popover {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    padding: 5px;
+  }
+  .ink-choice {
+    min-height: 52px;
+    padding-block: 3px;
+  }
+  .ink-choice small,
+  .palette-options {
+    font-size: 11px;
+  }
+  .tool-button .ui-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+@container (max-width: 289px) {
+  .tool-tray {
+    --tool-width: 28px;
+    padding-inline: 2px;
   }
 }
 @media (max-height: 540px) {

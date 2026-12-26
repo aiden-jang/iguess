@@ -46,10 +46,22 @@ disposed or the socket fails during submission, so the composer keeps its draft.
 fallback removes its temporary field and restores focus. Invitations coalesce pending requests;
 unmounted sharing work cannot update the next room or start a fallback download.
 
-`DrawingCanvas` owns rendering and resize replay; `useCanvasPointer` owns pointer identity, animation-frame batching and final-batch flushing. The canvas renders local strokes immediately for the drawer. It replays
-server operations for everyone else. Coordinates are normalized, and shared
-undo rules keep client and server stroke handling aligned. The eraser removes
-pixels rather than painting white, so fill remains consistent with transparency.
+`useCanvasPointer` tracks a single pointer and coalesced pen samples. The active
+artist sees local ink immediately. `InkStroke` batches normalized points and
+pressure widths separately, slowing transmission when the socket backs up. The
+shared warm-up board uses server echoes to preserve simultaneous stroke order.
+The eraser removes pixels so fill remains consistent with transparency.
+
+`RoomCanvas` keeps one bounded timeline for visible and undone ink. Only the
+checkpoint contains hidden strokes. Undo hides the artist’s latest stroke and
+redo restores its original position, including any interleaved strokes. Starting
+a new stroke retires that artist’s redo history. Clearing or changing boards
+retires all history. Relay keeps each drawing private to its current artist.
+
+`useBoardActions` flushes the current stroke before editing history or passing
+a drawing. The room sends the visible canvas after redo and confirms redo
+availability to the artist. After a disconnect, input waits for a welcome and
+replacement canvas or Relay assignment. A reset discards unsent preview ink.
 
 `index.css` owns the palette, typography and shared motion;
 `join.css` owns the public join screen, `game.css` the studio workspace, and

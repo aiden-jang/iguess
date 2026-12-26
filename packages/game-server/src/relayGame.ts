@@ -58,7 +58,10 @@ export class RelayGame {
     return {
       ...this.game,
       savedAt: Date.now(),
-      canvases: [...this.canvases].map(([id, board]) => [id, board.snapshot()]),
+      canvases: [...this.canvases].map(([id, board]) => {
+        const { strokes, undone } = board.checkpoint();
+        return [id, strokes, undone];
+      }),
     };
   }
 
@@ -66,9 +69,9 @@ export class RelayGame {
     this.reset();
     this.game = game;
     this.canvases = new Map(
-      canvases.map(([id, ops]) => {
+      canvases.map(([id, ops, undone]) => {
         const canvas = new RoomCanvas(RELAY_INK_BYTES);
-        canvas.restore(ops);
+        canvas.restore(ops, [], undone);
         return [id, canvas];
       }),
     );
@@ -116,11 +119,14 @@ export class RelayGame {
   }
 
   private assignment(id: string) {
-    return relayAssignment(
+    const assignment = relayAssignment(
       this.game!,
       id,
       () => this.canvases.get(id)?.snapshot() ?? [],
     );
+    if (assignment.kind === "draw" && this.canvases.get(id)?.canRedo())
+      assignment.canRedo = true;
+    return assignment;
   }
 
   view(id: string): RelayState {
@@ -250,8 +256,9 @@ export class RelayGame {
       const canvas =
         this.canvases.get(player) ?? new RoomCanvas(RELAY_INK_BYTES);
       this.canvases.set(player, canvas);
-      if (message.op.kind === "undo") {
-        canvas.undo();
+      if (message.op.kind === "undo" || message.op.kind === "redo") {
+        if (message.op.kind === "undo") canvas.undo();
+        else canvas.redo();
         this.changed({ kind: "ink" });
         return "sync";
       }

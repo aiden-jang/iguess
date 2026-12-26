@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 // How close to the bottom still counts as "reading the latest", in pixels.
 const NEAR_BOTTOM_PX = 48;
@@ -19,6 +19,20 @@ export function useChatScroll(revision: unknown) {
   const chatLogRef = useRef<HTMLDivElement>(null);
   const following = useRef(true);
   const [hasNewChat, setHasNewChat] = useState(false);
+
+  // The keyboard, orientation and in-game notices all resize the log.
+  const attachLog = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    chatLogRef.current = el;
+    const observer = new ResizeObserver(() => {
+      if (following.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      chatLogRef.current = null;
+    };
+  }, []);
 
   const scrollChatToBottom = (): void => {
     const el = chatLogRef.current;
@@ -45,5 +59,11 @@ export function useChatScroll(revision: unknown) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [revision]);
 
-  return { chatLogRef, hasNewChat, scrollChatToBottom, onChatScroll };
+  return {
+    attachLog,
+    chatLogRef,
+    hasNewChat,
+    scrollChatToBottom,
+    onChatScroll,
+  };
 }

@@ -162,6 +162,7 @@ export function RelayTurn({
           ops={assignment.ops}
           editing={{
             room,
+            canRedo: assignment.canRedo,
             connected: canSend,
             pending,
             send: (op) =>

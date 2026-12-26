@@ -5,11 +5,19 @@ export function useDrawingShortcuts(
   brush: Brush,
   canDraw: boolean,
   onUndo: () => void,
+  onRedo: (() => void) | undefined,
 ) {
   useEffect(() => {
     if (!canDraw) return;
     const handleKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        event.altKey ||
+        event.defaultPrevented ||
+        event.isComposing
+      )
+        return;
       if (target.matches("input, textarea, select") || target.isContentEditable)
         return;
       if (
@@ -18,10 +26,16 @@ export function useDrawingShortcuts(
       )
         return;
       const key = event.key.toLowerCase();
-      if ((event.ctrlKey || event.metaKey) && key === "z" && !event.shiftKey) {
-        event.preventDefault();
-        onUndo();
-      } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.ctrlKey || event.metaKey) {
+        if (key === "z") {
+          event.preventDefault();
+          if (event.shiftKey) onRedo?.();
+          else onUndo();
+        } else if (event.ctrlKey && !event.shiftKey && key === "y") {
+          event.preventDefault();
+          onRedo?.();
+        }
+      } else {
         if (key === "b") brush.selectPen();
         else if (key === "e") brush.toggleErasing();
         else if (key === "f") brush.toggleFilling();
@@ -31,5 +45,5 @@ export function useDrawingShortcuts(
     };
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [brush, canDraw, onUndo]);
+  }, [brush, canDraw, onUndo, onRedo]);
 }

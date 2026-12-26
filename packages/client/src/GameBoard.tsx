@@ -6,11 +6,11 @@ import { DrawingCanvas } from "./DrawingCanvas";
 import { Dots } from "./Dots";
 import { RetryArrow } from "./RoomFeedbackArt";
 import type { Brush } from "./useBrush";
+import type { useBoardActions } from "./useBoardActions";
 import "./drawing-board.css";
 
 /** The live drawing surface of the socket, which is all the board needs from it. */
 interface BoardSocket {
-  sendDraw: (op: DrawOp) => void;
   subscribeDraw: (fn: (op: DrawOp | { kind: "reset" }) => void) => () => void;
   socketBacklog: () => number;
   sendCursor: (point: Point | null) => void;
@@ -19,6 +19,8 @@ interface BoardSocket {
 }
 
 interface GameBoardProps {
+  scoreNote: string | null;
+  board: ReturnType<typeof useBoardActions>;
   socket: BoardSocket;
   brush: Brush;
   canDraw: boolean;
@@ -33,6 +35,8 @@ interface GameBoardProps {
 }
 
 export function GameBoard({
+  scoreNote,
+  board,
   socket,
   brush,
   canDraw,
@@ -56,7 +60,8 @@ export function GameBoard({
   return (
     <div className="canvas-wrap" data-editable={canDraw}>
       <DrawingCanvas
-        sendDraw={socket.sendDraw}
+        flushRef={board.flushRef}
+        sendDraw={board.ink}
         subscribeDraw={socket.subscribeDraw}
         color={brush.color}
         width={brush.width}
@@ -65,7 +70,7 @@ export function GameBoard({
         socketBacklog={socket.socketBacklog}
         onCursor={socket.sendCursor}
         peerCursor={socket.peerCursor}
-        canDraw={canDraw}
+        canDraw={canDraw && !board.pending}
         optimistic={phase === "playing"}
         onInkChange={phase === "lobby" ? setScribbled : undefined}
         onCanvas={(element) => {
@@ -73,6 +78,11 @@ export function GameBoard({
           onCanvas(element);
         }}
       />
+      {scoreNote && (
+        <span className="score-note" role="status">
+          {scoreNote}
+        </span>
+      )}
       {choosing && !hint && (
         <div className="choice-placeholder">
           <ClubFace />

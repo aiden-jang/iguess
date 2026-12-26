@@ -5,6 +5,7 @@ const session = new Map<string, boolean>();
 const EVENT = "iguess:preferences";
 export const MOTION_KEY = "iguess_motion";
 export const HAPTICS_KEY = "iguess_haptics";
+export const COUNTDOWN_KEY = "iguess_countdown";
 export function preference(key: string, fallback: boolean): boolean {
   if (session.has(key)) return session.get(key)!;
   const value = readStored(key);

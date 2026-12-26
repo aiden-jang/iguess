@@ -1,19 +1,23 @@
 import {
-  useEffect,
+  useLayoutEffect,
   useRef,
   type RefObject,
   type PointerEvent,
 } from "react";
 import type { DrawOp, Point } from "@iguess/shared";
+import { InkRate, InkStroke, type SendInk } from "./inkStroke";
+
 interface PointerOptions {
   canvas: RefObject<HTMLCanvasElement | null>;
   canDraw: boolean;
   brush: { color: string; width: number; erasing: boolean; filling: boolean };
-  apply(op: DrawOp): void;
-  send(op: DrawOp): void;
+  preview?: (op: DrawOp) => void;
+  restore?: () => void;
+  send: SendInk;
   cursor?: (point: Point | null) => void;
   backlog?: () => number;
 }
+
 export function normalizedPoint(
   x: number,
   y: number,
@@ -28,145 +32,204 @@ export function normalizedPoint(
     y: unit(y - rect.top, rect.height),
   };
 }
-/** Buffered pointer input owns its animation frame and flushes the last points before ending. */
+
+type CanvasEvent = PointerEvent<HTMLCanvasElement>;
+
 export function useCanvasPointer(options: PointerOptions) {
   const current = useRef(options);
-  current.current = options;
-  const pointer = useRef<number | null>(null);
-  const stroke = useRef<string | null>(null);
-  const points = useRef<Point[]>([]);
-  const widths = useRef<number[]>([]);
-  const sample = useRef<Point | null>(null);
-  const moved = useRef(false);
+  const active = useRef<InkStroke | null>(null);
+  const start = useRef<Extract<DrawOp, { kind: "start" }> | null>(null);
+  const rate = useRef(new InkRate());
   const frame = useRef<number | null>(null);
-  const emit = (op: DrawOp) => {
-    current.current.apply(op);
-    current.current.send(op);
-  };
-  const cancel = () => {
+
+  function cancel(strokeId?: string) {
+    const stroke = active.current;
+    if (!stroke || (strokeId && stroke.id !== strokeId)) return;
+    active.current = null;
+    start.current = null;
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     frame.current = null;
-  };
-  const reset = () => {
+    const node = current.current.canvas.current;
+    if (node?.hasPointerCapture(stroke.pointerId))
+      node.releasePointerCapture(stroke.pointerId);
+  }
+
+  function finish(tap = false) {
+    const stroke = active.current;
+    if (!stroke) return true;
+    const started = !start.current;
     cancel();
-    stroke.current = null;
-    pointer.current = null;
-    points.current = [];
-    widths.current = [];
-    sample.current = null;
-    moved.current = false;
-  };
-  useEffect(() => {
-    if (!options.canDraw) reset();
-  }, [options.canDraw]);
-  useEffect(() => reset, []);
-  const queue = () => {
-    if (frame.current === null)
-      frame.current = requestAnimationFrame(() => {
-        frame.current = null;
-        flush();
-      });
-  };
-  const flush = (force = false) => {
-    const id = stroke.current;
-    if (!id || !points.current.length) return;
+    if (!started) return true;
+    const { send, preview } = current.current;
+    return stroke.finish(send, preview, tap);
+  }
+
+  // Wait for a real sample or tap so an interrupted contact never consumes undo.
+  function begin() {
+    const op = start.current;
+    if (!op) return true;
+    start.current = null;
+    if (current.current.send(op) !== false) return true;
+    cancel();
+    return false;
+  }
+
+  function schedule() {
+    if (frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      const stroke = active.current;
+      if (!stroke) return;
+      const { send, preview, backlog } = current.current;
+      if (!rate.current.ready(performance.now(), backlog?.() ?? 0)) schedule();
+      else if (!stroke.flush(send, preview)) cancel();
+    });
+  }
+
+  useLayoutEffect(() => {
+    if (!options.canDraw && active.current?.pending)
+      current.current.restore?.();
+    current.current = options;
+    if (!options.canDraw) cancel();
+  });
+  useLayoutEffect(() => {
+    const interrupt = () => {
+      if (!active.current) return;
+      finish();
+      current.current.cursor?.(null);
+    };
+    const hide = () => {
+      if (document.hidden) interrupt();
+    };
+    window.addEventListener("blur", interrupt);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("blur", interrupt);
+      document.removeEventListener("visibilitychange", hide);
+      cancel();
+    };
+  }, []);
+
+  function onPointerDown(event: CanvasEvent) {
+    if (!options.canDraw || event.button !== 0) return;
+    const { pointerId, pointerType, pressure, currentTarget } = event;
     if (
-      !force &&
-      (current.current.backlog?.() ?? 0) > 24_000 &&
-      points.current.length < 240
-    ) {
-      queue();
+      pointerType === "touch" &&
+      (!event.isPrimary || Math.max(event.width, event.height) > 48)
+    )
       return;
-    }
-    while (points.current.length) {
-      const batch = points.current.splice(0, 256),
-        sizes = widths.current.splice(0, 256);
-      emit(
-        sizes.length
-          ? { kind: "move", strokeId: id, points: batch, widths: sizes }
-          : { kind: "move", strokeId: id, points: batch },
-      );
-    }
-  };
-  const position = (event: PointerEvent) =>
-    normalizedPoint(
+    if (
+      active.current &&
+      (pointerType !== "pen" || active.current.type !== "touch" || !finish())
+    )
+      return;
+    if (!rate.current.begin(performance.now())) return;
+    const { brush, send } = options;
+    const point = normalizedPoint(
       event.clientX,
       event.clientY,
-      current.current.canvas.current!.getBoundingClientRect(),
+      currentTarget.getBoundingClientRect(),
     );
-  const finish = () => {
-    if (!stroke.current) return;
-    cancel();
-    flush(true);
-    if (!moved.current && sample.current)
-      emit({
-        kind: "move",
-        strokeId: stroke.current,
-        points: [sample.current],
-      });
-    emit({ kind: "end", strokeId: stroke.current });
-    reset();
-  };
-  const finishPointer = (event: PointerEvent) => {
-    if (event.pointerId === pointer.current) finish();
-  };
-  return {
-    onPointerDown(event: PointerEvent<HTMLCanvasElement>) {
-      if (!current.current.canDraw || stroke.current || event.button !== 0)
-        return;
-      const { brush } = current.current;
-      const point = position(event);
-      const id = crypto.randomUUID();
-      if (brush.filling) {
-        emit({ kind: "fill", strokeId: id, color: brush.color, point });
-        return;
-      }
-      event.currentTarget.setPointerCapture(event.pointerId);
-      stroke.current = id;
-      pointer.current = event.pointerId;
-      sample.current = point;
-      emit({
-        kind: "start",
-        strokeId: id,
-        color: brush.color,
-        width: brush.width,
-        erase: brush.erasing,
-        point,
-      });
-    },
-    onPointerMove(event: PointerEvent<HTMLCanvasElement>) {
-      if (
-        !current.current.canDraw ||
-        (pointer.current !== null && pointer.current !== event.pointerId)
-      )
-        return;
-      const point = position(event);
-      current.current.cursor?.(point);
-      if (!stroke.current) return;
-      const pressure =
-        event.pointerType === "pen" &&
-        event.pressure > 0 &&
-        event.pressure !== 0.5;
-      const speed = sample.current
-        ? Math.hypot(point.x - sample.current.x, point.y - sample.current.y)
-        : 0;
-      const scale = pressure
-        ? 0.45 + event.pressure * 1.1
-        : 1.15 - Math.min(0.6, speed * 12);
-      moved.current = true;
-      points.current.push(point);
-      widths.current.push(
-        Math.round(Math.max(1, current.current.brush.width * scale) * 10) / 10,
-      );
-      sample.current = point;
-      queue();
-    },
-    onPointerUp: finishPointer,
-    onPointerCancel: finishPointer,
-    onLostPointerCapture: finishPointer,
-    onPointerLeave() {
-      if (current.current.canDraw) current.current.cursor?.(null);
+    const strokeId = crypto.randomUUID();
+    if (brush.filling) {
+      send({ kind: "fill", strokeId, color: brush.color, point });
+      return;
+    }
+    try {
+      currentTarget.setPointerCapture(pointerId);
+    } catch {
+      return; // The device left the surface before capture.
+    }
+    active.current = new InkStroke(
+      strokeId,
+      pointerId,
+      pointerType,
+      brush.width,
+      point,
+      pressure,
+    );
+    start.current = {
+      kind: "start",
+      strokeId,
+      color: brush.color,
+      width: brush.width,
+      erase: brush.erasing,
+      point,
+    };
+  }
+
+  function onPointerMove(event: CanvasEvent) {
+    const stroke = active.current;
+    if (!options.canDraw || (stroke && stroke.pointerId !== event.pointerId))
+      return;
+    if (stroke && event.pointerType === "mouse" && !event.buttons) {
       finish();
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const point = normalizedPoint(event.clientX, event.clientY, rect);
+    options.cursor?.(point);
+    if (!stroke) return;
+    const samples = event.nativeEvent.getCoalescedEvents?.() ?? [];
+    const origin = start.current?.point;
+    if (
+      origin &&
+      point.x === origin.x &&
+      point.y === origin.y &&
+      !samples.length
+    )
+      return;
+    if (!begin()) return;
+    const stride = Math.max(1, Math.ceil(samples.length / 64));
+    for (let i = 0; i < samples.length; i += stride) {
+      const sample = samples[i]!;
+      stroke.sample(
+        normalizedPoint(sample.clientX, sample.clientY, rect),
+        sample.pressure,
+        options.preview,
+      );
+    }
+    stroke.sample(point, event.pressure, options.preview);
+    if (stroke.pending) schedule();
+  }
+
+  function interruptPointer(event: CanvasEvent) {
+    if (event.pointerId !== active.current?.pointerId) return;
+    finish();
+    options.cursor?.(null);
+  }
+
+  return {
+    cancel,
+    finish,
+    handlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp(event: CanvasEvent) {
+        const stroke = active.current;
+        if (!stroke || event.pointerId !== stroke.pointerId || !begin()) return;
+        stroke.sample(
+          normalizedPoint(
+            event.clientX,
+            event.clientY,
+            event.currentTarget.getBoundingClientRect(),
+          ),
+          0,
+          options.preview,
+        );
+        finish(true);
+      },
+      onPointerCancel: interruptPointer,
+      onLostPointerCapture: interruptPointer,
+      onPointerLeave(event: CanvasEvent) {
+        if (
+          !options.canDraw ||
+          (active.current && active.current.pointerId !== event.pointerId)
+        )
+          return;
+        options.cursor?.(null);
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) finish();
+      },
     },
   };
 }

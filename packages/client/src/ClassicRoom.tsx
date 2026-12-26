@@ -20,6 +20,7 @@ import { saveCanvasPng } from "./canvasExport";
 import { DEFAULT_INK } from "./brushStyle";
 import { useBrush } from "./useBrush";
 import { DrawToolbar } from "./DrawToolbar";
+import { useBoardActions } from "./useBoardActions";
 import { EndScreen } from "./EndScreen";
 import { boardHint } from "./labels";
 import { GameBoard } from "./GameBoard";
@@ -31,31 +32,11 @@ export function ClassicRoom({
   socket,
   requestedMode,
 }: RoomScreenProps & { requestedMode: string }) {
-  const {
-    you,
-    serverMode,
-    players,
-    log,
-    game,
-    myWord,
-    sendChat,
-    sendDraw,
-    clearBoard,
-    startGame,
-    wordChoices,
-    skipWord,
-    settings,
-    updateSettings,
-    kick,
-    setReady,
-    react,
-    turnEnd,
-    chooseWord,
-  } = socket;
+  const { you, players, game, settings, setReady } = socket;
   const { online, connected, everConnected, reconnecting } = useRoomConnection(
     socket.connected,
   );
-  const effectiveMode = serverMode ?? requestedMode;
+  const effectiveMode = socket.serverMode ?? requestedMode;
   const isAIMode = effectiveMode !== "classic";
   const brush = useBrush(DEFAULT_INK);
   const { toast, showToast, hideToast } = useToast();
@@ -81,6 +62,12 @@ export function ClassicRoom({
     soloWaiting,
   } = roomView(game, players, you);
   const canUseCanvas = connected && canDraw;
+  const board = useBoardActions(
+    canUseCanvas,
+    socket.sendDraw,
+    socket.history,
+    socket.history.canRedo,
+  );
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!you || (phase === "playing" && isDrawer)) return;
@@ -89,16 +76,11 @@ export function ClassicRoom({
       preventScroll: true,
     });
   }, [!!you, phase, isDrawer]);
-  const {
-    gallery,
-    botGuess,
-    blankRounds,
-    ready: galleryReady,
-  } = useRoundGallery(socket);
+  const { gallery, blankRounds, ready: galleryReady } = useRoundGallery(socket);
   const resultPlayers = game?.resultPlayers ?? players;
   const canGuess = phase === "playing" && !youAreWatching && !isDrawer;
   const guessed = !!you && !!game?.guessedIds.includes(you.id);
-  const { burstKey, winConfetti } = useGameFeedback({
+  const { burstKey, winConfetti, scoreNote } = useGameFeedback({
     canDraw: canUseCanvas,
     game,
     phase,
@@ -122,13 +104,9 @@ export function ClassicRoom({
     drawerName: playerName(players, game?.drawerId ?? ""),
     drawerIsAI: isAI(game?.drawerId),
   });
-  const aiTake =
-    connected && hasAI && phase === "playing" && !isAI(game?.drawerId)
-      ? { won: aiGuessedRight, guess: botGuess }
-      : null;
 
   const wordLetters = isDrawer
-    ? (myWord ?? "").split("")
+    ? (socket.myWord ?? "").split("")
     : game?.hint
       ? game.hint.split("").map((ch) => (ch === "_" ? "" : ch))
       : Array.from({ length: game?.wordLength ?? 0 }, () => "");
@@ -151,7 +129,12 @@ export function ClassicRoom({
   });
 
   return (
-    <div className="app-layout" data-phase={phase} data-drawing={drawingNow}>
+    <div
+      className="app-layout"
+      data-phase={phase}
+      data-drawing={drawingNow}
+      data-expanded={board.toolbar.focusMode}
+    >
       <Confetti go={phase === "ended" && winConfetti > 0} count={winConfetti} />
       {burstKey > 0 && <Confetti key={burstKey} go count={10} />}
       <RoomHeader
@@ -174,7 +157,7 @@ export function ClassicRoom({
           game={game}
           youId={you?.id ?? null}
           youAreHost={youAreHost}
-          onKick={kick}
+          onKick={socket.kick}
         />
       </RoomHeader>
 
@@ -188,7 +171,7 @@ export function ClassicRoom({
         <RoomBanner
           {...{
             phase,
-            turnEnd,
+            turnEnd: socket.turnEnd,
             connected,
             youAreWatching,
             soloWaiting,
@@ -199,17 +182,17 @@ export function ClassicRoom({
             watching,
             settings,
             youAreHost,
-            updateSettings,
-            startGame,
+            updateSettings: socket.updateSettings,
+            startGame: socket.startGame,
             copyResults: sharing.copyResults,
             resultsCopied: sharing.resultsCopied,
             resultsFallback: sharing.resultsFallback,
             resultSummary: sharing.resultSummary,
             game,
             isDrawer,
-            wordChoices,
-            chooseWord,
-            skipWord,
+            wordChoices: socket.wordChoices,
+            chooseWord: socket.chooseWord,
+            skipWord: socket.skipWord,
             players,
             wordLetters,
             resultRanked,
@@ -221,15 +204,16 @@ export function ClassicRoom({
           guessing={connected && canGuess && !guessed}
           brush={brush}
           canDraw={canUseCanvas}
-          onUndo={() => sendDraw({ kind: "undo" })}
+          {...board.toolbar}
           onSave={() =>
             canvasElRef.current && saveCanvasPng(canvasElRef.current, room)
           }
-          onClear={clearBoard}
         />
 
         <GameBoard
+          scoreNote={inGame && connected ? scoreNote : null}
           socket={socket}
+          board={board}
           choosing={phase === "choosing" && isDrawer}
           brush={brush}
           canDraw={canUseCanvas}
@@ -268,7 +252,16 @@ export function ClassicRoom({
 
       <ChatPanel
         players={players}
-        aiTake={aiTake}
+        aiTake={
+          connected && hasAI && inGame && !isAI(game?.drawerId)
+            ? {
+                won: aiGuessedRight,
+                finished: phase === "intermission",
+                subscribeDraw: socket.subscribeDraw,
+                canvas: canvasElRef,
+              }
+            : null
+        }
         ended={phase === "ended"}
         guessed={guessed}
         notice={toast}
@@ -280,13 +273,13 @@ export function ClassicRoom({
           phase === "lobby" && <LobbyRoster players={players} youId={you?.id} />
         }
         connected={connected}
-        log={log}
+        log={socket.log}
         drawingNow={drawingNow}
         inGame={phase === "playing"}
         canGuess={canGuess}
         guessTurn={game?.turnId ?? String(game?.turnEndsAt ?? "")}
-        onReact={react}
-        onSend={sendChat}
+        onReact={socket.react}
+        onSend={socket.sendChat}
         chatAck={socket.chatAck}
         onSendFailed={() =>
           showToast("Not sent. Reconnecting—your message is still here.")

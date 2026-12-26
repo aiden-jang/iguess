@@ -29,7 +29,7 @@ interface GuessLoopOpts {
   teaseChance?: number;
   skill?: AiSkill;
   progress?: GuessProgress;
-  // Every guess it says out loud, right or wrong, so a mode can settle bets on it.
+  // Includes a correct private guess so the mode can settle calls without spoiling the turn.
   onSaid?: (guess: string) => void;
 }
 
@@ -121,10 +121,8 @@ export function startGuessLoop(
 
     // Only count real guesses. An empty answer from a flaky worker must not eat the budget.
     progress.attempts++;
-    // Any word in the shortlist counts. Saying the right answer out loud and still losing
-    // looks like a bug.
+    // A shortlist hit scores privately. Other players may still be guessing.
     const hit = [guess, ...alternatives].find((g) => matchesWord(g, turn.word));
-    const correct = hit !== undefined;
     const say = (text: string) =>
       ctx.broadcast({
         type: "chat",
@@ -133,12 +131,15 @@ export function startGuessLoop(
         isGuess: true,
       });
 
-    if (!correct) {
+    if (hit === undefined) {
       say(phraseGuess(guess, alternatives));
       opts.onSaid?.(guess);
       return;
     }
-    // A wrong shout, a pause, then the answer. Guard the pause: the turn can end inside it.
+    const score = () => {
+      opts.onSaid?.(hit);
+      opts.onCorrect();
+    };
     const tease = alternatives.find((a) => !matchesWord(a, turn.word));
     stop();
     if (tease && Math.random() < (opts.teaseChance ?? TEASE_CHANCE)) {
@@ -149,15 +150,11 @@ export function startGuessLoop(
       teaseTimer = setTimeout(() => {
         teaseTimer = null;
         if (stopped || ctx.currentWord() !== turn.word) return;
-        say(hit!);
-        opts.onSaid?.(hit!);
-        opts.onCorrect();
+        score();
       }, opts.teaseMs ?? TEASE_MS);
       return;
     }
-    say(hit!);
-    opts.onSaid?.(hit!);
-    opts.onCorrect();
+    score();
   };
 
   const schedule = () => {

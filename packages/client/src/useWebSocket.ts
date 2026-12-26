@@ -40,8 +40,11 @@ export function useGameSocket(
       connected: setConnected,
       fatal: setFatal,
       message: (message) => {
-        if (message.type === "draw") feed.emit(message.op);
-        else if (message.type === "canvas_sync") feed.reset(message.ops);
+        if (message.type === "draw") {
+          feed.emit(message.op);
+          if (message.op.kind === "clear")
+            dispatch({ type: "draw_history", canRedo: false });
+        } else if (message.type === "canvas_sync") feed.reset(message.ops);
         else
           dispatch(
             message.type === "react"
@@ -70,20 +73,16 @@ export function useGameSocket(
     [],
   );
   const sendDraw = useCallback(
-    (op: DrawOp) => {
-      send({ type: "draw", op });
-    },
+    (op: DrawOp) => send({ type: "draw", op }),
     [send],
   );
-  const clearBoard = useCallback(() => {
-    send({ type: "draw", op: { kind: "clear" } });
-  }, [send]);
   const lastCursorAt = useRef(0);
   const sendCursor = useCallback(
     (point: Point | null) => {
       const now = Date.now();
-      if (point && now - lastCursorAt.current < 66) return;
-      lastCursorAt.current = now;
+      const last = lastCursorAt.current;
+      if (point ? now - Math.abs(last) < 66 : last <= 0) return;
+      lastCursorAt.current = point ? now : -last;
       send({ type: "cursor", point });
     },
     [send],
@@ -95,7 +94,6 @@ export function useGameSocket(
     send,
     sendDraw,
     subscribeDraw: feed.subscribe,
-    clearBoard,
     sendCursor,
     sendChat: useCallback(
       (text: string, id: string) => send({ type: "chat", text, id }),

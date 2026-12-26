@@ -1,4 +1,23 @@
 import type { CSSProperties } from "react";
+import type { Point } from "@iguess/shared";
+
+export function peerCursorStyle(point: Point): CSSProperties {
+  return {
+    position: "absolute",
+    left: `${point.x * 100}%`,
+    top: `${point.y * 100}%`,
+    width: 10,
+    height: 10,
+    marginLeft: -5,
+    marginTop: -5,
+    borderRadius: "50%",
+    border: "2px solid var(--accent)",
+    background: "var(--accent-2)",
+    pointerEvents: "none",
+    transition: "left .07s linear, top .07s linear",
+    zIndex: 2,
+  };
+}
 
 // Real hex codes, not theme variables. A drawing must look the same to everyone, whichever
 // theme each person happens to be using.
@@ -60,6 +79,23 @@ export function widthDot(w: number, c: string, on: boolean): CSSProperties {
     border: c === "#ffffff" ? "1px solid #44495a" : "none",
     opacity: on ? 1 : 0.35,
     flexShrink: 0,
+  };
+}
+
+export function canvasStyle(
+  canDraw: boolean,
+  width: number,
+  color: string,
+  erasing: boolean,
+): CSSProperties {
+  return {
+    width: "100%",
+    height: "100%",
+    border: "1px solid #d6d1c2",
+    borderRadius: 12,
+    touchAction: canDraw ? "none" : "auto",
+    cursor: canDraw ? brushCursor(width, color, erasing) : "default",
+    background: "white",
   };
 }
 

@@ -23,7 +23,7 @@ export function isPoint(value: unknown): value is Point {
 }
 export function isDrawOp(value: unknown): value is DrawOp {
   if (!object(value)) return false;
-  if (value.kind === "clear") return true;
+  if (value.kind === "clear" || value.kind === "redo") return true;
   if (value.kind === "undo")
     return value.strokeId === undefined || text(value.strokeId, 64);
   if (!text(value.strokeId, 64) || !/^[\w-]+$/.test(value.strokeId))
@@ -81,6 +81,7 @@ function cleanDrawOp(op: DrawOp): DrawOp {
     case "end":
       return { kind: op.kind, strokeId: op.strokeId };
     case "undo":
+    case "redo":
     case "clear":
       return { kind: op.kind };
   }

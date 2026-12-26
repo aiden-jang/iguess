@@ -205,6 +205,27 @@ test("six friends pass private assignments and reveal all six chains", async ({
               page.getByRole("button", { name: "Pass drawing" }),
             ).toBeEnabled();
             await capture(page, "relay-draw");
+            await page
+              .getByRole("button", { name: "Expand drawing area" })
+              .click();
+            await page
+              .getByRole("button", { name: "Undo", exact: true })
+              .click();
+            await expect(
+              page.getByRole("button", { name: "Redo", exact: true }),
+            ).toBeEnabled();
+            await expect(
+              page.getByRole("button", { name: "Pass drawing" }),
+            ).toBeDisabled();
+            await page
+              .getByRole("button", { name: "Redo", exact: true })
+              .click();
+            await expect(
+              page.getByRole("button", { name: "Pass drawing" }),
+            ).toBeEnabled();
+            await page
+              .getByRole("button", { name: "Exit expanded drawing" })
+              .click();
           }
           await player.getByRole("button", { name: "Pass drawing" }).click();
           if (leg === 0 && index === 0) {

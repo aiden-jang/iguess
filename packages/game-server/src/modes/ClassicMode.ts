@@ -180,7 +180,7 @@ export class ClassicMode implements GameMode {
       ctx.awardPoints(playerId, CALL_REWARD);
       ctx.broadcast({
         type: "system",
-        text: `📞 ${ctx.getName(playerId)} called it: the machine said "${heard}" (+${CALL_REWARD})`,
+        text: `📞 ${ctx.getName(playerId)} predicted the machine’s guess! (+${CALL_REWARD})`,
       });
     }
     this.bets.clear();

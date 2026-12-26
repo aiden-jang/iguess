@@ -11,8 +11,12 @@
   border: 0 !important;
   border-radius: 0 !important;
 }
-.canvas-wrap[data-editable="true"] .drawing-surface {
-  box-shadow: 0 0 0 1px #241e1926;
+:is(.canvas-wrap, .relay-board)[data-editable="true"] {
+  background: radial-gradient(#78603d2e 0.8px, transparent 1px) 0 0 / 6px 6px
+    #f7f2e8;
+}
+:is(.canvas-wrap, .relay-board)[data-editable="true"] .drawing-surface {
+  box-shadow: 0 0 0 1px #241e1945;
 }
 .canvas-wrap canvas:focus-visible {
   outline: 2px solid #806638;

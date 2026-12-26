@@ -130,6 +130,16 @@ for (const view of views) {
         "playing",
       );
       await fits(page, "drawing");
+      await page.getByRole("button", { name: "Expand drawing area" }).click();
+      await expect(page.locator(".room-header")).toBeHidden();
+      await fits(page, "drawing");
+      if (process.env.CAPTURE_ROOM_FIT === "1")
+        await page.screenshot({
+          path: `test-results/visual-review/room-fit/${view.name}-expanded-${info.project.name}.jpg`,
+          animations: "disabled",
+        });
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".room-header")).toBeVisible();
       await fits(guest, "guessing");
       await expect(
         guest.getByRole("textbox", { name: "Your guess", exact: true }),

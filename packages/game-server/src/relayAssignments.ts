@@ -20,7 +20,7 @@ export interface RelaySnapshot {
   savedAt: number;
   seats: Seat[];
   chains: RelayEntry[][];
-  canvases: [string, DrawOp[]][];
+  canvases: [string, DrawOp[], string[]?][];
 }
 export type RelayRound = Omit<RelaySnapshot, "savedAt" | "canvases">;
 

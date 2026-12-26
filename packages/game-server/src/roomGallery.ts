@@ -54,7 +54,7 @@ export class RoomGallery {
     ops: DrawOp[],
   ) {
     this.current ??= { id: crypto.randomUUID(), count: 0, guess: null };
-    const guess = this.current.guess;
+    const guess = right ? word : this.current.guess;
     this.pending.set(this.current.count++, {
       game: this.current.id,
       turn: {

@@ -13,6 +13,7 @@ export interface RoomSnapshot {
   sessions: SessionRecord[];
   strokes: DrawOp[];
   strokeOwners?: [string, string][];
+  undone?: string[];
   engine: EngineSnapshot | null;
   relay?: RelaySnapshot;
   gallery?: GallerySnapshot;

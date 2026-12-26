@@ -34,6 +34,8 @@ export function roomTransport(options: TransportOptions) {
   let alive = true;
   let attempt = 0;
   let welcomed = false;
+  let synced = false;
+  let handshake: ReturnType<typeof setTimeout> | undefined;
   let relayDeadline = 0;
   let socket: WebSocket | null = null;
   let retry: ReturnType<typeof setTimeout> | null = null;
@@ -74,12 +76,17 @@ export function roomTransport(options: TransportOptions) {
       return;
     }
     socket = ws;
-    ws.onopen = () => {
-      if (!alive || socket !== ws) return;
-      options.connected(true);
-    };
+    synced = false;
+    let identified = false;
+    clearTimeout(handshake);
+    handshake = setTimeout(() => {
+      if (alive && socket === ws && !synced) ws.close();
+    }, 12_000);
     ws.onclose = (event) => {
       if (!alive || socket !== ws) return;
+      clearTimeout(handshake);
+      socket = null;
+      synced = false;
       options.connected(false);
       const failure = FINAL_CLOSES[event.code];
       if (failure) {
@@ -102,12 +109,24 @@ export function roomTransport(options: TransportOptions) {
       }
       if (message.type === "welcome") {
         welcomed = true;
-        attempt = 0;
+        identified = true;
         saveReconnectCredential(options.room, message.reconnectToken);
         writeStored("iguess_room", message.roomId);
         writeStored("iguess_room_mode", message.mode);
       }
       options.message(message);
+      // An open socket can still be showing the old turn. Enable controls only
+      // once the replacement board and mode have arrived on this connection.
+      if (
+        !synced &&
+        identified &&
+        (message.type === "canvas_sync" || message.type === "relay_state")
+      ) {
+        clearTimeout(handshake);
+        synced = true;
+        attempt = 0;
+        options.connected(true);
+      }
     };
   };
   const retryNow = () => {
@@ -130,11 +149,20 @@ export function roomTransport(options: TransportOptions) {
   });
   return {
     send(message: ClientMessage): boolean {
-      if (!alive || socket?.readyState !== WebSocket.OPEN) return false;
+      if (!alive || !synced || socket?.readyState !== WebSocket.OPEN)
+        return false;
+      // Past this point sending more preview ink risks replaying a stale turn.
+      if (socket.bufferedAmount > 512 * 1024) {
+        synced = false;
+        options.connected(false);
+        socket.close();
+        return false;
+      }
       try {
         socket.send(JSON.stringify(message));
         return true;
       } catch {
+        synced = false;
         options.connected(false);
         socket.close();
         return false;
@@ -144,6 +172,7 @@ export function roomTransport(options: TransportOptions) {
     leave: () => socket?.close(CLOSE_LEFT_ROOM),
     dispose() {
       alive = false;
+      clearTimeout(handshake);
       if (retry) clearTimeout(retry);
       document.removeEventListener("visibilitychange", retryNow);
       window.removeEventListener("online", retryNow);

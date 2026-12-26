@@ -67,8 +67,8 @@ export type DrawOp =
   // gives an almost-identical result, not an exactly identical one.
   | { kind: "fill"; strokeId: string; color: string; point: Point }
   | { kind: "clear" }
-  // The client sends this with no id. The server fills the id in and sends it back, so every
-  // client can throw away that one stroke instead of being sent the whole canvas again.
+  // The room chooses the stroke. Redo restores the original paint order with a snapshot.
+  | { kind: "redo" }
   | { kind: "undo"; strokeId?: string };
 
 export type ClientMessage =
@@ -78,10 +78,7 @@ export type ClientMessage =
       text: string;
       id?: string;
     }
-  | {
-      type: "draw";
-      op: DrawOp;
-    }
+  | { type: "draw"; op: DrawOp }
   | {
       type: "start_game";
     }
@@ -118,6 +115,7 @@ export type ClientMessage =
 export type ServerMessage =
   | RelayServerMessage
   | GalleryMessage
+  | { type: "draw_history"; canRedo: boolean }
   | { type: "chat_ack"; id: string }
   | {
       type: "welcome";

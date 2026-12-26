@@ -56,6 +56,16 @@ Offer quick inks in the toolbar and additional colors in the palette. The conver
 sits beside the board on a wide screen and below it on a phone. Keep the guess field
 reachable when the keyboard opens.
 
+Tint the margins around the white drawing paper so artists know where ink lands.
+Show brush size, selected tool, undo and redo beside the canvas. Keep recent
+inks and the left-handed layout in the color menu. Expanded drawing keeps the
+prompt, clock and tools in view and closes on Escape.
+
+Keep near misses private. Show score changes with the reason and new total.
+Mark the last ten seconds with color and the last three with an outline.
+Countdown ticks are opt-in and follow the sound setting. The robot reacts to
+public guesses and drawing activity. Keep winning answers private until reveal.
+
 Drawing Relay keeps the prompt private. Show pass progress and the pass action
 below the tools, or alongside them on short landscape screens. At the reveal, compare
 the starting word with the final guess or drawing. List each pass in order,

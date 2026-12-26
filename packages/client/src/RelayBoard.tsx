@@ -4,6 +4,7 @@ import { RELAY_BOARD_WIDTH } from "@iguess/shared/strokePath";
 import { Icon } from "./Icon";
 import { DrawingCanvas } from "./DrawingCanvas";
 import { DrawToolbar } from "./DrawToolbar";
+import { useBoardActions } from "./useBoardActions";
 import { useBrush } from "./useBrush";
 import { DEFAULT_INK } from "./brushStyle";
 import { saveCanvasPng } from "./canvasExport";
@@ -22,7 +23,8 @@ export function RelayBoard({
     connected: boolean;
     pending: boolean;
     progress: ReactNode;
-    send: (op: DrawOp) => void;
+    canRedo?: boolean;
+    send: (op: DrawOp) => boolean | void;
     pass: () => void;
     backlog: () => number;
   };
@@ -39,13 +41,20 @@ export function RelayBoard({
     [ops],
   );
   const canDraw = editing?.connected ?? false;
+  const actions = useBoardActions(
+    canDraw,
+    editing?.send ?? noop,
+    ops,
+    !!editing?.canRedo,
+  );
   const save = () =>
     canvas.current && saveCanvasPng(canvas.current, editing!.room);
   const board = (
     <div className="relay-board" data-editable={canDraw}>
       <DrawingCanvas
         label={label}
-        sendDraw={editing?.send ?? noop}
+        sendDraw={actions.ink}
+        flushRef={actions.flushRef}
         subscribeDraw={subscribe}
         boardWidth={RELAY_BOARD_WIDTH}
         onInkChange={editing ? setInk : undefined}
@@ -53,7 +62,7 @@ export function RelayBoard({
         width={brush.width}
         erasing={brush.erasing}
         filling={brush.filling}
-        canDraw={canDraw}
+        canDraw={canDraw && !actions.pending}
         onCanvas={(element) => (canvas.current = element)}
         socketBacklog={editing?.backlog}
       />
@@ -66,15 +75,14 @@ export function RelayBoard({
   );
   if (!editing) return board;
   return (
-    <div className="relay-workspace">
+    <div className="relay-workspace" data-expanded={actions.toolbar.focusMode}>
       <div className="relay-drawing-tools">
         {board}
         {canDraw && (
           <DrawToolbar
             brush={brush}
             canDraw
-            onUndo={() => editing.send({ kind: "undo" })}
-            onClear={() => editing.send({ kind: "clear" })}
+            {...actions.toolbar}
             onSave={save}
           />
         )}
@@ -84,8 +92,10 @@ export function RelayBoard({
         <button
           type="button"
           className="relay-primary"
-          disabled={!canDraw || !ink}
-          onClick={editing.pass}
+          disabled={!canDraw || !ink || actions.pending}
+          onClick={() => {
+            if (actions.flush()) editing.pass();
+          }}
         >
           {editing.pending ? "Passing…" : "Pass drawing"}
           <Icon name="arrow" />

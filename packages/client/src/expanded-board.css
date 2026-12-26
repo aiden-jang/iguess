@@ -1,0 +1,54 @@
+.app-layout[data-expanded="true"],
+.relay-room:has(.relay-workspace[data-expanded="true"]) {
+  display: block;
+  height: var(--room-height, 100dvh);
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  padding: max(6px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+.app-layout[data-expanded="true"]
+  :is(
+    .room-header,
+    .chat-panel,
+    .play-banner[data-phase="lobby"],
+    .lobby-bottom
+  ),
+.relay-room:has(.relay-workspace[data-expanded="true"])
+  :is(.room-header, .relay-foot, .relay-lead, .turn-meta) {
+  display: none;
+}
+.app-layout[data-expanded="true"][data-phase] .pane-canvas,
+.relay-main:has(.relay-workspace[data-expanded="true"]) {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.relay-workspace[data-expanded="true"]:has(.relay-drawing-tools) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: 4px;
+  gap: 5px;
+}
+.relay-workspace[data-expanded="true"] .relay-drawing-tools {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+.relay-workspace[data-expanded="true"] .relay-board {
+  flex: 1;
+  min-height: 85px;
+  height: auto;
+}
+.app-layout[data-expanded="true"] .play-banner[data-phase="playing"] {
+  min-height: 0;
+  padding-block: 3px;
+}

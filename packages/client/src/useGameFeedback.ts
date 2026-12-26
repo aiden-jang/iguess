@@ -39,6 +39,7 @@ export function useGameFeedback({
   showToast,
 }: Props) {
   const [burstKey, setBurstKey] = useState(0);
+  const [scoreNote, setScoreNote] = useState<string | null>(null);
   const [winConfetti, setWinConfetti] = useState(0);
   const prevGuessed = useRef<string[] | null>(null);
   const participation = useRef(new GameParticipation());
@@ -80,23 +81,34 @@ export function useGameFeedback({
     const prev = prevGuessed.current;
     const fresh = prev ? cur.filter((id) => !prev.includes(id)) : [];
     const previousScore = you ? (priorScores.current[you.id] ?? 0) : 0;
+    const points = you ? (game.scores[you.id] ?? 0) : 0;
+    const gain = points - previousScore;
     priorScores.current = game?.scores ?? {};
     prevGuessed.current = cur;
+    if (prev && you && gain > 0 && phase === "playing") {
+      const reason = fresh.includes(you.id)
+        ? "Correct guess"
+        : game.drawerId === you.id && fresh.length
+          ? "Drawing"
+          : "Bonus";
+      setScoreNote(`+${gain} · ${reason} · ${points} total`);
+    }
     if (fresh.length === 0) return;
     if (you && fresh.includes(you.id)) {
       setBurstKey((k) => k + 1);
       blip([659, 880, 1175], muted);
       buzz([12, 40, 12, 40, 30]);
-      const gain = you ? (game?.scores[you.id] ?? 0) - previousScore : 0;
-      showToast(
-        `Correct.${gain > 0 ? ` +${gain} points.` : ""} Suspiciously good.`,
-        2400,
-      );
     } else {
       blip([880], muted);
       buzz(12);
     }
-  }, [game?.guessedIds]);
+  }, [game?.guessedIds, game?.scores]);
+
+  useEffect(() => {
+    if (!scoreNote) return;
+    const timer = setTimeout(() => setScoreNote(null), 2600);
+    return () => clearTimeout(timer);
+  }, [scoreNote]);
 
   useEffect(() => {
     const isParticipant =
@@ -141,5 +153,5 @@ export function useGameFeedback({
     }
   }, [phase]);
 
-  return { burstKey, winConfetti };
+  return { burstKey, winConfetti, scoreNote };
 }

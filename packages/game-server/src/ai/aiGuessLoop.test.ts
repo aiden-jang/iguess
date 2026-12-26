@@ -102,7 +102,7 @@ function loopHarness(word: string) {
   };
 }
 
-test("saying the right word as a runner-up still wins the turn", async () => {
+test("a correct runner-up scores without spoiling the answer in chat", async () => {
   const { chats, ctx, turn, markCorrect } = loopHarness("guitar");
   let won = false;
   const stop = startGuessLoop(turn, ctx, {
@@ -118,8 +118,8 @@ test("saying the right word as a runner-up still wins the turn", async () => {
   });
   await new Promise((r) => setTimeout(r, 30));
   stop();
-  assert.ok(won, "the AI said guitar and should have won");
-  assert.equal(chats[0], "guitar", "a win should read straight, not hedged");
+  assert.ok(won);
+  assert.deepEqual(chats, []);
 });
 
 test("with teasing off, a win lands straight away", async () => {
@@ -139,7 +139,7 @@ test("with teasing off, a win lands straight away", async () => {
   await new Promise((r) => setTimeout(r, 30));
   stop();
   assert.equal(won, 1);
-  assert.deepEqual(chats, ["guitar"]);
+  assert.deepEqual(chats, []);
 });
 
 test("a wrong shortlist keeps the turn going", async () => {
@@ -280,11 +280,11 @@ test("the AI teases a wrong answer before landing the right one", async (t) => {
   await advance(5);
   stop();
   assert.equal(won, 1, "the win should land exactly once");
-  assert.deepEqual(chats, ["wait… is it a horse?", "guitar"]);
+  assert.deepEqual(chats, ["wait… is it a horse?"]);
   assert.deepEqual(
     heard,
     ["horse", "guitar"],
-    "bets settle only on words actually spoken",
+    "a private, correct guess still settles calls",
   );
 });
 
