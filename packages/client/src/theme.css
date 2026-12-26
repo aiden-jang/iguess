@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light;
+  --display: "Fredoka Variable", "Trebuchet MS", sans-serif;
+  --print: #241e19;
+  --sun: #ffd354;
+  --vermilion: #f44b30;
+  --bg: #fff6df;
+  --ink: var(--print);
+  --text: var(--ink);
+  --panel: #fffdf6;
+  --panel-2: #f6e8ca;
+  --line: var(--ink);
+  --muted: #655641;
+  --accent: #c32e19;
+  --accent-2: #176081;
+  --on-accent: #fff;
+  --good: #17624e;
+  --bad: #a02018;
+  --sticker: #ffdf77;
+  --shadow: #3224160c;
+  --shadow-deep: #32241626;
+  --offset: var(--print);
+  --radius: 12px;
+  --tint-accent: #fff0ba;
+  --tint-good: #d6f1df;
+  --tint-warm: #ffe6d0;
+  --on-warm: #83361f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #211d1c;
+    --ink: #fff4d9;
+    --panel: #302925;
+    --panel-2: #433731;
+    --line: #c2aa89;
+    --muted: #d6c5ae;
+    --accent: #ff9983;
+    --accent-2: #85dcdc;
+    --on-accent: var(--print);
+    --sticker: #705324;
+    --good: #8cdfbd;
+    --bad: #ffa48b;
+    --offset: #100c09;
+    --shadow: #0002;
+    --shadow-deep: #0004;
+    --tint-accent: #493824;
+    --tint-good: #20473a;
+    --tint-warm: #533026;
+    --on-warm: #ffc399;
+  }
+}
+
+.room-brand {
+  display: inline-block;
+  flex-shrink: 0;
+  font: 700 48px/1 var(--display);
+  letter-spacing: -0.07em;
+  color: var(--vermilion);
+  -webkit-text-stroke: 0.075em var(--print);
+  paint-order: stroke fill;
+  text-shadow: 1px 0.06em var(--print);
+  transform: rotate(-6deg) skewX(-8deg);
+  padding: 0 0.12em 0.17em 0;
+  text-decoration: none;
+}
+@media (prefers-color-scheme: dark) {
+  .room-brand {
+    color: var(--sun);
+    -webkit-text-stroke-color: #140f0d;
+    text-shadow: 1px 0.065em var(--vermilion);
+  }
+}
+@media (forced-colors: active) {
+  .room-brand {
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+}

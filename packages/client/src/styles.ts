@@ -59,7 +59,7 @@ export const styles = {
     fontSize: 12,
     fontWeight: 700,
     color: "var(--on-accent)",
-    background: "var(--blue)",
+    background: "var(--accent)",
     boxShadow: "none",
     whiteSpace: "nowrap",
   },

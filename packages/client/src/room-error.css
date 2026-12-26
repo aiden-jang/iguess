@@ -11,9 +11,6 @@
   align-self: flex-start;
   font-size: 36px;
 }
-.room-error > .room-brand .club-face {
-  width: 32px;
-}
 .room-error section {
   width: min(100%, 400px);
   text-align: center;
@@ -28,7 +25,7 @@
 .room-error h1 {
   font-size: clamp(37px, 11vw, 48px);
   letter-spacing: -0.055em;
-  font-weight: 540;
+  font-weight: 680;
   line-height: 1.08;
   margin: 0;
   overflow-wrap: anywhere;
@@ -46,10 +43,11 @@
   gap: 22px;
   min-height: 46px;
   padding: 12px 20px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--blue);
-  color: var(--on-blue);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px var(--offset);
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 600;
 }
@@ -76,9 +74,6 @@
   }
   .room-error > .room-brand {
     font-size: 31px;
-  }
-  .room-error > .room-brand .club-face {
-    width: 28px;
   }
   .room-error section > .club-face {
     width: 85px;

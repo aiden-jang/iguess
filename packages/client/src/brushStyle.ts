@@ -5,10 +5,12 @@ import type { CSSProperties } from "react";
 export const DEFAULT_INK = "#21324b";
 export const QUICK_INKS = [
   DEFAULT_INK,
-  "#5464df",
   "#ec8c8f",
+  "#f97316",
   "#f1bd68",
   "#73aa97",
+  "#5464df",
+  "#7c3aed",
   "#ffffff",
 ] as const;
 

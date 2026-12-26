@@ -2,8 +2,7 @@
   width: min(100%, 1100px);
   margin: auto;
   padding: 36px 0 max(46px, env(safe-area-inset-bottom));
-  --display: "Fredoka Variable", system-ui;
-  --paper-shadow: 0 2px 2px var(--shadow), 0 10px 24px -8px var(--shadow-deep);
+  --paper-shadow: 4px 4px var(--offset);
 }
 .relay-studio
   :where(
@@ -52,9 +51,10 @@
   align-items: center;
   justify-content: center;
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font-weight: 630;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px var(--offset);
+  font-weight: 720;
   font-size: 15px;
   min-height: 48px;
   gap: 9px;
@@ -62,18 +62,17 @@
   white-space: nowrap;
 }
 .relay-studio .btn:not(:disabled):hover {
-  background: var(--lavender);
-  color: var(--blue);
+  background: var(--tint-accent);
+  color: var(--accent);
 }
 .relay-studio .blue,
 .relay-studio .blue:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--blue);
-  color: var(--on-blue);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .relay-studio .blue:hover:not(:disabled) {
   filter: brightness(1.08);
-  box-shadow: 0 6px 18px var(--shadow-deep);
+  box-shadow: 4px 4px var(--offset);
 }
 .relay-studio .btn:active {
   transform: translateY(1px);
@@ -83,7 +82,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   position: relative;
-  color: var(--blue);
+  color: var(--accent);
   font-weight: inherit;
 }
 .relay-studio .marked svg {
@@ -106,7 +105,7 @@
   align-items: center;
   gap: 8px;
   font-weight: 625;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 14px;
   letter-spacing: -0.01em;
 }
@@ -128,7 +127,7 @@
 }
 .relay-studio .swoop,
 .relay-studio .rays {
-  color: var(--blue);
+  color: var(--accent);
   pointer-events: none;
 }
 .relay-studio .round-timer {

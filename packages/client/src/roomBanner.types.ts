@@ -29,6 +29,7 @@ export type RoomBannerProps = Pick<
     | "players"
   > & {
     isAIMode: boolean;
+    youId?: string;
     effectiveMode: string;
     copyResults: () => Promise<void>;
     resultsCopied: boolean;

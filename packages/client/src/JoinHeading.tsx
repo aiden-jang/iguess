@@ -1,4 +1,3 @@
-import { ClubFace } from "./ClubFace";
 import { Icon } from "./Icon";
 import { LastRoomSketch, RoomInvitation } from "./JoinArt";
 import { MODES } from "./gameModes";
@@ -65,10 +64,17 @@ export function JoinHeading({
   return (
     <>
       <div className="join-card-heading">
-        <h2 id="join-form-title">Get a room.</h2>
-        <ClubFace />
+        <h2 id="join-form-title">You’re up!</h2>
+        <svg viewBox="0 0 48 50" aria-hidden="true">
+          <path
+            fill="#f44a30"
+            d="M0 24L8 0 16 3 5 25ZM12 29L34 7 40 14 15 33ZM18 39L44 31 46 40 19 44Z"
+          />
+        </svg>
       </div>
-      <p className="join-form-aside">A name. That’s the paperwork.</p>
+      <p className="join-form-aside">
+        A drawing game for friends, robots and people who can’t draw.
+      </p>
     </>
   );
 }

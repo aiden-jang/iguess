@@ -16,7 +16,7 @@ export function RoomStatus({
   return (
     <main className="room-status" data-kind={kind}>
       <div className="room-status-brand">
-        iguess <img src="/icon.svg?v=3" alt="" width="32" height="32" />
+        iguess <img src="/icon.svg?v=4" alt="" width="32" height="32" />
       </div>
       <div className="room-status-body">
         {opening ? <PaperPlane /> : <FullBox />}

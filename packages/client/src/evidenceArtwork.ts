@@ -1,10 +1,10 @@
 import type { Award } from "@iguess/shared/awards";
 
 type Pen = CanvasRenderingContext2D;
-export const ink = "#21324b";
-export const blue = "#465cda";
-export const muted = "#566581";
-const gold = "#ffcd68";
+export const ink = "#241e19";
+export const accent = "#c32e19";
+export const muted = "#655641";
+const gold = "#ffd354";
 const margin = 44;
 
 export function typeStyle(
@@ -144,7 +144,7 @@ export function heading(
   path(
     ctx,
     `M${start} 154Q${start + 91} 138 ${span + 35} 150 M${start + 28} 160Q${start + 141} 148 ${span + 19} 156`,
-    "#a7b5ff",
+    "#ffd354",
     4.75,
   );
 
@@ -168,14 +168,14 @@ function awardStar(ctx: Pen) {
   path(ctx, star, gold);
   path(ctx, star, ink, 2.6);
   path(ctx, "M61 -11l0 2M71 -11l0 2M62 -3l8 .4", ink, 2.6);
-  path(ctx, "M42 -28l-5-5M88 -27l6-6", blue, 2.5);
+  path(ctx, "M42 -28l-5-5M88 -27l6-6", accent, 2.5);
 }
 
 export function footer(ctx: Pen, y: number, width: number, awards: Award[]) {
   ctx.save();
   const end = width - margin;
   const domain = "iguess.aidenjang.com";
-  path(ctx, `M44 ${y}H${end}`, "#cdd7e8", 1.5);
+  path(ctx, `M44 ${y}H${end}`, "#241e19", 1.5);
   typeStyle(ctx, 18, 500, muted);
   const addressWidth = ctx.measureText(domain).width;
   const showAddress = width >= 900;
@@ -190,7 +190,7 @@ export function footer(ctx: Pen, y: number, width: number, awards: Award[]) {
     const edge = end - (showAddress && !index ? addressWidth + 24 : 0);
     typeStyle(ctx, 22, 650);
     ctx.fillText(title.charAt(0).toUpperCase() + title.slice(1), 108, 0, 124);
-    typeStyle(ctx, 23, 620, blue);
+    typeStyle(ctx, 23, 620, accent);
     const labelWidth = ctx.measureText(award.who).width;
     ctx.fillText(fittedLabel(ctx, award.who, edge - 244), 244, 0, edge - 244);
     typeStyle(ctx, 21, 475, muted);

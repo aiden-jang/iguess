@@ -111,7 +111,7 @@
   letter-spacing: -0.025em;
 }
 .relay-example-flow .paper.first {
-  background: var(--lavender);
+  background: var(--tint-accent);
   transform: rotate(-3deg);
 }
 .relay-example-flow .paper.last {

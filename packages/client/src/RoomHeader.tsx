@@ -17,7 +17,6 @@ import { FeedbackSettings } from "./FeedbackSettings";
 import { ScoreReadout } from "./ScoreReadout";
 import { Icon } from "./Icon";
 import { ResourceLinks } from "./ResourceDialog";
-import { ClubFace } from "./ClubFace";
 import { ConfirmButton } from "./ConfirmButton";
 
 interface Props {
@@ -53,10 +52,7 @@ export function RoomHeader(p: Props) {
         Skip to the game
       </a>
       <div className="room-identity">
-        <span className="room-wordmark room-brand">
-          iguess
-          <ClubFace />
-        </span>
+        <span className="room-wordmark room-brand">iguess</span>
         <div className="room-context">
           <span title={p.room} className="room-code" translate="no">
             #{p.room}

@@ -3,8 +3,8 @@
   padding: 0 14px 0 5px;
   gap: 8px;
   border-radius: 14px;
-  background: var(--lavender);
-  border-color: color-mix(in srgb, var(--blue) 15%, transparent);
+  background: var(--tint-accent);
+  border-color: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 .room-invite strong {
   font-weight: 645;
@@ -12,7 +12,7 @@
   font-size: 14px;
 }
 .invite-plane {
-  color: var(--blue);
+  color: var(--accent);
   width: 59px;
   display: block;
   flex: none;
@@ -34,9 +34,9 @@
   grid-template-columns: 74px minmax(210px, 1fr) minmax(280px, 49%) auto;
   align-items: center;
   gap: 15px;
-  background: var(--lavender);
+  background: var(--tint-accent);
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--blue) 17%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 17%, transparent);
   padding: 12px 16px;
   color: var(--ink);
 }
@@ -86,8 +86,8 @@
   min-height: 46px;
   padding: 0 17px;
   border-radius: 11px;
-  color: var(--on-blue);
-  background: var(--blue);
+  color: var(--on-accent);
+  background: var(--accent);
   font-size: 14px;
   font-weight: 620;
   border: 0;

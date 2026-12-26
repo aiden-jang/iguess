@@ -37,9 +37,7 @@ export function RoomError({
   ] = messages[reason];
   return (
     <main className="room-error">
-      <div className="room-brand">
-        iguess <ClubFace />
-      </div>
+      <div className="room-brand">iguess</div>
       <section role="alert" aria-labelledby="room-error-title">
         <ClubFace />
         <h1 id="room-error-title">{title}</h1>

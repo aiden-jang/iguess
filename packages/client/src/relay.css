@@ -15,7 +15,7 @@
 .relay-main:where(:not(.relay-studio)) h1 {
   margin: 0;
   font-size: clamp(1.6rem, 3.8vw, 2.625rem);
-  font-weight: 620;
+  font-weight: 680;
   letter-spacing: -0.04em;
   line-height: 1.12;
   overflow-wrap: anywhere;
@@ -58,10 +58,11 @@
 .relay-main button.relay-primary,
 .relay-main:not(.relay-studio)
   button[aria-pressed="true"]:not(.tool-button):not(.ink-choice) {
-  background: var(--blue);
-  color: var(--on-blue);
-  border-color: var(--blue);
-  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--line);
+  box-shadow: 3px 3px var(--offset);
+  font-weight: 740;
 }
 .relay-main:not(.relay-studio) button:not(:disabled):hover {
   filter: brightness(0.94);

@@ -62,7 +62,19 @@ export function JoinForm(p: JoinProps) {
           title="Let fate name you"
           onClick={() => p.setDraftName(randomName())}
         >
-          ↻
+          <svg
+            viewBox="0 0 24 24"
+            width="23"
+            height="23"
+            stroke="currentColor"
+            strokeWidth="2"
+            fill="none"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 7L18 3 22 18 7 22Z M8 10v.5m4.5 2v.5m4 1.7v.5" />
+          </svg>
         </button>
       </div>
       <p
@@ -108,7 +120,7 @@ export function JoinForm(p: JoinProps) {
         onPointerEnter={preload}
       >
         {p.invited ? "Join the room" : "Enter room"}
-        <Icon name="arrow" />
+        <Icon name="right" />
       </button>
       {!online && (
         <p className="join-mode-note" id="join-offline" role="status">
@@ -133,73 +145,75 @@ export function JoinForm(p: JoinProps) {
       {online && !p.invited && p.draftMode !== "relay" && (
         <VisionNotice mode={p.draftMode} onMode={p.setDraftMode} />
       )}
-      <details
-        className="join-options"
-        open={optionsOpen}
-        onToggle={(event) => setOptionsOpen(event.currentTarget.open)}
-      >
-        <summary>
-          <span>Room code & more ways to play</span>
-          <span aria-hidden>+</span>
-        </summary>
-        <div className="join-options-body">
-          <label htmlFor="room-code">
-            Room code <span>Use this one, or enter a friend’s.</span>
-          </label>
-          <div className="join-input-row">
-            <input
-              id="room-code"
-              name="room"
-              aria-invalid={Boolean(p.roomError)}
-              aria-describedby="room-code-note"
-              value={p.draftRoom}
-              maxLength={32}
-              onChange={(e) => p.setDraftRoom(e.target.value)}
-              placeholder="A room code…"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-            <button
-              type="button"
-              aria-label="New room code"
-              onClick={p.regenerateRoom}
+      <div className="join-tools">
+        <details
+          className="join-options"
+          open={optionsOpen}
+          onToggle={(event) => setOptionsOpen(event.currentTarget.open)}
+        >
+          <summary>
+            <span>Room code & more ways to play</span>
+            <span aria-hidden>+</span>
+          </summary>
+          <div className="join-options-body">
+            <label htmlFor="room-code">
+              Room code <span>Use this one, or enter a friend’s.</span>
+            </label>
+            <div className="join-input-row">
+              <input
+                id="room-code"
+                name="room"
+                aria-invalid={Boolean(p.roomError)}
+                aria-describedby="room-code-note"
+                value={p.draftRoom}
+                maxLength={32}
+                onChange={(e) => p.setDraftRoom(e.target.value)}
+                placeholder="A room code…"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+              <button
+                type="button"
+                aria-label="New room code"
+                onClick={p.regenerateRoom}
+              >
+                <Icon name="restart" />
+              </button>
+            </div>
+            {!p.invited && (
+              <fieldset className="extra-modes">
+                <legend>More ways to play</legend>
+                <div>
+                  {MODES.slice(4).map((mode) => (
+                    <button
+                      key={mode.value}
+                      type="button"
+                      aria-pressed={mode.value === p.draftMode}
+                      onClick={() => p.setDraftMode(mode.value)}
+                    >
+                      <strong>{mode.label}</strong>
+                      <small>{mode.blurb}</small>
+                      <span aria-hidden>
+                        {mode.value === p.draftMode ? "✓" : "↗"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <p
+              className="join-options-note"
+              id="room-code-note"
+              role={p.roomError ? "alert" : undefined}
             >
-              ↻
-            </button>
+              {p.roomError ||
+                "Room codes are case-sensitive. Existing rooms keep the host’s mode."}
+            </p>
           </div>
-          {!p.invited && (
-            <fieldset className="extra-modes">
-              <legend>More ways to play</legend>
-              <div>
-                {MODES.slice(4).map((mode) => (
-                  <button
-                    key={mode.value}
-                    type="button"
-                    aria-pressed={mode.value === p.draftMode}
-                    onClick={() => p.setDraftMode(mode.value)}
-                  >
-                    <strong>{mode.label}</strong>
-                    <small>{mode.blurb}</small>
-                    <span aria-hidden>
-                      {mode.value === p.draftMode ? "✓" : "↗"}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          <p
-            className="join-options-note"
-            id="room-code-note"
-            role={p.roomError ? "alert" : undefined}
-          >
-            {p.roomError ||
-              "Room codes are case-sensitive. Existing rooms keep the host’s mode."}
-          </p>
-        </div>
-      </details>
-      <AvatarPicker value={p.avatar} onChange={p.setAvatar} />
+        </details>
+        <AvatarPicker value={p.avatar} onChange={p.setAvatar} />
+      </div>
       {p.invited && (
         <button
           className="start-fresh"

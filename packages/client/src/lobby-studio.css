@@ -22,7 +22,7 @@
 .choice-heading h1 {
   margin: 0;
   font-size: 30px;
-  font-weight: 540;
+  font-weight: 690;
   line-height: 1.17;
   letter-spacing: -0.045em;
 }
@@ -49,12 +49,13 @@
   justify-content: center;
   gap: 22px;
   min-height: 46px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--blue);
-  color: var(--on-blue);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px var(--offset);
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 750;
   padding: 12px 20px;
 }
 .lobby-start .ui-icon,
@@ -105,6 +106,7 @@
   cursor: pointer;
   list-style: none;
   font-size: 12px;
+  font-weight: 680;
 }
 .host-settings > summary::-webkit-details-marker {
   display: none;
@@ -118,16 +120,16 @@
   max-width: none;
   max-height: calc(var(--room-height, 100dvh) - 36px);
   padding: 0;
-  border: 0;
-  border-radius: 24px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--ink);
   background: var(--panel);
-  box-shadow: 0 24px 90px #17274722;
+  box-shadow: 5px 5px var(--offset);
 }
 .settings-dialog::backdrop {
-  background: #1b2d4c44;
+  background: #231b1870;
   backdrop-filter: blur(4px);
 }
 .settings-fields {
@@ -141,7 +143,7 @@
 .settings-title h2 {
   margin: 0;
   font-size: 27px;
-  font-weight: 550;
+  font-weight: 670;
   letter-spacing: -0.04em;
 }
 .app-layout .settings-title button {
@@ -180,7 +182,7 @@
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 12px;
-  background: var(--bg);
+  background-color: var(--panel);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -241,9 +243,10 @@
   height: 14px;
 }
 .app-layout .word-packs button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--blue) 30%, var(--line));
-  background: var(--lavender);
-  color: var(--blue);
+  box-shadow: 1px 1px var(--offset);
+  background: var(--sun);
+  color: var(--print);
+  font-weight: 680;
 }
 .settings-fields :disabled {
   opacity: 1;
@@ -278,7 +281,7 @@ html[data-keyboard="true"] .settings-dialog {
   min-height: 0;
   max-height: 43%;
   gap: 9px;
-  padding-bottom: 12px;
+  padding: 14px 16px 12px;
   border-bottom: 1px solid var(--line);
 }
 .chat-panel .lobby-roster ul {
@@ -328,13 +331,15 @@ html[data-keyboard="true"] .settings-dialog {
   text-align: left;
   color: var(--ink);
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 3px 3px var(--offset);
   padding: 25px 20px 20px;
 }
 .word-choice strong {
+  font-family: var(--display);
   font-size: clamp(20px, 3cqw, 24px);
-  font-weight: 540;
+  font-weight: 670;
   line-height: 1.14;
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
@@ -358,8 +363,8 @@ html[data-keyboard="true"] .settings-dialog {
   margin-left: auto;
 }
 .choice-doodle {
-  --art-fill: #e0e6ff;
-  color: #344577;
+  --art-fill: var(--sun);
+  color: var(--ink);
   height: clamp(52px, 27cqh - 54px, 155px);
   width: 78%;
   align-self: center;
@@ -373,8 +378,7 @@ html[data-keyboard="true"] .settings-dialog {
 }
 @media (prefers-color-scheme: dark) {
   .choice-doodle {
-    color: #dce4ff;
-    --art-fill: #455583;
+    --art-fill: #795020;
   }
   [data-tier="medium"] .choice-doodle {
     --art-fill: #335459;
@@ -431,23 +435,23 @@ html[data-keyboard="true"] .settings-dialog {
 }
 .choice-placeholder .club-face {
   width: 40px;
-  color: var(--lavender);
+  color: var(--tint-accent);
 }
 
 @media (hover: hover) {
   .word-choice:not(:disabled):hover {
-    border-color: var(--blue);
-    background: color-mix(in srgb, var(--panel), var(--lavender) 25%);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--panel), var(--tint-accent) 25%);
   }
   .host-settings > summary:hover,
   .settings-title button:hover,
   .settings-fields .word-packs button:not(:disabled):hover {
-    background: var(--lavender);
-    color: var(--blue);
+    background: var(--tint-accent);
+    color: var(--accent);
   }
   .choice-bottom button:hover,
   .lobby-bottom button:hover {
-    color: var(--blue);
+    color: var(--accent);
   }
   .lobby-start:not(:disabled):hover,
   .settings-done:hover {

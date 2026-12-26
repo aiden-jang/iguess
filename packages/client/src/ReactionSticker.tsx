@@ -12,7 +12,7 @@ const drawings: Record<string, React.ReactNode> = {
         fill="#f7f9ff"
         d="M5 14a11 11 0 1 1 22 0q0 7-6 8v6H11v-6q-6-1-6-8Z"
       />
-      <path fill="#21324b" d="M9 13h4v4H9zm10 0h4v4h-4zm-3 4 2 4h-4Z" />
+      <path fill="#241e19" d="M9 13h4v4H9zm10 0h4v4h-4zm-3 4 2 4h-4Z" />
       <path d="M14 24v4m4-4v4" />
     </>
   ),
@@ -72,7 +72,7 @@ export function ReactionSticker({ emoji }: { emoji: string }) {
       aria-hidden="true"
       focusable="false"
       fill="none"
-      stroke="#21324b"
+      stroke="#241e19"
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"

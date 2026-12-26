@@ -1,31 +1,27 @@
 .join-page {
-  max-width: 1320px;
-  padding-inline: 56px;
+  width: min(89%, 1260px);
   margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+}
+.join-header,
+.join-footer {
+  display: flex;
+  align-items: center;
+  gap: 0 24px;
+  font-weight: 700;
 }
 .join-header {
-  min-height: 96px;
-  display: flex;
-  align-items: center;
-  gap: 36px;
-  font-size: 12px;
+  min-height: 94px;
+  border-bottom: 2px solid var(--line);
 }
-.join-header .wordmark {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font:
-    600 36px/1 "Fredoka Variable",
-    sans-serif;
-  letter-spacing: -1.8px;
+.join-header .room-brand {
+  font-size: 55px;
+  text-decoration: none;
 }
-.join-header .club-face {
-  width: 32px;
-  color: var(--blue);
-  --ink: var(--on-blue);
-  transform: rotate(7deg);
-}
-.join-header a,
+.join-jump,
 .join-footer a,
 .join-how a {
   color: inherit;
@@ -34,331 +30,241 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-.join-header-note,
-.join-description,
-.join-afterthought {
-  color: var(--muted);
+  gap: 8px;
 }
 .join-jump {
   margin-inline-start: auto;
+  font-size: 15px;
+  letter-spacing: -0.03em;
 }
 .join-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 420px;
-  gap: 60px;
-  padding: 58px 0 54px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.85fr) minmax(340px, 1fr);
+  gap: 7%;
+  padding-block: 30px;
+  margin: auto 0;
+  align-items: center;
 }
-.join-intro h1 {
-  display: inline-block;
-  position: relative;
-  margin: 0 0 28px;
-  font-size: clamp(65px, 6.5vw, 90px);
-  line-height: 1.02;
-  font-weight: 580;
-  letter-spacing: -0.065em;
-}
-.join-intro h1 svg {
-  position: absolute;
-  bottom: -14px;
-  left: 3px;
-  width: 94%;
-  height: 26px;
-  color: #b0bcf4;
-}
-.join-description {
-  font-size: 18px;
-  line-height: 1.6;
+.join-intro {
   margin: 0;
 }
-.join-afterthought {
-  margin: 27px 0 0;
-  font-size: 12px;
+.join-intro > span,
+.mode-picker legend {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 .doodle-poster {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 36px 0 0;
-  max-width: 570px;
-}
-.poster-paper {
-  width: 64%;
-  height: 270px;
-  display: grid;
-  place-items: center;
-  position: relative;
-  transform: rotate(-4deg);
-  border: 1px solid #e0e5ee;
-  border-radius: 4px;
-  background: white;
-  color: #36476b;
-  box-shadow: 0 15px 40px #21324b07;
-}
-.poster-paper::before {
-  content: "";
-  width: 70px;
-  height: 20px;
-  background: #dce2ffbd;
-  position: absolute;
-  top: -10px;
-  left: 38%;
-  transform: rotate(7deg);
-}
-.poster-cat {
-  width: 88%;
-  height: 88%;
-}
-.poster-paper > span {
-  position: absolute;
-  bottom: 15px;
-  right: 20px;
-  font:
-    450 15px "Fredoka Variable",
-    sans-serif;
-  color: #526383;
-}
-.poster-conversation {
-  position: relative;
-  margin-left: -14px;
-  background: #e6ebff;
-  color: #253858;
-  border: 1px solid #dbe1fb;
-  border-radius: 18px 18px 18px 4px;
-  padding: 18px 20px;
-  width: 235px;
-  transform: rotate(3deg);
-}
-.poster-conversation > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 550;
-}
-.poster-conversation .avatar-portrait {
-  width: 30px;
-  height: 30px;
-}
-.poster-conversation strong {
   display: block;
-  font-size: 27px;
-  font-weight: 550;
-  margin: 10px 0;
+  width: 100%;
+  font-family: var(--display);
+  background: var(--sun);
+  border: 3px solid var(--line);
+  box-shadow: 4px 5px var(--offset);
+  overflow: hidden;
+  letter-spacing: normal;
 }
-.poster-conversation small {
-  font-size: 10px;
-  line-height: 1.5;
-  display: block;
-  color: #526383;
-  max-width: 145px;
-}
-
 .join-card {
   min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  --card-y: 30px;
-  --card-x: 30px;
-  --card-radius: 24px;
-  border-radius: var(--card-radius);
-  padding: var(--card-y) var(--card-x);
-  box-shadow: 0 16px 40px #24355004;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  padding-right: 5%;
+  font-size: 13px;
+  line-height: 1.35;
 }
 .join-card label,
-.join-card legend {
-  font-size: 13px;
+.extra-modes legend {
   display: block;
-  font-weight: 560;
-  margin-bottom: 8px;
-  padding: 0;
+  margin-bottom: 7px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  font-size: 12px;
 }
 .join-card label span {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--muted);
-  font-weight: 440;
+}
+.join-input-row,
+.join-card button[aria-pressed],
+.join-submit {
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  display: flex;
 }
 .join-input-row {
-  min-height: 52px;
-  padding-inline: 7px 3px;
-  display: flex;
-  gap: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
   align-items: center;
+  padding: 5px 7px;
+  gap: 10px;
 }
 .join-input-row:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 1px var(--blue);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 .join-input-row .avatar-portrait {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
 }
 .join-input-row input {
   border: 0;
   min-width: 0;
   flex: 1;
-  font-size: 16px;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  font-weight: 620;
   min-height: 44px;
   background: transparent;
-  color: var(--ink);
-  outline: 2px solid transparent;
+  color: inherit;
+  outline: none;
 }
 .join-input-row input::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 .join-input-row button {
+  display: grid;
+  place-items: center;
   background: none;
   border: 0;
-  color: var(--muted);
+  color: inherit;
   width: 44px;
   height: 44px;
-  font-size: 20px;
-  font-weight: 560;
 }
 .join-card fieldset {
-  margin: 25px 0 0;
+  margin: 16px 0 0;
   border: 0;
   padding: 0;
   min-width: 0;
-}
-.join-card legend {
-  margin-bottom: 10px;
 }
 .mode-picker > div,
 .extra-modes > div,
 .avatar-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 9px;
 }
 .join-card button[aria-pressed] {
-  border: 1px solid var(--line);
-  color: var(--ink);
-  background: var(--panel);
-  border-radius: 12px;
-  display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: flex-start;
-  padding: 14px 12px 13px;
+  justify-content: flex-start;
+  padding: 10px;
   position: relative;
-  min-height: 89px;
   text-align: left;
 }
 .join-card button[aria-pressed="true"] {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 1px var(--blue);
-  background: color-mix(in srgb, var(--lavender) 70%, var(--panel));
-}
-.join-card button[aria-pressed="true"] small {
-  color: color-mix(in srgb, var(--muted) 80%, var(--ink));
-}
-.mode-picker button::after {
-  content: "";
-  position: absolute;
-  right: 12px;
-  top: 14px;
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-}
-.mode-picker button[aria-pressed="true"]::after {
-  border-color: var(--blue);
-  background: radial-gradient(var(--blue) 40%, transparent 45%);
+  background: var(--sun);
+  color: var(--print);
+  box-shadow: 2px 2px var(--offset);
 }
 .join-card button strong {
-  font-weight: 590;
-  font-size: 14px;
-  padding-right: 14px;
-  margin-bottom: 9px;
+  font-weight: 780;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+  padding-right: 16px;
+  margin-bottom: 3px;
 }
 .join-card button small {
   font-size: 12px;
-  line-height: 1.4;
-  color: var(--muted);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
 }
-.extra-modes button > span {
+.extra-modes button > span,
+.mode-picker button[aria-pressed="true"]::after {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 8px;
+  right: 9px;
+  font-size: 16px;
+  font-weight: 850;
+}
+.mode-picker button[aria-pressed="true"]::after {
+  content: "✓" / "";
 }
 .join-submit {
-  width: 100%;
-  display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 0;
-  border-radius: 12px;
-  min-height: 52px;
-  padding: 13px 18px;
-  background: var(--blue);
-  color: var(--on-blue);
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 22px;
+  min-height: 58px;
+  margin-top: 18px;
+  padding: 0 18px;
+  width: 100%;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 3px 4px var(--offset);
 }
 .join-submit:disabled {
-  color: var(--ink);
-  background: var(--sticker);
   opacity: 1;
+  background: color-mix(in srgb, var(--accent) 78%, var(--muted));
+  box-shadow: 1px 2px var(--offset);
 }
 .join-submit .ui-icon {
-  transform: rotate(45deg);
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.4;
 }
 .join-mode-note {
-  text-align: center;
   color: var(--muted);
-  margin: 11px 0 21px;
+  margin: 12px 0;
+  text-align: center;
 }
 .join-card summary {
   list-style: none;
+  cursor: pointer;
 }
 .join-card summary::-webkit-details-marker {
   display: none;
 }
-.join-options summary {
+.join-tools {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  align-items: center;
-  padding: 17px 0 7px;
+  flex-wrap: wrap;
+  gap: 0 8px;
   border-top: 1px solid var(--line);
 }
-.join-options summary > span:last-child {
-  font-size: 16px;
+.join-tools details[open] {
+  width: 100%;
 }
-.join-options[open] summary > span:last-child {
-  transform: rotate(45deg);
-}
-.join-options-body {
-  padding-block: 15px;
-}
+.join-options summary,
 .avatar-options summary,
 .start-fresh {
   display: flex;
   align-items: center;
+  gap: 6px;
   width: fit-content;
-  max-width: 100%;
-  min-height: 32px;
-  margin-top: 7px;
-  color: var(--muted);
-  font-size: 12px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  min-height: 44px;
+  letter-spacing: -0.025em;
+  font-size: 13px;
+  font-weight: 680;
+  color: inherit;
   background: none;
   border: 0;
-  padding: 0;
   text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 0;
+}
+.join-options summary {
+  text-decoration: none;
+}
+.join-options summary > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.join-options summary > span:last-child {
+  font-size: 17px;
+}
+.join-options[open] summary > span:last-child {
+  transform: rotate(45deg);
 }
 .avatar-grid {
-  margin-top: 10px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 10px;
 }
 .avatar-grid button[aria-pressed] {
   padding: 6px 2px;
@@ -374,23 +280,23 @@
 .entry-feedback,
 .selected-extra {
   font-size: 11.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--muted);
-  margin: 12px 0 0;
+  margin: 8px 0 0;
 }
 .join-card [role="alert"],
 #join-offline {
   color: var(--bad);
 }
 .vision-notice {
-  border-left: 2px solid var(--blue);
+  border-left: 2px solid var(--accent);
   padding-left: 12px;
   margin-block: 14px;
   font-size: 12px;
   line-height: 1.6;
 }
 .vision-notice p {
-  margin: 0 0 6px;
+  margin: 0;
 }
 .vision-notice > div {
   display: flex;
@@ -410,380 +316,251 @@
 .join-card .vision-notice {
   color: var(--muted);
 }
+
 .join-how {
   display: grid;
   grid-template-columns: repeat(3, 1fr) auto;
   align-items: center;
-  gap: 30px;
-  padding: 27px 0 32px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
+  gap: 22px;
+  padding: 20px 0;
+  border-top: 2px solid var(--line);
+  font-size: 14px;
+}
+.join-how[data-revealed="false"] {
+  display: none;
 }
 .join-how p {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   margin: 0;
-}
-.join-how b {
-  font-weight: 560;
 }
 .join-how p span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .join-how a {
-  color: var(--blue);
-  gap: 4px;
+  color: var(--accent);
+  font-weight: 700;
 }
 .join-footer {
-  border-top: 1px solid var(--line);
-  padding: 12px 0 16px;
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0 20px;
-  font-size: 11px;
-  color: var(--muted);
+  border-top: 2px solid var(--line);
+  padding-block: 10px;
+  font-size: 13px;
 }
 .join-footer > span {
   margin-right: auto;
 }
+.join-footer .resource-links a {
+  color: inherit;
+}
 @media (hover: hover) {
-  .join-page :is(.join-header, .join-how, .join-footer) a:hover {
+  .join-page :is(.join-jump, .join-how a, .join-footer a):hover {
     text-decoration: underline;
   }
   .join-card button[aria-pressed]:hover {
-    border-color: var(--blue);
+    box-shadow: 2px 2px var(--offset);
   }
-  .join-input-row button:hover,
-  .avatar-options summary:hover,
-  .start-fresh:hover,
-  .join-options summary:hover {
-    color: var(--blue);
+  .join-card :is(summary, .start-fresh, .join-input-row button):hover {
+    color: var(--accent);
   }
   .join-submit:enabled:hover {
-    background: color-mix(in srgb, var(--blue) 88%, var(--ink));
+    box-shadow: 4px 5px var(--offset);
+    transform: translate(-1px, -1px);
   }
 }
-@media (min-width: 701px) and (max-width: 1100px) {
+@media (max-width: 1120px) {
   .join-page {
-    padding-inline: 35px;
-  }
-  .join-layout {
-    grid-template-columns: minmax(0, 1fr) 370px;
-    gap: 35px;
-  }
-  .join-intro {
-    container-type: inline-size;
-  }
-  .join-intro h1 {
-    font-size: min(17.5cqi, 62px);
-  }
-  .doodle-poster {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .poster-paper {
-    width: 85%;
-  }
-  .poster-paper > span {
-    right: auto;
-    left: 15px;
-  }
-  .poster-conversation {
-    margin-top: clamp(-65px, 130px - 45cqi, 6px);
-    align-self: flex-end;
-  }
-}
-@media (max-width: 700px) {
-  .join-page {
-    padding-inline: 20px;
-  }
-  .join-header {
-    min-height: 73px;
-    gap: 20px;
-    font-size: 11px;
-  }
-  .join-header .wordmark {
-    font-size: 32px;
-  }
-  .join-header .club-face {
-    width: 27px;
-  }
-  .join-header-note,
-  .poster-paper > span,
-  .poster-conversation small,
-  .join-afterthought,
-  .join-page[data-invited="true"] .join-intro {
-    display: none;
-  }
-  .join-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    padding: 17px 0 32px;
-  }
-  .join-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(97px, 29.6vw, 150px);
-    column-gap: 8px;
-    align-items: center;
-  }
-  .join-intro h1 {
-    justify-self: start;
-    margin-bottom: 19px;
-    font-size: clamp(31px, 9.9vw, 56px);
-  }
-  .join-intro h1 svg {
-    bottom: -10px;
-    height: 18px;
-  }
-  .join-description {
-    font-size: clamp(12px, 3.34vw, 15px);
-    line-height: 1.5;
-  }
-  .doodle-poster {
-    display: grid;
-    grid-area: 1 / 2 / 3 / 3;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 0;
-    margin: 0;
-  }
-  .poster-paper {
     width: 92%;
-    height: auto;
-    aspect-ratio: 1.14;
-    transform: rotate(6deg);
-    border-radius: 6px;
-    box-shadow: 0 5px 11px #24396310;
   }
-  .poster-paper::before {
-    width: 39%;
-    height: 13%;
-    top: -6%;
-    left: 30%;
-    background: #ffda77e6;
-    transform: rotate(-10deg);
-  }
-  .poster-cat {
-    width: 100%;
-    height: auto;
-    transform: translateY(-4%);
-  }
-  .poster-cat path {
-    stroke-width: 6;
-  }
-  .poster-conversation {
-    justify-self: end;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin: -13px 2px 0 0;
-    padding: 5px 7px 5px 5px;
-    width: max-content;
-    transform: rotate(-4deg);
-    border-radius: 11px 11px 11px 3px;
-    box-shadow: 0 3px 7px #21324b0d;
-  }
-  .poster-conversation strong {
-    margin: 0;
-    font:
-      550 clamp(12px, 3.7vw, 19px) / 1.1 "Fredoka Variable",
-      sans-serif;
-    letter-spacing: -0.02em;
-  }
-  .poster-conversation > span {
-    font-size: 0;
-    gap: 0;
-  }
-  .poster-conversation .avatar-portrait {
-    width: 20px;
-    height: 20px;
+  .join-layout {
+    gap: 4%;
   }
   .join-card {
-    --card-y: 24px;
-    --card-x: 20px;
-    --card-radius: 20px;
+    padding-right: 2px;
+  }
+  .join-header .room-brand {
+    font-size: 46px;
+  }
+}
+@media (min-width: 821px) and (max-height: 815px) {
+  .join-header {
+    min-height: 73px;
+  }
+  .join-header .room-brand {
+    font-size: 46px;
+  }
+  .join-layout {
+    padding-block: 13px;
+  }
+  .join-card .join-form-aside {
+    margin-bottom: 10px;
+  }
+  .join-card button[aria-pressed] {
+    padding-block: 8px;
+  }
+  .join-footer {
+    padding-block: 3px;
+  }
+}
+@media (max-width: 820px) {
+  .join-header {
+    min-height: 70px;
+  }
+  .join-header .room-brand {
+    font-size: 40px;
+  }
+  .join-jump {
+    font-size: 14px;
+  }
+  .join-layout {
+    width: min(100%, 465px);
+    margin: auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 15px 4px 20px 0;
+    gap: 23px;
+  }
+  .join-page[data-invited="true"] .join-intro,
+  .join-layout:has(.returning-room) .join-intro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
   }
   .join-input-row {
-    min-height: 49px;
+    padding-block: 2px;
   }
   .join-input-row .avatar-portrait {
-    width: 31px;
-    height: 31px;
+    width: 34px;
+    height: 34px;
+  }
+  .join-input-row input {
+    font-size: 16px;
   }
   .join-card fieldset {
-    margin-top: 18px;
-  }
-  .mode-picker > div {
-    gap: 7px;
-  }
-  .join-card fieldset button[aria-pressed] {
-    padding: 11px 9px;
-    min-height: 80px;
+    margin-top: 12px;
   }
   .join-card button strong {
-    font-size: 12px;
-    margin-bottom: 6px;
+    font-size: 14px;
   }
   .join-card button small {
     font-size: 11px;
-    line-height: 1.35;
   }
-  .mode-picker button::after {
-    right: 8px;
-    top: 9px;
-    width: 8px;
-    height: 8px;
+  .join-card fieldset button[aria-pressed] {
+    padding: 8px;
   }
   .join-submit {
-    min-height: 49px;
-    margin-top: 19px;
-    font-size: 13px;
+    min-height: 51px;
+    margin-top: 14px;
+    font-size: 17px;
   }
-  .join-mode-note {
-    margin-bottom: 18px;
+  .join-page:has(.app-update) .join-form-aside {
+    display: none;
   }
-  .join-options summary {
-    padding-top: 15px;
+  .join-page:has(.app-update) .join-card-heading {
+    margin-bottom: 14px;
   }
   .join-how {
     grid-template-columns: 1fr;
-    gap: 19px;
-    padding: 24px 0;
-    font-size: 12px;
-  }
-  .join-how p {
-    gap: 4px;
-  }
-  .join-page[data-invited="true"] .join-how[data-revealed="false"] {
-    display: none;
+    gap: 13px;
   }
   .join-footer {
+    font-size: 12px;
     gap: 0 14px;
-    padding-block: 20px;
-  }
-  .join-footer > span {
-    width: 100%;
-    margin-bottom: 4px;
   }
   .join-footer .resource-links {
-    gap: 0 14px;
+    gap: 0 12px;
   }
-  .join-footer a {
-    font-size: 10px;
+}
+@media (max-width: 570px) {
+  .join-footer {
+    padding-block: 4px;
+    justify-content: center;
+  }
+  .join-footer > span {
+    display: none;
+  }
+  .join-footer .resource-links {
+    width: 100%;
+    justify-content: center;
+    gap: 0 22px;
   }
 }
 @media (max-width: 365px) {
-  .join-page {
-    padding-inline: 14px;
-  }
-  .join-intro {
-    column-gap: 5px;
-  }
-  .poster-conversation {
-    padding-inline: 3px 5px;
-    gap: 2px;
-  }
-  .join-card {
-    --card-y: 18px;
-    --card-x: 14px;
-  }
-  .mode-picker button::after {
-    right: 5px;
-    top: 5px;
-  }
   .join-card button strong {
-    font-size: 11px;
-    padding-right: 5px;
+    font-size: 13px;
+  }
+  .join-tools summary {
+    font-size: 12px;
   }
   .avatar-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-
-@media (min-width: 500px) and (max-width: 960px) and (max-height: 500px) {
-  .join-page {
-    padding-inline: 16px;
+@media (orientation: portrait) and (max-height: 760px) and (min-aspect-ratio: 9/20) {
+  .join-header {
+    min-height: 56px;
   }
+  .join-layout {
+    padding-top: 8px;
+    gap: 15px;
+  }
+  .join-intro {
+    width: clamp(190px, 125svh - 520px, 100%);
+    justify-self: center;
+  }
+  .join-card .join-form-aside {
+    display: none;
+  }
+  .join-card-heading {
+    margin-bottom: 8px;
+  }
+}
+@media (min-width: 500px) and (max-width: 960px) and (max-height: 500px) {
   .join-header {
     min-height: 48px;
   }
-  .join-header .wordmark {
-    font-size: 26px;
-  }
-  .join-header .club-face {
-    width: 22px;
+  .join-header .room-brand {
+    font-size: 30px;
   }
   .join-layout {
+    width: 100%;
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 3px 16px;
+    padding-block: 8px 15px;
   }
-  .join-form-aside {
+  .join-intro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .join-card .join-form-aside {
     display: none;
-  }
-  .join-card {
-    --card-x: 16px;
-    --card-y: 14px;
-    --card-radius: 16px;
-  }
-  .join-card .join-invitation,
-  .join-card .returning-room {
-    padding-block: 10px;
-    margin-bottom: 10px;
-  }
-  .join-card .join-invitation svg {
-    width: 104px;
   }
   .join-card-heading {
     float: left;
-    min-height: 46px;
-    margin-right: 22px;
+    min-height: 44px;
+    margin-right: 18px;
   }
-  .join-card-heading h2 {
-    font-size: 21px;
+  .join-card .join-card-heading h2 {
+    font-size: 23px;
   }
-  .join-card-heading .club-face {
-    display: none;
-  }
-  .join-intro,
   .join-card > label[for="player-name"] {
     position: absolute;
     clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .join-input-row {
-    min-height: 46px;
-  }
-  .join-card fieldset.mode-picker {
-    margin-top: 12px;
   }
   .mode-picker > div {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .join-card legend {
-    margin-bottom: 6px;
-  }
-  .join-card .mode-picker button[aria-pressed] {
-    min-height: 72px;
-    padding: 8px;
-  }
   .mode-picker button strong {
-    font-size: 12px;
-    margin-bottom: 4px;
-  }
-  .mode-picker button small {
-    font-size: 11px;
+    font-size: 13px;
+    padding-right: 12px;
   }
   .join-submit {
-    min-height: 44px;
+    min-height: 45px;
     margin-top: 12px;
-    padding-block: 10px;
-  }
-  .join-mode-note {
-    margin: 8px 0 10px;
   }
 }

@@ -43,6 +43,16 @@ export function DrawToolbar({
       setSaveFeedback("Couldn’t prepare the image. Try again.");
     }
   };
+  const saveButton = (
+    <button
+      className="tool-button save-drawing"
+      onClick={save}
+      title="save the masterpiece"
+    >
+      <Icon name="save" />
+      <span className="sr-only">Save</span>
+    </button>
+  );
   return (
     <div
       role="group"
@@ -114,8 +124,10 @@ export function DrawToolbar({
             confirmLabel="Clear drawing"
             onConfirm={onClear}
           >
-            Clear
+            <Icon name="trash" />
+            <span className="sr-only">Clear</span>
           </ConfirmButton>
+          {saveButton}
           <span className="tool-shortcuts">
             B Pen · E Erase · F Fill · {modifierKey()} Z Undo
           </span>
@@ -126,14 +138,7 @@ export function DrawToolbar({
           Type your guess before the clock runs out.
         </div>
       )}
-      <button
-        className="tool-button save-drawing"
-        onClick={save}
-        title="save the masterpiece"
-      >
-        <Icon name="save" />
-        <span className="sr-only">Save</span>
-      </button>
+      {!canDraw && saveButton}
       {saveFeedback && (
         <span className="tool-feedback" role="status">
           {saveFeedback}

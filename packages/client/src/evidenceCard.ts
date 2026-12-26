@@ -1,7 +1,7 @@
 import type { Award } from "@iguess/shared/awards";
 import { isAI } from "./roomView";
 import {
-  blue,
+  accent,
   footer,
   guessFace,
   heading,
@@ -64,13 +64,15 @@ function paintPrint(
   index: number,
 ) {
   ctx.beginPath();
-  ctx.roundRect(0, 0, 262, 252, 13);
+  ctx.fillStyle = ink;
+  ctx.fillRect(4, 4, 262, 252);
+  ctx.rect(0, 0, 262, 252);
   ctx.fillStyle = "#fff";
   ctx.fill();
-  ctx.strokeStyle = "#d8e0ee";
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.5;
   ctx.stroke();
-  typeStyle(ctx, 20, 550, blue, "Fredoka", -0.005);
+  typeStyle(ctx, 20, 550, accent, "Fredoka", -0.005);
   ctx.fillText(String(index + 1).padStart(2, "0"), 16, 32);
 
   if (image) {
@@ -141,7 +143,7 @@ export async function renderEvidencePng(
   if (!ctx) throw new Error("canvas unavailable");
 
   const [icon, images] = await Promise.all([
-    loadImage("/icon.svg?v=3"),
+    loadImage("/icon.svg?v=4"),
     Promise.all(shown.map((item) => loadImage(item.png))),
     Promise.allSettled([
       document.fonts.load('600 45px "Fredoka Variable"'),
@@ -149,7 +151,7 @@ export async function renderEvidencePng(
     ]),
   ]);
   ctx.scale(2, 2);
-  ctx.fillStyle = "#f2f5fa";
+  ctx.fillStyle = "#fff6df";
   ctx.fillRect(0, 0, width, height);
   ctx.lineJoin = ctx.lineCap = "round";
   heading(ctx, icon, subtitle, width);

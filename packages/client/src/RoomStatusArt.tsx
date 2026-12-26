@@ -5,14 +5,14 @@ export function PaperPlane() {
       aria-hidden="true"
       viewBox="0 0 480 292"
       fill="none"
-      stroke="#21324b"
+      stroke="#241e19"
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth="4.3"
     >
       <path
         d="M15 265C87 271 147 214 112 193C77 171 34 265 176 222"
-        stroke="var(--blue)"
+        stroke="var(--accent)"
         strokeDasharray="9 12"
         strokeWidth="3.7"
       />
@@ -42,7 +42,7 @@ export function PaperPlane() {
       </g>
       <path d="m111 173 85 18L426 72 233 219Z" fill="#a8b6ff" />
       <path d="m196 191 12 69L426 72Z" fill="#7085ed" />
-      <path d="m208 260 42-50 176-138Z" fill="#465cda" />
+      <path d="m208 260 42-50 176-138Z" fill="#c32e19" />
       <path d="m229 203 66 46L426 72Z" fill="#fff" />
       <path d="m248 205 44 33 7-9" stroke="#e0e7ff" strokeWidth="7" />
       <path
@@ -74,7 +74,7 @@ export function PaperPlane() {
       />
       <path
         d="M448 118q0 11 10 13-10 0-12 12 0-10-10-13 10 0 12-12Z"
-        stroke="var(--blue)"
+        stroke="var(--accent)"
         strokeWidth="3"
       />
     </svg>
@@ -88,7 +88,7 @@ export function FullBox() {
       aria-hidden="true"
       viewBox="0 0 480 300"
       fill="none"
-      stroke="#21324b"
+      stroke="#241e19"
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth="4"
@@ -111,7 +111,7 @@ export function FullBox() {
           fill="#d38d62"
         />
         <path d="m116 125 1 4m52-6 1 4" strokeWidth="6" />
-        <path d="M134 131q6-5 16-1-1 8-8 8-7-1-8-7Z" fill="#21324b" />
+        <path d="M134 131q6-5 16-1-1 8-8 8-7-1-8-7Z" fill="#241e19" />
         <path d="M142 138q-2 10-10 7m10-7q4 9 11 5" />
         <path d="m105 135 8 3m57-4 9-3" stroke="#ef947d" strokeWidth="6" />
       </g>
@@ -184,7 +184,7 @@ export function FullBox() {
       />
       <path
         d="m47 101-17-7m14 23-27 1m28 15-16 9m389-22 15-11m-11 28 29-1m-30 19 15 5"
-        stroke="var(--blue)"
+        stroke="var(--accent)"
         strokeWidth="5"
       />
       <path

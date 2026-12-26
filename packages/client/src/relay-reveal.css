@@ -59,8 +59,8 @@
 }
 .relay-authors button[aria-pressed="true"],
 .relay-authors button:hover {
-  background: var(--lavender);
-  color: var(--blue);
+  background: var(--tint-accent);
+  color: var(--accent);
 }
 .relay-authors .avatar-portrait {
   width: 30px;
@@ -113,7 +113,7 @@
   font: 555 96px/0.99 var(--display);
   letter-spacing: -0.04em;
   padding-bottom: 22px;
-  color: var(--blue);
+  color: var(--accent);
   max-width: 100%;
 }
 .relay-start h2[data-length="long"] {
@@ -225,7 +225,7 @@
   aspect-ratio: auto;
 }
 .relay-mini:hover {
-  box-shadow: 0 0 0 2px var(--blue);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .relay-mini button span {
   display: flex;

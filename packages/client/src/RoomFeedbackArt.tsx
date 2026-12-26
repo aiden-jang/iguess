@@ -139,7 +139,7 @@ export function DraftNote() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <g stroke="#21324b" strokeWidth="2" transform="rotate(-8 20 23)">
+      <g stroke="#241e19" strokeWidth="2" transform="rotate(-8 20 23)">
         <path
           d="M9 7h20q2 0 2 3v24q0 2-2 2H8q-2 0-2-2V10q0-3 3-3"
           fill="#fff"

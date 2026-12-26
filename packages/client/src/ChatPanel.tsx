@@ -6,7 +6,8 @@ import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { ConnectionNotice, RoomNotice } from "./RoomNotice";
 import { useAcknowledgedDraft } from "./useAcknowledgedDraft";
-import { REACTION_OPTIONS } from "@iguess/shared";
+import { REACTION_OPTIONS, type PlayerInfo } from "@iguess/shared";
+import { AiComment, type AiTake } from "./AiComment";
 import type { ChatLine } from "./roomMessages";
 import { isAI } from "./roomView";
 import { useChatScroll } from "./useChatScroll";
@@ -15,6 +16,8 @@ import { styles } from "./styles";
 import "./chat.css";
 
 interface ChatPanelProps {
+  players: PlayerInfo[];
+  aiTake: AiTake | null;
   ended?: boolean;
   lobbyRoster?: ReactNode;
   guessed?: boolean;
@@ -56,6 +59,8 @@ const Message = memo(function Message({ line }: { line: ChatLine }) {
 });
 
 export function ChatPanel({
+  players,
+  aiTake,
   ended = false,
   lobbyRoster,
   guessed = false,
@@ -100,13 +105,13 @@ export function ChatPanel({
       {lobbyRoster}
       <div className="chat-heading">
         <h2>{canGuess ? "Chat & guesses" : "Room chat"}</h2>
-        <p>
-          {drawingNow
-            ? "Your pen has the floor."
-            : canGuess
-              ? "Guess before the clock runs out."
-              : "Constructive criticism, loosely."}
-        </p>
+        {inGame && (
+          <div className="chat-faces" aria-hidden>
+            {players.slice(0, 4).map(({ id, avatar }) => (
+              <AvatarFace key={id} value={isAI(id) ? "👽" : (avatar ?? "🐶")} />
+            ))}
+          </div>
+        )}
       </div>
       <span className="sr-only" id="chat-instruction">
         {drawingNow
@@ -188,7 +193,7 @@ export function ChatPanel({
             disabled={drawingNow || !connected || !text.trim()}
           >
             <span>
-              <Icon name="arrow" />
+              <Icon name="send" />
             </span>
           </button>
         </form>
@@ -227,6 +232,7 @@ export function ChatPanel({
           </button>
         )}
       </div>
+      {aiTake && <AiComment {...aiTake} />}
       <div className="reaction-bar">
         {REACTION_OPTIONS.map(({ emoji, name, caption }) => (
           <button

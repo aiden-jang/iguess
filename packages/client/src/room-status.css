@@ -1,6 +1,6 @@
 .room-status {
-  --room-sky: #afbfff;
-  --room-border: #ccd6e6;
+  --room-sky: var(--sun);
+  --room-border: var(--line);
   --room-muted: var(--muted);
   display: flex;
   flex-direction: column;
@@ -8,13 +8,6 @@
   min-height: 100svh;
   font-weight: 450;
   letter-spacing: -0.021em;
-}
-@media (prefers-color-scheme: dark) {
-  .room-status {
-    --room-sky: #596c99;
-    --room-border: #53627c;
-    --room-muted: #b2bfd6;
-  }
 }
 .room-status-brand {
   display: flex;
@@ -69,7 +62,7 @@
 }
 .room-status bdi {
   font-weight: 650;
-  color: var(--blue);
+  color: var(--accent);
 }
 .room-status button,
 .room-status a {
@@ -85,10 +78,11 @@
   padding: 10px 25px;
 }
 .room-status button {
-  border: none;
-  border-radius: 14px;
-  color: var(--on-blue);
-  background: var(--blue);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px var(--offset);
+  color: var(--on-accent);
+  background: var(--accent);
 }
 .room-status button .ui-icon {
   width: 20px;
@@ -124,7 +118,7 @@
     font-size: 19px;
   }
   h1 span {
-    color: var(--blue);
+    color: var(--accent);
   }
 }
 @media (max-width: 600px) {

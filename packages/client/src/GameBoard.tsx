@@ -6,7 +6,6 @@ import { DrawingCanvas } from "./DrawingCanvas";
 import { Dots } from "./Dots";
 import { RetryArrow } from "./RoomFeedbackArt";
 import type { Brush } from "./useBrush";
-import { AvatarFace } from "./AvatarFace";
 import "./drawing-board.css";
 
 /** The live drawing surface of the socket, which is all the board needs from it. */
@@ -19,12 +18,6 @@ interface BoardSocket {
   reactions: { id: number; emoji: string; at: number }[];
 }
 
-/** What the bot has to say about the drawing, or null when it is not in this round. */
-interface AiTake {
-  won: boolean;
-  guess: string | null;
-}
-
 interface GameBoardProps {
   socket: BoardSocket;
   brush: Brush;
@@ -35,7 +28,6 @@ interface GameBoardProps {
   reconnecting: boolean;
   /** Trailing dots on the hint, for a wait that is going to end on its own. */
   waiting: boolean;
-  aiTake: AiTake | null;
   phase: string;
   choosing: boolean;
 }
@@ -48,7 +40,6 @@ export function GameBoard({
   hint,
   reconnecting,
   waiting,
-  aiTake,
   phase,
   choosing,
 }: GameBoardProps) {
@@ -88,13 +79,9 @@ export function GameBoard({
           <span>Your canvas is warming up.</span>
         </div>
       )}
-      {!hint && (phase === "lobby" || phase === "playing") && (
+      {!hint && phase === "lobby" && (
         <span className="board-label" aria-hidden>
-          {phase === "lobby"
-            ? "Your warm-up canvas"
-            : canDraw
-              ? "Your canvas"
-              : "Live drawing"}
+          Your warm-up canvas
         </span>
       )}
       {socket.reactions.map((r) => (
@@ -127,23 +114,6 @@ export function GameBoard({
           {reconnecting && <RetryArrow />}
           {hint}
           {waiting && <Dots />}
-        </div>
-      )}
-      {aiTake && (
-        <div className="canvas-comment">
-          <AvatarFace value="👽" />
-          <span>
-            {aiTake.won ? (
-              "The AI got it. Naturally."
-            ) : aiTake.guess ? (
-              <>The AI thinks it’s {aiTake.guess.replace(/[.?!]+$/, "")}.</>
-            ) : (
-              <>
-                The AI is thinking
-                <Dots />
-              </>
-            )}
-          </span>
         </div>
       )}
     </div>

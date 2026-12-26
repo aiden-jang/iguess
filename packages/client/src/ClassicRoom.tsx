@@ -123,7 +123,7 @@ export function ClassicRoom({
     drawerIsAI: isAI(game?.drawerId),
   });
   const aiTake =
-    hasAI && inGame && !isAI(game?.drawerId)
+    connected && hasAI && phase === "playing" && !isAI(game?.drawerId)
       ? { won: aiGuessedRight, guess: botGuess }
       : null;
 
@@ -213,6 +213,7 @@ export function ClassicRoom({
             players,
             wordLetters,
             resultRanked,
+            youId: you?.id,
           }}
         />
 
@@ -242,7 +243,6 @@ export function ClassicRoom({
           }
           reconnecting={reconnecting}
           waiting={connected && inGame}
-          aiTake={aiTake}
           phase={phase}
         />
 
@@ -267,6 +267,8 @@ export function ClassicRoom({
       </main>
 
       <ChatPanel
+        players={players}
+        aiTake={aiTake}
         ended={phase === "ended"}
         guessed={guessed}
         notice={toast}

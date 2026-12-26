@@ -29,7 +29,7 @@
 }
 .relay-choices button:not(:disabled):hover {
   box-shadow:
-    0 0 0 2px var(--blue),
+    0 0 0 2px var(--accent),
     var(--paper-shadow);
   transform: translateY(-3px);
 }
@@ -42,8 +42,8 @@
 .relay-motif {
   display: grid;
   place-items: center;
-  color: var(--blue);
-  background: var(--lavender);
+  color: var(--accent);
+  background: var(--tint-accent);
   border-radius: 18px;
   width: 55px;
   height: 55px;
@@ -126,7 +126,7 @@
   border-radius: 8px;
 }
 .relay-ticks [data-passed="true"] {
-  background: var(--blue);
+  background: var(--accent);
 }
 .relay-main:has(.relay-guess) {
   padding-top: 24px;
@@ -163,7 +163,7 @@
   display: block;
   width: min(100%, 490px);
   margin-inline: auto;
-  color: var(--blue);
+  color: var(--accent);
 }
 .relay-handoff h1 {
   margin-top: 25px;

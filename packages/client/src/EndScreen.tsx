@@ -1,5 +1,5 @@
 import { isAI } from "./roomView";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { DrawOp, PlayerInfo } from "@iguess/shared";
 import type { Award } from "@iguess/shared/awards";
 import type { EvidenceItem } from "./evidenceCard";
@@ -41,6 +41,16 @@ export function EndScreen({
 }: EndScreenProps) {
   const [shareMessage, setShareMessage] = useState("");
   const [replay, setReplay] = useState<GalleryShot | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  function move(direction: number) {
+    const row = strip.current;
+    const first = row?.firstElementChild;
+    const second = first?.nextElementSibling;
+    if (!row || !first || !second) return;
+    const step =
+      second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    row.scrollBy({ left: direction * step });
+  }
   if (status === "loading" && gallery.length === 0)
     return (
       <p className="blank-round-note" role="status">
@@ -65,16 +75,21 @@ export function EndScreen({
   return (
     <section className="results-gallery" aria-label="Finished drawings">
       <div className="gallery-heading">
-        <div>
-          <h2>The exhibition.</h2>
-          <p>
-            {gallery.length} {gallery.length === 1 ? "drawing" : "drawings"}. A
-            generous use of the word.
-          </p>
-        </div>
+        <h2>The exhibition</h2>
+        {gallery.length > 1 && (
+          <div className="gallery-nav">
+            <button aria-label="Previous drawing" onClick={() => move(-1)}>
+              <Icon name="left" />
+            </button>
+            <button aria-label="Next drawing" onClick={() => move(1)}>
+              <Icon name="right" />
+            </button>
+          </div>
+        )}
         <div className="gallery-actions">
           <button
-            className="lift"
+            className="lift gallery-save"
+            aria-label={saving ? "Preparing image…" : "Save the evidence"}
             disabled={saving || status === "loading"}
             onClick={async () => {
               setShareMessage("");
@@ -92,7 +107,8 @@ export function EndScreen({
                 : "Save the finished drawings in one image"
             }
           >
-            {saving ? "Preparing image…" : "Save the evidence"}
+            <Icon name="save" />
+            <span>{saving ? "Preparing image…" : "Save the evidence"}</span>
           </button>
           {canShare && (
             <button
@@ -130,19 +146,24 @@ export function EndScreen({
           contribution.
         </p>
       )}
-      <div className="gallery-strip" data-count={gallery.length}>
+      <div className="gallery-strip" data-count={gallery.length} ref={strip}>
         {gallery.map((g, i) => (
           <figure key={g.index} className="drawing-card">
             <div className="exhibit-art">
-              <span className="exhibit-number">
-                <span className="sr-only">Exhibit </span>
-                {String(i + 1).padStart(2, "0")}
-              </span>
+              <span className="sr-only">Exhibit {i + 1}</span>
               {replay === g ? (
                 <Replay ops={g.ops} size={200} aspectRatio={g.aspectRatio} />
               ) : (
                 <DrawingThumbnail src={g.png} word={g.word} />
               )}
+            </div>
+            <figcaption>
+              <strong className="exhibit-word">{g.word}</strong>
+              <span className="exhibit-artist">
+                {isAI(g.drawerId)
+                  ? "A curated doodle from the machine"
+                  : `by ${g.artist ?? players.find((player) => player.id === g.drawerId)?.name ?? "an uncredited artist"}`}
+              </span>
               <button
                 className="exhibit-replay"
                 aria-pressed={replay === g}
@@ -154,35 +175,22 @@ export function EndScreen({
                     : "watch it being drawn"
                 }
               >
-                {replay === g ? (
-                  "Show still"
-                ) : (
-                  <>
-                    <Icon name="play" />
-                    Replay
-                  </>
-                )}
+                <Icon name={replay === g ? "close" : "play"} />
               </button>
-            </div>
-            <figcaption>
-              <strong className="exhibit-word">{g.word}</strong>
-              <span className="exhibit-artist">
-                {isAI(g.drawerId)
-                  ? "A curated doodle from the machine"
-                  : `by ${g.artist ?? players.find((player) => player.id === g.drawerId)?.name ?? "an uncredited artist"}`}
-              </span>
+              {g.aiParticipated === false ? (
+                <p>
+                  {isAI(g.drawerId) ? "Drawn by AI" : "Human-made. Somehow."}
+                </p>
+              ) : g.right ? (
+                <p className="exhibit-right">
+                  <Icon name="check" /> The AI got it. Credit where due.
+                </p>
+              ) : g.guess ? (
+                <p>The machine: &ldquo;{g.guess}&rdquo;</p>
+              ) : (
+                <p>AI: no comment. Probably for the best.</p>
+              )}
             </figcaption>
-            {g.aiParticipated === false ? (
-              <p>{isAI(g.drawerId) ? "Drawn by AI" : "Human-made. Somehow."}</p>
-            ) : g.right ? (
-              <p className="exhibit-right">
-                <Icon name="check" /> The AI got it. Credit where due.
-              </p>
-            ) : g.guess ? (
-              <p>The machine: &ldquo;{g.guess}&rdquo;</p>
-            ) : (
-              <p>AI: no comment. Probably for the best.</p>
-            )}
           </figure>
         ))}
       </div>

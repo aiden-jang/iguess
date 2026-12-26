@@ -8,6 +8,8 @@ const paths = {
   undo: "M8 4 2 10l6 6M3 10h11a7 7 0 0 1 0 14",
   copy: "M9 9h12v13H9zM6 16H3V2h12v4",
   save: "M12 2v13m-5-5 5 5 5-5M3 17v5h18v-5",
+  trash: "M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7",
+  send: "M2 10 22 2l-8 20-3-9-9-3Zm9 3L22 2",
   arrow: "M5 19 19 5M5 5h14v14",
   close: "m5 5 14 14M19 5 5 19",
   chevron: "m6 9 6 6 6-6",

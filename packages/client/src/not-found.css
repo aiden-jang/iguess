@@ -1,11 +1,11 @@
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/fredoka/wght.css";
 
+@import "./theme.css";
+
 :root {
-  color-scheme: light dark;
-  --blue: light-dark(#465cda, #aebdff);
-  background: light-dark(#f2f5fa, #1a2231);
-  color: light-dark(#21324b, #e2e9f5);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 body,
@@ -68,9 +68,8 @@ svg {
   background: white;
   transform: rotate(-5deg);
   border-radius: 6px;
-  box-shadow:
-    0 14px 40px #15203b14,
-    0 1px 2px #15203b12;
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px var(--offset);
 }
 .art svg,
 .sheet::before {
@@ -115,7 +114,7 @@ svg {
   transform: rotate(12deg);
 }
 .star {
-  color: var(--blue);
+  color: var(--accent);
   width: 10%;
   top: 7%;
   left: 105%;
@@ -129,7 +128,8 @@ svg {
 }
 h1 {
   font-size: clamp(2.375rem, 5.3vw, 4.5rem);
-  font-weight: 640;
+  font-family: var(--display);
+  font-weight: 680;
   line-height: 1.1;
   letter-spacing: -0.06em;
   margin: 0;
@@ -138,11 +138,13 @@ p {
   margin: 14px 0 0;
   font-size: 1.1875rem;
   line-height: 1.45;
-  color: light-dark(#556580, #b5c1d6);
+  color: var(--muted);
 }
 a {
-  background: var(--blue);
-  color: light-dark(white, #1f2d48);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--line);
+  box-shadow: 3px 3px var(--offset);
   padding: 0 25px;
   min-height: 54px;
   font-weight: 590;
@@ -160,7 +162,7 @@ a:hover {
   text-underline-offset: 4px;
 }
 a:focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 @media (max-width: 720px) {

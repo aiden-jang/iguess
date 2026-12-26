@@ -3,16 +3,22 @@
 Keep the game quick and give the drawings room. Hand-drawn faces, uneven lines and
 dry commentary carry the humor.
 
-## Visual language
+## Sunday Comics
 
-- Use pale blue-gray (#f2f5fa), navy (#21324b) and blue (#465cda) in light mode.
-  Dark mode pairs slate (#1a2231) with light ink (#e2e9f5) and periwinkle (#aebdff).
-- Use Inter for headings and controls. Use Fredoka for the wordmark and for
-  handoff words and guesses in Drawing Relay.
-- Separate the room header and conversation with fine rules. Group related controls
-  on a shared surface. Give the primary action a solid blue fill.
+- The landing page is a comic cover. Pair an unmistakable drawing with the robot’s
+  wrong guess. Use the same robot in the conversation and on the results page.
+- Use the theme variables in `packages/client/src/theme.css`. Light mode pairs
+  oat paper (#fff6df) and charcoal ink (#241e19). Dark mode uses cocoa paper
+  (#211d1c) and ivory ink (#fff4d9). The illustrated panels keep their print colors.
+- Set the wordmark and headings in Fredoka. Use Inter for body text, scores
+  and controls. Keep the outlined headline treatment for the cover and result.
+- Reserve the sunburst and halftone dots for illustration. Use thin ink rules
+  around the board, small solid shadows on buttons and a red primary action.
+  In dark mode the action uses dark lettering on salmon.
+- Pair the yellow selection fill with a check. Use the focus ring for keyboard
+  navigation. Keep extra modes, rules and invitations accessible at phone widths.
 - Keep drawing paper white in both themes. Ink colors must look the same for every player.
-- Pair color with labels, outlines or checks. Preserve players’ own words and drawings.
+- Preserve players’ own words and drawings, including in replays and exports.
 - Keep motion local to the action. Respect reduced motion and the browser’s saved
   motion preference. Celebrate earned wins and skip confetti when nobody scores.
 

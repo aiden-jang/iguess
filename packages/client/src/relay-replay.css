@@ -11,7 +11,7 @@
   align-items: center;
   gap: 9px;
   font-size: 15px;
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 595;
   min-height: 44px;
 }
@@ -58,7 +58,7 @@
 .relay-film .replay-controls input[type="range"] {
   width: 0;
   flex: 1;
-  accent-color: var(--blue);
+  accent-color: var(--accent);
   height: 44px;
   cursor: pointer;
 }
@@ -72,8 +72,8 @@
   flex: none;
 }
 .relay-film .replay-controls button:first-child {
-  color: var(--on-blue);
-  background: var(--blue);
+  color: var(--on-accent);
+  background: var(--accent);
   font-size: 0;
   display: flex;
   justify-content: center;
@@ -106,7 +106,7 @@
     appearance: none;
     background: linear-gradient(
         to right,
-        var(--blue) var(--position),
+        var(--accent) var(--position),
         var(--line) var(--position)
       )
       center/100% 6px no-repeat;
@@ -118,12 +118,12 @@
     height: 18px;
     border-radius: 50%;
     box-shadow: 0 1px 4px var(--shadow-deep);
-    background: var(--blue);
+    background: var(--accent);
     border: 2px solid var(--panel);
   }
   .relay-film .replay-controls input::-moz-range-thumb {
     border-radius: 50%;
-    background: var(--blue);
+    background: var(--accent);
     border: 2px solid var(--panel);
   }
 }
@@ -188,10 +188,10 @@
 }
 .relay-neighbor .ui-icon {
   margin-left: auto;
-  color: var(--blue);
+  color: var(--accent);
 }
 .relay-neighbor:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 @media (max-width: 1000px) {
   .relay-neighbor .relay-board {

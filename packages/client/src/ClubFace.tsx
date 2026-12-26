@@ -6,7 +6,13 @@ export function ClubFace({ mood = "meh" }: { mood?: "meh" | "happy" }) {
       fill="none"
       aria-hidden="true"
     >
-      <path d="M13 12Q39 2 66 13L72 56Q40 74 8 56Z" fill="currentColor" />
+      <path
+        d="M13 12Q39 2 66 13L72 56Q40 74 8 56Z"
+        fill="currentColor"
+        stroke="var(--ink)"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
       <path
         className="face-eyes"
         d="m27 30 1 4m24-4-1 4"

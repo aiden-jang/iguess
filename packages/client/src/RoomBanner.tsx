@@ -142,7 +142,7 @@ export function RoomBanner(props: RoomBannerProps) {
               )}
             </h1>
             <p className="turn-meta">
-              {round ? `${round} · ` : ""}
+              {round && <span>{round} </span>}
               Turn {(game?.turnIndex ?? 0) + 1} of {game?.totalTurns ?? 0}
               {!isDrawer &&
                 wordLetters.length > 0 &&

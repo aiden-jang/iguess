@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { AppUpdate } from "./AppUpdate";
-import { ClubFace } from "./ClubFace";
 import { ResourceLinks } from "./ResourceDialog";
 import { JoinForm } from "./JoinForm";
 import { DoodlePoster } from "./DoodlePoster";
@@ -16,15 +15,15 @@ export function JoinScreen(props: JoinProps) {
   return (
     <div className="join-page" data-invited={props.invited}>
       <header className="join-header">
-        <a href="/" className="wordmark" aria-label="iguess home">
+        <a href="/" className="wordmark room-brand" aria-label="iguess home">
           iguess
-          <ClubFace />
         </a>
-        <span className="join-header-note">A drawing game. Technically.</span>
         <AppUpdate />
         <a
           className="join-jump"
           href="#rules"
+          aria-expanded={showRules}
+          aria-controls="rules"
           aria-label="How to play — quick rules"
           onClick={(event) => {
             event.preventDefault();
@@ -32,34 +31,26 @@ export function JoinScreen(props: JoinProps) {
             else setShowRules(true);
           }}
         >
+          <svg
+            viewBox="0 0 24 24"
+            width="21"
+            height="21"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            fill="none"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0M9 9c0-5 9-3 6 1l-3 3v1m0 3v.3" />
+          </svg>
           How to play
         </a>
       </header>
       <main className="join-layout">
-        <section className="join-intro" aria-labelledby="join-title">
-          <h1 id="join-title">
-            Draw badly.
-            <br />
-            Guess wildly.
-            <svg viewBox="0 0 340 30" fill="none" aria-hidden="true">
-              <path
-                d="M6 19Q154-3 329 12M42 27Q210 12 310 24"
-                stroke="currentColor"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </h1>
-          <p className="join-description">
-            Your friends. A blank canvas.
-            <br />
-            One deeply confident machine.
-          </p>
+        <h1 id="join-title" className="join-intro">
+          <span>Draw badly. Guess wildly.</span>
           <DoodlePoster />
-          <p className="join-afterthought">
-            No talent required. We checked. Loosely.
-          </p>
-        </section>
+        </h1>
         <JoinForm {...props} />
       </main>
       <section
@@ -93,7 +84,7 @@ export function JoinScreen(props: JoinProps) {
         </a>
       </section>
       <footer className="join-footer">
-        <span>Low stakes. Strong opinions.</span>
+        <span>Made for bad artists.</span>
         <ResourceLinks />
         <a
           href="https://aidenjang.com"

@@ -10,7 +10,7 @@
   margin-bottom: 26px;
   position: relative;
   z-index: 10;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--line);
 }
 .room-identity {
   display: flex;
@@ -22,12 +22,13 @@
   display: grid;
   min-width: 0;
   gap: 4px;
-  border-left: 1px solid var(--line);
+  border-left: 2px solid var(--line);
   padding-left: 24px;
   font-size: 12px;
 }
 .room-code {
-  font-weight: 640;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   max-width: 190px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -83,7 +84,7 @@
 }
 .room-roster > summary {
   list-style: none;
-  font-weight: 560;
+  font-weight: 680;
   color: var(--ink);
   padding-inline: 0 8px;
 }
@@ -97,7 +98,8 @@
   display: flex;
   flex-shrink: 0;
 }
-.avatar-stack:empty {
+.avatar-stack:empty,
+.app-layout[data-phase="playing"] .avatar-stack {
   display: none;
 }
 .avatar-stack .avatar-portrait {
@@ -107,9 +109,10 @@
 }
 .room-actions .room-invite {
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 2px solid var(--line);
+  box-shadow: 2px 2px var(--offset);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 730;
   padding-inline: 16px;
   gap: 16px;
 }
@@ -136,16 +139,16 @@
   width: min(360px, calc(100vw - 40px));
   padding: 20px;
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 14px 40px var(--shadow-deep);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px var(--offset);
   max-height: 65dvh;
   overflow-y: auto;
 }
 .roster-heading h2 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 670;
   letter-spacing: -0.02em;
 }
 .roster-heading {
@@ -285,6 +288,9 @@
 }
 
 @media (max-width: 1200px) {
+  .room-header .room-wordmark {
+    font-size: 38px;
+  }
   .room-header {
     gap: 8px 14px;
     min-height: 72px;
@@ -316,6 +322,9 @@
   .room-roster > summary .ui-icon {
     display: none;
   }
+  .app-layout[data-phase="playing"] .room-roster > summary .ui-icon {
+    display: inline-block;
+  }
 }
 @media (max-width: 880px) {
   .room-header {
@@ -325,8 +334,8 @@
     margin: 0;
     min-height: 0;
   }
-  .room-wordmark {
-    font-size: 26px;
+  .room-header .room-wordmark {
+    font-size: 32px;
   }
   .room-identity {
     flex: 1;

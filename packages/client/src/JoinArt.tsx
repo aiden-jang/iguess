@@ -3,7 +3,7 @@ export function RoomInvitation() {
     <svg
       viewBox="0 0 152 134"
       fill="none"
-      stroke="#24385e"
+      stroke="#201e1a"
       strokeWidth="2.55"
       strokeLinejoin="round"
       strokeLinecap="round"
@@ -18,9 +18,9 @@ export function RoomInvitation() {
         stroke="#e29424"
         strokeWidth="3"
       />
-      <path d="m132 43 8-4m-6 11 12 1" stroke="var(--blue)" strokeWidth="3.4" />
+      <path d="m132 43 8-4m-6 11 12 1" stroke="#f44a30" strokeWidth="3.4" />
       <g transform="rotate(7 81 73)">
-        <path fill="#9caaff" d="M21 60 70 22q8-6 17 0l45 37-3 50-103 2Z" />
+        <path fill="#e5482e" d="M21 60 70 22q8-6 17 0l45 37-3 50-103 2Z" />
         <g transform="rotate(-14 74 67)">
           <path
             d="M38 54 34 26Q34 20 39 23L57 36Q72 30 90 36L108 22Q111 20 111 25L108 54C120 83 100 100 71 98S23 83 38 54Z"
@@ -36,11 +36,11 @@ export function RoomInvitation() {
         </g>
         <path
           d="m21 60 52 31 59-32-2 53q-1 6-7 6l-95 1q-6 0-6-7Z"
-          fill="#c3cdff"
+          fill="#ffad6c"
         />
         <path
           d="m23 116 47-33q5-4 12 0l46 33q-1 2-7 2l-93 1q-4 0-5-3Z"
-          fill="#8295fd"
+          fill="#ff774d"
         />
         <path
           d="M73 105c-3-4-11-7-7-13q4-5 9 2 5-8 10-2 4 4-9 14Z"
@@ -57,7 +57,7 @@ export function LastRoomSketch() {
     <svg
       viewBox="0 0 95 86"
       fill="none"
-      stroke="#23385b"
+      stroke="#201e1a"
       strokeWidth="2.4"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -70,10 +70,10 @@ export function LastRoomSketch() {
         transform="rotate(-6 42 15)"
       />
       <g transform="rotate(-11 45 43)">
-        <rect x="19" y="14" width="54" height="64" rx="5" fill="#93a6ff" />
+        <rect x="19" y="14" width="54" height="64" rx="5" fill="#8bd5c0" />
         <rect x="16" y="10" width="54" height="64" rx="5" fill="#fff" />
         <path d="M27 5v12M38 5v12M49 5v12M60 5v12" strokeWidth="3.5" />
-        <path d="M29 60q11 8 26 0" stroke="#93a6ff" />
+        <path d="M29 60q11 8 26 0" stroke="#8bd5c0" />
         <path
           fill="#ffce60"
           d="M32 43q0-12 11-12 11 0 11 12 0 11-12 10-10-1-10-10Z"
