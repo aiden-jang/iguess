@@ -28,7 +28,12 @@ const STROKES = [
 test.beforeEach(async ({ request }) => {
   const health = await request.get(`${AI}/health`);
   expect(health.ok()).toBeTruthy();
-  expect((await health.json()).provider).toBe("mock");
+  expect(await health.json()).toMatchObject({
+    provider: "mock",
+    guessReady: false,
+    status: "unavailable",
+    retiring: false,
+  });
 });
 
 test("a local POST /guess reaches the mock provider and comes back", async ({

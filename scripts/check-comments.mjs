@@ -1,8 +1,7 @@
 // Enforce comment length and ticket-ID rules; relevance and accuracy still need review.
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
-
-const ROOT = new URL("..", import.meta.url).pathname;
+import { join } from "node:path";
+import { ROOT, repoPath } from "./paths.mjs";
 const MAX_BLOCK = 4;
 const SKIP_DIRS = new Set([
   "node_modules",
@@ -24,7 +23,7 @@ function sources(dir, out = []) {
     if (SKIP_DIRS.has(entry)) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) sources(full, out);
-    else if (SOURCE.test(entry)) out.push(relative(ROOT, full));
+    else if (SOURCE.test(entry)) out.push(repoPath(full));
   }
   return out;
 }

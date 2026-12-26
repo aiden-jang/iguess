@@ -9,6 +9,10 @@ No source ceiling or test floor may be raised or lowered to hide a regression.
 
 ## Browser stack
 
+On Windows, use the repository's pinned pnpm via `pnpm run` for the verification scripts.
+If Wrangler exits with `write EOF`, check that `workerd.exe --version` runs.
+Exit code `0xC0000135` indicates a missing DLL. Check the Microsoft Visual C++ x64 runtime.
+
 CI runs Chromium and WebKit serially on Ubuntu 24.04 against the same local room stack.
 
 The browser suite refuses to reuse running servers. Keep its ports free:
@@ -60,6 +64,13 @@ then verify the seat and draft survive. Try replay, download, cancelled sharing 
 invitation copying. Record the browser, device, task and any recovery steps using sample data.
 
 ## Review artifacts
+
+For repeatable entry and drawing samples, set `CAPTURE_UI_OUTPUT` to an ignored directory
+and run `pnpm run test:e2e baseline.spec.ts --project=chromium --workers=1 --reporter=list`.
+The local production build measures time from navigation to the visible name input,
+entry click to visible connection, and pointer down to confirmed ink after a scripted stroke.
+These include automation overhead. Compare repeated samples on the same hardware.
+Run the `polish` and `game` journeys for paired entry, lobby and results captures.
 
 Keep screenshots, traces, videos and run reports in ignored `test-results/` output
 or a temporary folder. CI retains failure evidence for seven days.

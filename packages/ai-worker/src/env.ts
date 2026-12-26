@@ -1,10 +1,18 @@
-/** Minimal shape of the Cloudflare Workers AI binding we use (image-to-text / vision-chat).
- *  LLaVA returns { description }; the llama vision-instruct models return { response }. */
+type VisionInput =
+  | {
+      task: "query";
+      image: string;
+      question: string;
+      reasoning: false;
+      max_tokens: number;
+    }
+  | { image: number[]; prompt: string; max_tokens: number };
+
 export interface AiBinding {
   run(
     model: string,
-    inputs: { image: number[]; prompt: string; max_tokens?: number },
-  ): Promise<{ description?: string; response?: string }>;
+    inputs: VisionInput,
+  ): Promise<{ answer?: string; description?: string; response?: string }>;
 }
 
 /** Bindings/secrets surfaced to the ai-worker. All optional — unset ⇒ Workers AI if bound, else mock. */

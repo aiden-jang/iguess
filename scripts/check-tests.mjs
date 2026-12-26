@@ -1,31 +1,31 @@
-// A test runner that matches no files still exits 0, so a broken glob or a moved directory
-// reports green forever. This runs each suite and holds it to a floor, which also catches
-// tests being quietly deleted. Floors only ever move up.
+// A broken glob can exit successfully without running tests. Floors only move up.
 import { spawnSync } from "node:child_process";
-
-const ROOT = new URL("..", import.meta.url).pathname;
+import { ROOT } from "./paths.mjs";
+const pnpm = process.env.npm_execpath;
+if (!pnpm) throw new Error("Run via pnpm run check-tests");
 
 const FLOORS = {
-  "@iguess/ai-worker": 44,
+  "@iguess/ai-worker": 50,
   "@iguess/client": 81,
-  "@iguess/game-server": 210,
+  "@iguess/game-server": 211,
 };
 
 const problems = [];
 const counts = [];
 
 for (const [pkg, floor] of Object.entries(FLOORS)) {
-  const run = spawnSync("pnpm", ["--filter", pkg, "test"], {
+  // Run pnpm through Node so Windows needs no shell or .cmd launcher.
+  const run = spawnSync(process.execPath, [pnpm, "--filter", pkg, "test"], {
     cwd: ROOT,
     encoding: "utf8",
     maxBuffer: 32 * 1024 * 1024,
   });
-  if (run.status !== 0) {
-    problems.push(
-      `${pkg} test process failed (${run.signal ?? run.status ?? run.error?.message}).`,
-    );
-  }
   const out = `${run.stdout ?? ""}${run.stderr ?? ""}`;
+  if (run.status !== 0) {
+    console.error(out);
+    const reason = run.signal ?? run.status ?? run.error?.message;
+    problems.push(`${pkg} test process failed (${reason}).`);
+  }
   const pass = Number(out.match(/^.*# pass (\d+)$/m)?.[1] ?? NaN);
   const fail = Number(out.match(/^.*# fail (\d+)$/m)?.[1] ?? NaN);
 

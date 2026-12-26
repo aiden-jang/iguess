@@ -1,8 +1,7 @@
 // Ceilings only decrease. Slack tolerates small edits, not a growing ceiling.
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
-
-const ROOT = new URL("..", import.meta.url).pathname;
+import { join } from "node:path";
+import { ROOT, repoPath } from "./paths.mjs";
 const SLACK = 40;
 
 const CEILINGS = {
@@ -15,11 +14,11 @@ const CEILINGS = {
   "packages/game-server/src/engine.ts": 325,
   "packages/game-server/src/doodles.ts": 11,
   "packages/game-server/src/ai/aiGuessLoop.ts": 181,
-  "packages/ai-worker/src/visionProviders.ts": 154,
+  "packages/ai-worker/src/visionProviders.ts": 118,
   "shared/events.ts": 194,
-  "scripts/check-size.mjs": 90,
+  "scripts/check-size.mjs": 89,
   "scripts/check-tests.mjs": 51,
-  "scripts/check-comments.mjs": 65,
+  "scripts/check-comments.mjs": 64,
 };
 
 // Anything this big should be under a ceiling, so a new god file can't appear unnoticed.
@@ -40,7 +39,7 @@ function sources(dir, out = []) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) sources(full, out);
     else if (SOURCE.test(entry) && !entry.includes(".test."))
-      out.push(relative(ROOT, full));
+      out.push(repoPath(full));
   }
   return out;
 }

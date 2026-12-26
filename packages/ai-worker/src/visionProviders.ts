@@ -1,7 +1,8 @@
 import type { VisionProvider } from "./visionTypes.ts";
 import { OpenAIProvider, AnthropicProvider } from "./paidProviders.ts";
-import { promptFor, rank } from "./visionText.ts";
-import type { AiBinding, Env } from "./env.ts";
+import { DEFAULT_WORKERS_AI_MODEL, WorkersAIProvider } from "./workersVision.ts";
+export { WorkersAIProvider };
+import type { Env } from "./env.ts";
 import { WORDS_BY_TIER } from "@iguess/shared/words";
 
 const COMMON = WORDS_BY_TIER.easy;
@@ -26,45 +27,7 @@ export class MockProvider implements VisionProvider {
   }
 }
 
-function base64ToBytes(b64: string): number[] {
-  const bin = atob(b64);
-  const bytes = new Array<number>(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-
-// Workers AI uses the bound account. Some models require account-level license acceptance.
-const DEFAULT_WORKERS_AI_MODEL = "@cf/llava-hf/llava-1.5-7b-hf";
-
-export class WorkersAIProvider implements VisionProvider {
-  readonly name = "workers-ai";
-  constructor(
-    private ai: AiBinding,
-    private model: string,
-  ) {}
-  async guess(
-    pngBase64: string,
-    hint?: string,
-    signal?: AbortSignal,
-  ): Promise<string[]> {
-    const inputs = {
-      image: base64ToBytes(pngBase64),
-      prompt: promptFor(hint),
-      max_tokens: 24,
-    };
-    try {
-      const res = await this.ai.run(this.model, inputs);
-      // LLaVA replies on `description`, the llama models on `response`.
-      return rank(res.description ?? res.response ?? "");
-    } catch {
-      // The very first call after a cold start sometimes fails while the model warms up.
-      await new Promise((r) => setTimeout(r, 200));
-      signal?.throwIfAborted();
-      const res = await this.ai.run(this.model, inputs);
-      return rank(res.description ?? res.response ?? "");
-    }
-  }
-}
+export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
 
 // Configured providers are tried in order; the disclosed mock is the final fallback.
 export function selectProviders(env: Env): VisionProvider[] {
@@ -77,7 +40,7 @@ export function selectProviders(env: Env): VisionProvider[] {
   const make: Record<string, () => VisionProvider | null> = {
     openai: () =>
       openai
-        ? new OpenAIProvider(openai, env.OPENAI_MODEL ?? "gpt-4o-mini")
+        ? new OpenAIProvider(openai, env.OPENAI_MODEL ?? DEFAULT_OPENAI_MODEL)
         : null,
     anthropic: () =>
       anthropic
@@ -136,8 +99,9 @@ export async function guessWithFallback(
         p.guess(png, hint, controller.signal),
         timeout,
       ]);
+      if (!ranked[0]) throw new Error("Empty vision response");
       return {
-        guess: ranked[0] ?? "",
+        guess: ranked[0],
         alternatives: ranked.slice(1),
         provider: p.name,
       };

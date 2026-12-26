@@ -21,9 +21,27 @@ The development toolchain uses Wrangler 4. The native rate limiter uses the supp
 with the existing namespace and connection budget.
 
 `wrangler deploy` also registers the game-server's cron (`[triggers]` in its `wrangler.toml`),
-which half-hourly checks that the AI worker is up, uses a real provider, and has its shared
-secret configured. It does not confirm that both Workers have matching secrets; verify that
-only with an explicitly authorized live provider test. Failures go to Workers Logs as errors.
+which checks the AI Worker's configuration every half hour. Failures, degraded responses
+and known retiring model overrides go to Workers Logs as errors.
+
+### Vision readiness
+
+The defaults are OpenAI `gpt-6-luna` and Cloudflare `@cf/moondream/moondream3.1-9B-A2B`.
+Check for existing `OPENAI_MODEL` and `WORKERS_AI_MODEL` overrides before deploying.
+OpenAI uses image-enabled Chat Completions. Moondream uses image data URIs and the
+query response's answer field. Other Workers AI overrides must accept the legacy
+byte-array input and return description or response. Review the
+[OpenAI schedule](https://developers.openai.com/api/docs/deprecations) and
+[Workers AI changelog](https://developers.cloudflare.com/changelog/product/workers-ai/)
+when updating the known retirement list in `visionHealth.ts`.
+
+AI `/health` is free of inference. `guessReady` reports configuration only.
+`status` is `unavailable` without real vision and a shared secret, or `configured`
+until this isolate observes a guess. For five minutes after a guess, it reports
+`operational` for primary success or `degraded` for fallback or failure. Other isolates
+can have different observations. No drawing or hint is retained for this check.
+It cannot verify matching secrets, account access, or recognition quality.
+Validate those only in an explicitly authorized provider test.
 
 Run the following commands from the repository root.
 

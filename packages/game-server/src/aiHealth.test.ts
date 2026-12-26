@@ -11,6 +11,21 @@ const refusing = (message: string): typeof fetch =>
     throw new Error(message);
   }) as unknown as typeof fetch;
 
+test("monitor catches incomplete readiness, fallback and deprecated overrides", async () => {
+  const base = { ok: true, provider: "openai", guessReady: true };
+  for (const [fields, expected] of [
+    [{ guessReady: undefined }, /disabled/],
+    [{ status: "degraded" }, /primary/],
+    [{ retiring: true }, /retiring/],
+  ] as const) {
+    const problem = await aiWorkerProblem(
+      "http://ai.test",
+      replying({ ...base, ...fields }),
+    );
+    assert.match(problem!, expected);
+  }
+});
+
 test("a healthy worker on a real provider is silent", async () => {
   assert.equal(
     await aiWorkerProblem(

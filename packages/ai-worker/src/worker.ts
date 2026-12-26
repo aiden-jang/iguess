@@ -4,6 +4,9 @@ import { selectProviders, guessWithFallback } from "./visionProviders.ts";
 import { guessAuthFailure } from "./guessAuth.ts";
 import { opsToPngBase64 } from "./strokeRender.ts";
 import { ogPng } from "./ogCard.ts";
+import { VisionHealth } from "./visionHealth.ts";
+
+const health = new VisionHealth();
 
 // Vision receives ink and the public masked hint, never the secret answer.
 export default {
@@ -34,11 +37,8 @@ export default {
     }
 
     if (url.pathname === "/health") {
-      const provider = providers[0]?.name ?? "mock";
-      return Response.json({
-        ok: true,
-        provider,
-        guessReady: provider !== "mock" && Boolean(env.AI_SHARED_SECRET),
+      return Response.json(health.report(env, providers), {
+        headers: { "Cache-Control": "no-store" },
       });
     }
 
@@ -83,6 +83,7 @@ export default {
 
       // Provider failures fall through to the disclosed mock within bounded waits.
       const result = await guessWithFallback(providers, png, hint);
+      if (usesRealProvider) health.record(providers[0]!.name, result?.provider);
       if (result) return Response.json(result);
       return Response.json(
         { guess: "", alternatives: [], error: "vision_failed" },

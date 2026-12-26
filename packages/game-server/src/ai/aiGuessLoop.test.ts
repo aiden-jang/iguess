@@ -320,7 +320,8 @@ test("a brutal AI looks sooner and more often than an easy one", async () => {
   assert.equal(await at("easy", 5_000), 0);
 });
 
-test("an easy AI gives up after fewer guesses than a brutal one", async () => {
+test("an easy AI gives up after fewer guesses than a brutal one", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   // The per-turn cap is what stops a weak AI grinding to the answer by sheer volume.
   const spent = async (skill: "easy" | "brutal") => {
     const { ctx, turn } = loopHarness("guitar");
@@ -337,7 +338,11 @@ test("an easy AI gives up after fewer guesses than a brutal one", async () => {
       firstGuessMs: 1,
       intervalMs: 3,
     });
-    await new Promise((r) => setTimeout(r, 150));
+    // Advance beyond both caps, letting each async provider settle before the next tick.
+    for (let i = 0; i < 12; i++) {
+      t.mock.timers.tick(3);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    }
     stop();
     return calls;
   };

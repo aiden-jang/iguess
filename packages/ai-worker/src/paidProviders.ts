@@ -25,7 +25,11 @@ export class OpenAIProvider implements VisionProvider {
       },
       body: JSON.stringify({
         model: this.model,
-        max_tokens: 24,
+        max_completion_tokens: 48,
+        ...(this.model.startsWith("gpt-6-luna")
+          ? { reasoning_effort: "none" }
+          : {}),
+        store: false,
         messages: [
           {
             role: "user",

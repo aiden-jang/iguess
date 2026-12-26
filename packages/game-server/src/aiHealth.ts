@@ -4,6 +4,8 @@ export interface HealthBody {
   ok?: boolean;
   provider?: string;
   guessReady?: boolean;
+  status?: "configured" | "operational" | "degraded" | "unavailable";
+  retiring?: boolean;
 }
 
 // Health checks disclose mock fallback before it becomes a silent recognition failure.
@@ -25,7 +27,12 @@ export async function aiWorkerProblem(
   if (!body?.ok) return "ai-worker /health did not report ok";
   if (body.provider === "mock")
     return "ai-worker is on the mock provider: check the vision key";
-  if (body.guessReady === false)
+  if (body.guessReady !== true || body.status === "unavailable")
     return "ai-worker vision is disabled: configure AI_SHARED_SECRET on both Workers";
+  if (!body.provider) return "ai-worker reported no provider";
+  if (body.retiring)
+    return "ai-worker uses a retiring model: review model overrides";
+  if (body.status === "degraded")
+    return "ai-worker recently failed to use its primary vision provider";
   return null;
 }
